@@ -14,14 +14,14 @@
 
 内容中心 `/content` 按每页 12 篇展示全部文章，支持 `topic=travel-note`（旅行见闻）和 `topic=tech-note`（技术与产品）筛选，以及 `page=2` 等分页参数。文章站点地图会遍历上游全部分页；上游读取失败时返回 503，避免发布不完整的文章归档。
 
-Excel 导出依赖固定为 SheetJS 0.18.5，从 `vendor/xlsx/xlsx.full.min.js` 本站加载；来源为 `https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js`，Apache 2.0 许可证保留于 `vendor/xlsx/LICENSE`。
+Excel 导出依赖固定为 SheetJS 0.20.3，从 `vendor/xlsx/xlsx.full.min.js` 本站加载，来源为 `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`，Apache 2.0 许可证保留于 `vendor/xlsx/LICENSE`。
 
 ## 快速开始
 
 ### 环境要求
 
 - Python 3.10+
-- Node.js 20+（运行前端脚本、冒烟测试或 Serverless Playwright 执行器时需要）
+- Node.js 24.x LTS（运行前端脚本、冒烟测试或 Serverless Playwright 执行器时需要）
 
 ### 本地运行
 
@@ -122,6 +122,8 @@ python3 -m laitest cli ai-generate --prompt "登录连续失败 5 次后锁定�
 6. Case Home JSON 交付
 
 `sketch` 模式适合轻量需求，`standard` 模式适合原始需求与 SDD 联合驱动。生成结果包含需求问题、风险分布、测试设计方法、追溯矩阵和结构化用例；远程模型不可用时会回退到本地启发式生成。
+
+生成结果还会列出验收计划，逐条展示可观察预期和已定义的断言，提示需要补充断言或人工核对的用例。计划标记为 `NOT_RUN`，Web 和 API 的执行结果及证据在各自工作区查看。
 
 页面执行器使用角色、标签、占位符、可见文本和表单语义定位元素，并遵守以下限制：
 

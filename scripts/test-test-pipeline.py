@@ -54,4 +54,24 @@ assert any("验证码有效期" in detail for detail in issue_details)
 assert len(registration_delivery["requirement_units"]) >= 3
 assert len(registration_delivery["risk_plan"]["risks"]) >= 3
 assert len(registration_delivery["coverage"]["dimensions"]) >= 3
+
+board_cases = [
+    {
+        "case_id": "TC-BOARD-001",
+        "expected_result": "列表显示新任务",
+        "assertions": [{"type": "text", "value": "示例任务"}, {"type": "text", "value": " "}],
+    },
+    {"case_id": "TC-BOARD-002", "expected_result": "看板成员确认列表排序"},
+]
+board_delivery = run_pipeline_skill("delivery", "团队看板创建任务", board_cases)
+verification = board_delivery["artifact"]["verification"]
+assert verification == {
+    "status": "NOT_RUN",
+    "checks": [
+        {"case_id": "TC-BOARD-001", "expected_result": "列表显示新任务", "assertions": [{"type": "text", "value": "示例任务"}]},
+        {"case_id": "TC-BOARD-002", "expected_result": "看板成员确认列表排序", "assertions": []},
+    ],
+}
+assert verification == board_delivery["pipeline"]["verification"]
+assert not any("登录" in item["module"] for item in board_delivery["pipeline"]["coverage"]["dimensions"])
 print("MingTest six-stage pipeline: OK")

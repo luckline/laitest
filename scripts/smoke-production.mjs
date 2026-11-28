@@ -24,12 +24,12 @@ const checks = [
   {
     name: "铭测工作台",
     path: "/app",
-    contains: ["AI QUALITY WORKSPACE", "product-nav.js?v=9", "lingtest-account.js?v=5", "app-shell-fix.css?v=5", "system-density.css?v=2", "workspace-polish.css?v=2", "api-testing-v2.css?v=2", "api-testing.js?v=5", "app.js?v=workspace-menu-2", "lingtest-execution.css?v=2", "lingtest-pipeline.css?v=4", "从需求分析到测试资产交付", "AI 用例设计", "自动化执行", "executionWorkspace", "快速生成", "文档驱动", "高级模式", "分步调试", "运行当前技能", "一键运行完整流程", "导入 OpenAPI / cURL", "apiImportDialog", "sddSpecFile", "Case Home JSON", "我的生成记录", "登录后次数翻倍", "PRO ACTIVATION", 'id="aiPrompt"'],
+    contains: ["AI QUALITY WORKSPACE", "product-nav.js?v=9", "lingtest-account.js?v=5", "app-shell-fix.css?v=5", "system-density.css?v=2", "workspace-polish.css?v=2", "api-testing-v2.css?v=2", "api-testing.js?v=5", "app.js?v=workspace-menu-2", "lingtest-execution.css?v=2", "lingtest-pipeline.css?v=4", "从需求分析到测试资产交付", "测试体系与验收方法", "/vendor/xlsx/xlsx.full.min.js?v=0.20.3", "AI 用例设计", "自动化执行", "executionWorkspace", "快速生成", "文档驱动", "高级模式", "分步调试", "运行当前技能", "一键运行完整流程", "导入 OpenAPI / cURL", "apiImportDialog", "sddSpecFile", "Case Home JSON", "我的生成记录", "登录后次数翻倍", "PRO ACTIVATION", 'id="aiPrompt"'],
   },
   {
     name: "Excel 本站依赖",
-    path: "/vendor/xlsx/xlsx.full.min.js?v=0.18.5",
-    contains: ["SheetJS", "0.18.5"],
+    path: "/vendor/xlsx/xlsx.full.min.js?v=0.20.3",
+    contains: ["SheetJS", "0.20.3"],
   },
   {
     name: "铭测定价",

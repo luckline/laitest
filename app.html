@@ -6,7 +6,7 @@
     <title>铭测 MingTest | AI 测试设计与质量工作台</title>
     <meta
       name="description"
-      content="铭测 MingTest 是面向测试与质量团队的 AI 工作台，提供需求分析、测试设计、Web 自动化、API 自动化和可追溯测试报告。"
+      content="铭测 MingTest 提供需求评审、风险覆盖、结构化用例、验收计划，以及 Web 与 API 自动化。"
     />
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <link rel="canonical" href="https://laitest.tech/mingtest" />
@@ -61,6 +61,15 @@
             <label><input type="radio" name="generationMode" value="sketch" checked><span><b>快速生成</b><small>直接输入需求，适合快速分析与补测</small></span></label>
             <label><input type="radio" name="generationMode" value="standard"><span><b>文档驱动</b><small>上传需求文档，适合完整评审与正式交付</small></span></label>
           </div>
+          <details class="skill-source">
+            <summary>测试体系与验收方法</summary>
+            <ol>
+              <li><strong>需求与风险</strong>。核对预期、前置条件和变更范围，记录待澄清项，按风险安排优先级。</li>
+              <li><strong>覆盖与用例</strong>。覆盖主流程、异常和边界，写清步骤、可观察预期及适用断言。</li>
+              <li><strong>执行与证据</strong>。在 Web 或 API 工作区执行适用用例，依据断言、日志或人工记录确认结果。缺少环境、数据或权限时记录阻塞原因。</li>
+              <li><strong>回归与交付</strong>。把结果关联到用例，保留每次运行的证据。修复后重新验证受影响的场景。</li>
+            </ol>
+          </details>
           <details class="pipeline-advanced" id="pipelineAdvanced">
             <summary><span><b>高级模式</b><small>分步运行六项测试技能，适合精细调试与正式评审</small></span><i aria-hidden="true">⌄</i></summary>
             <div class="pipeline-advanced-body">
@@ -159,10 +168,10 @@
     <dialog id="apiImportDialog" class="api-editor-dialog api-import-dialog"><form id="apiImportForm"><div class="api-dialog-head"><div><span class="step-number">API IMPORT</span><h3>导入接口资产</h3></div><button id="apiImportClose" type="button" aria-label="关闭">×</button></div><div class="api-import-body"><label><span>导入格式</span><select name="format"><option value="auto">自动识别</option><option value="openapi">OpenAPI 3 / Swagger JSON</option><option value="curl">cURL</option></select></label><label><span>粘贴内容</span><textarea name="source" required spellcheck="false" placeholder="粘贴 OpenAPI JSON 或 curl 命令"></textarea></label><p>OpenAPI 将批量创建接口用例，并根据 servers 自动创建环境；cURL 将创建一条可立即调试的用例。</p><div id="apiImportMessage" role="alert"></div></div><div class="api-dialog-actions"><button id="apiImportCancel" class="btn ghost" type="button">取消</button><button class="btn solid" type="submit">解析并导入</button></div></form></dialog>
     <dialog id="apiRunDialog" class="api-editor-dialog api-run-dialog"><div class="api-dialog-head"><div><span class="step-number">RUN REPORT</span><h3 id="apiRunTitle">执行报告</h3></div><button id="apiRunClose" type="button" aria-label="关闭">×</button></div><div id="apiRunContent"></div></dialog>
 
-    <script src="/vendor/xlsx/xlsx.full.min.js?v=0.18.5"></script>
+    <script src="/vendor/xlsx/xlsx.full.min.js?v=0.20.3"></script>
     <script src="/product-nav.js?v=9"></script>
     <script src="/lingtest-account.js?v=5"></script>
-    <script src="/app.js?v=workspace-menu-2"></script>
+    <script src="/app.js?v=workspace-menu-2.1"></script>
     <script src="/api-testing.js?v=5"></script>
   <script defer src="/site-analytics.js"></script><script defer src="/_vercel/insights/script.js"></script>
 </body>

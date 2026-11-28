@@ -41,6 +41,7 @@ def compose_pipeline_prompt(
             "先完成 Spec 验证与风险分析，再按 server/ui-b/ui-c/experiment 拆分需求；",
             "使用等价类、边界值、判定表、状态迁移、场景法、因果图、错误推测设计覆盖维度；",
             "最终用例必须包含可执行步骤、可观察预期、P0/P1/P2 优先级和需求追溯标识。",
+            "为关键预期说明可观察的结果。适合自动化时给出具体断言，需要人工确认时保留核对项。设计阶段不得填报执行结果。",
             "严禁把待澄清规则写成确定事实：需求未给出的验证码时长、频控阈值、页面跳转、账号或接口参数必须标记为待确认，不得自行假设具体数值。",
         ]
     )
@@ -131,8 +132,10 @@ def _risk_items(requirement: str, issues: list[dict[str, str]]) -> list[dict[str
 def _coverage_dimensions(requirement: str, issues: list[dict[str, str]]) -> list[dict[str, Any]]:
     text = requirement.strip()
     rows: list[dict[str, Any]] = [
-        {"module": "核心流程", "method": "场景法", "checks": ["未注册手机号完成注册", "已注册手机号引导直接登录", "注册成功后的登录态"]},
+        {"module": "核心流程", "method": "场景法", "checks": ["满足前置条件时的主流程", "关键异常及恢复行为", "完成后的可观察状态"]},
     ]
+    if re.search(r"注册|登录", text):
+        rows.append({"module": "注册与登录", "method": "状态迁移", "checks": ["适用的入口与用户状态", "拒绝无效请求后的状态", "成功后的登录态"]})
     if re.search(r"手机号|手机号码", text):
         rows.append({"module": "手机号输入", "method": "等价类 + 边界值", "checks": ["空值", "合法手机号", "位数不足/超长", "非数字与特殊字符", "纯数字键盘"]})
     if "验证码" in text:
@@ -142,6 +145,26 @@ def _coverage_dimensions(requirement: str, issues: list[dict[str, str]]) -> list
     if issues:
         rows.append({"module": "需求待确认", "method": "评审", "checks": [item["detail"] for item in issues]})
     return rows
+
+
+def _verification_plan(cases: list[dict[str, Any]], case_ids: list[str]) -> dict[str, Any]:
+    checks = []
+    for item, case_id in zip(cases, case_ids):
+        case = _case_dict(item)
+        raw_assertions = case.get("assertions")
+        assertions = []
+        for assertion in raw_assertions if isinstance(raw_assertions, list) else []:
+            if not isinstance(assertion, dict) or not isinstance(assertion.get("value"), str):
+                continue
+            target = assertion["value"].strip()
+            if target:
+                assertions.append({"type": str(assertion.get("type") or "text"), "value": target})
+        checks.append({
+            "case_id": case_id,
+            "expected_result": str(case.get("expected_result") or "").strip(),
+            "assertions": assertions,
+        })
+    return {"status": "NOT_RUN", "checks": checks}
 
 
 def build_pipeline_delivery(
@@ -161,7 +184,7 @@ def build_pipeline_delivery(
     low = max(0, len(cases) - high - medium)
     units = _requirement_units(requirement, ends)
     risk_items = _risk_items(requirement, issues)
-    coverage_dimensions = _coverage_dimensions(requirement, issues)
+    coverage_dimensions = _coverage_dimensions(f"{requirement}\n{sdd_spec}", issues)
     traceability = []
     for idx, unit in enumerate(units):
         linked = ids[idx::len(units)] or ids[:1]
@@ -201,6 +224,7 @@ def build_pipeline_delivery(
         "coverage": {"methods": PIPELINE_METHODS, "dimensions": coverage_dimensions, "case_types": sorted({str(_case_dict(row).get("type") or "functional") for row in cases})},
         "traceability": traceability,
         "case_home": {"format": "Case Home JSON", "mode": "incremental", "total": len(case_home_records), "records": case_home_records},
+        "verification": _verification_plan(cases, ids),
     }
 
 
@@ -223,7 +247,7 @@ def run_pipeline_skill(
         "split": {"units": delivery["requirement_units"]},
         "dimensions": delivery["coverage"],
         "cases": {"total": len(cases or []), "records": cases or []},
-        "delivery": {"traceability": delivery["traceability"], "case_home": delivery["case_home"]},
+        "delivery": {"traceability": delivery["traceability"], "case_home": delivery["case_home"], "verification": delivery["verification"]},
     }
     stage = next(item for item in delivery["stages"] if item["key"] == stage_key)
     return {"skill": skill, "stage": stage, "artifact": artifacts[stage_key], "pipeline": delivery}

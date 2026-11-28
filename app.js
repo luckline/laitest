@@ -56,10 +56,10 @@ const DEMOS = {
 };
 
 const SAMPLE_PROMPT = [
-  "- 登录成功：手机号+密码+验证码正确",
-  "- 登录失败：密码错误",
-  "- 登录失败：验证码错误超过 5 次触发账户锁定",
-  "- 忘记密码：短信验证码校验成功后可重置密码",
+  "- 看板成员填写标题后创建任务，任务列表显示新任务",
+  "- 标题为空时显示“请输入标题”，列表不新增任务",
+  "- 标题最长 80 个字符，超过时提示限制并保留输入",
+  "- 只读成员不能修改任务，列表状态保持不变",
 ].join("\n");
 const PIPELINE_SKILLS = [
   {key:"spec",name:"需求验证",method:"完整性、一致性、歧义性与可测试性审查",input:"需求文档 / SDD",output:"问题清单与需求质量评分"},
@@ -620,7 +620,7 @@ function pipelineArtifact(pipeline, key) {
     split: { units: pipeline.requirement_units || [] },
     dimensions: pipeline.coverage,
     cases: { total: state.lastCases.length, records: state.lastCases },
-    delivery: { traceability: pipeline.traceability || [], case_home: pipeline.case_home || {} },
+    delivery: { traceability: pipeline.traceability || [], case_home: pipeline.case_home || {}, verification: pipeline.verification },
   };
   return artifacts[key] || null;
 }
@@ -636,6 +636,15 @@ function syncPipelineSkillOutputs(pipeline) {
 
 function skillEmpty(message) {
   return `<div class="skill-empty">${escapeHtml(message)}</div>`;
+}
+
+function renderVerification(verification) {
+  if (!verification?.checks?.length) return "";
+  const checks = verification.checks.map(({ case_id, expected_result, assertions }) => `
+    <article><div><b>${escapeHtml(case_id)}</b><p>${escapeHtml(expected_result || "待补充可观察预期")}</p>
+    <small>${assertions.length ? escapeHtml(assertions.map(({ type, value }) => `${type} = ${value}`).join(" · ")) : "待补充断言或安排人工核对"}</small></div></article>`).join("");
+  return `<details class="skill-source"><summary>验收计划 · ${verification.checks.length} 条待执行</summary>
+    <p>根据可观察预期收集证据。执行日志和结果在对应的工作区查看。</p><div class="skill-list">${checks}</div></details>`;
 }
 
 function renderSkillArtifact(skill, artifact) {
@@ -664,7 +673,7 @@ function renderSkillArtifact(skill, artifact) {
   }
   const traceability = Array.isArray(artifact.traceability) ? artifact.traceability : [];
   const caseHome = artifact.case_home || {};
-  return `<div class="skill-summary-row"><span><small>追溯关系</small><b>${traceability.length} 组</b></span><span><small>交付格式</small><b>${escapeHtml(caseHome.format || "Case Home JSON")}</b></span><span><small>可交付用例</small><b>${escapeHtml(String(caseHome.total || 0))} 条</b></span></div><p class="skill-delivery-note">交付数据已就绪，可在结果区导出 Case Home JSON 或 Excel。</p>`;
+  return `<div class="skill-summary-row"><span><small>追溯关系</small><b>${traceability.length} 组</b></span><span><small>交付格式</small><b>${escapeHtml(caseHome.format || "Case Home JSON")}</b></span><span><small>可交付用例</small><b>${escapeHtml(String(caseHome.total || 0))} 条</b></span></div>${renderVerification(artifact.verification)}<p class="skill-delivery-note">交付数据已就绪，可在结果区导出 Case Home JSON 或 Excel。</p>`;
 }
 
 function renderSelectedPipelineSkill() {
@@ -739,7 +748,7 @@ function renderPipeline(pipeline) {
       <article class="${issues.length ? "attention" : ""}"><small>Spec 待澄清</small><b>${issues.length ? `${issues.length} 项 · ${issues.slice(0, 2).map((x) => x.category).join(" / ")}` : "未发现阻断项"}</b></article>
       <article><small>风险分布</small><b>高 ${risk.high || 0} · 中 ${risk.medium || 0} · 低 ${risk.low || 0}</b></article>
       <article><small>端归属与追溯</small><b>${escapeHtml(ends)} · ${pipeline.traceability?.length || 0} 组映射</b></article>
-    </div>`;
+    </div>${renderVerification(pipeline.verification)}`;
 }
 
 function renderOutput(out) {
