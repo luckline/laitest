@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="/css/system-density.css?v=2" />
     <link rel="stylesheet" href="/css/product-nav.css?v=6" />
     <link rel="stylesheet" href="/css/lingtest-account.css?v=2" />
-    <link rel="stylesheet" href="/css/lingtest-pipeline.css?v=4.1" />
+    <link rel="stylesheet" href="/css/lingtest-pipeline.css?v=4.2" />
     <link rel="stylesheet" href="/css/api-testing.css?v=3" />
     <link rel="stylesheet" href="/css/api-testing-v2.css?v=2" />
     <link rel="stylesheet" href="/css/workspace-polish.css?v=2" />
@@ -52,6 +52,14 @@
       <main class="ai-main">
         <section class="usage-strip" aria-label="使用额度"><div><span id="planLabel">FREE PLAN</span><b id="quotaSummary">今日免费额度加载中…</b><small id="quotaNote">游客每天可生成 5 次、执行 3 次</small></div><div class="usage-actions"><span id="generationQuota">生成 0/5</span><span id="executionQuota">执行 0/3</span><a id="accountLoginPrompt" href="/mingtest-login?return=%2Fmingtest">登录后次数翻倍</a><button id="openActivation" type="button">输入激活码</button><a href="/mingtest-pricing">查看专业版 →</a></div></section>
 
+        <section id="skill-download" class="skill-download" aria-labelledby="skill-download-title">
+          <div>
+            <h2 id="skill-download-title">AI 测试设计与验收 Skill</h2>
+            <p>复用需求评审、风险覆盖和验收证据的方法。包内附用例模板和示例。</p>
+          </div>
+          <a class="btn solid" href="/downloads/mingtest-test-design.zip" download>下载 Skill（ZIP）</a>
+        </section>
+
         <section class="composer-card" data-workspace-panel="design">
           <div class="composer-head">
             <div><span class="step-number">TEST ANALYSIS &amp; DESIGN</span><h1>从需求分析到测试资产交付</h1><p>先识别需求缺口与业务风险，再设计覆盖模型和可执行用例，避免直接生成低质量用例。</p></div>
@@ -70,13 +78,6 @@
               <li><strong>回归与交付</strong>。把结果关联到用例，保留每次运行的证据。修复后重新验证受影响的场景。</li>
             </ol>
           </details>
-          <section class="skill-download" aria-labelledby="skill-download-title">
-            <div>
-              <h2 id="skill-download-title">AI 测试设计与验收 Skill</h2>
-              <p>复用需求评审、风险覆盖和验收证据的方法。包内附用例模板和示例。</p>
-            </div>
-            <a class="btn ghost" href="/downloads/mingtest-test-design.zip" download>下载 Skill（ZIP）</a>
-          </section>
           <details class="pipeline-advanced" id="pipelineAdvanced">
             <summary><span><b>高级模式</b><small>分步运行六项测试技能，适合精细调试与正式评审</small></span><i aria-hidden="true">⌄</i></summary>
             <div class="pipeline-advanced-body">

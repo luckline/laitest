@@ -14,6 +14,7 @@
   flex-wrap: wrap;
   gap: 10px 16px;
   margin: 12px 0;
+  scroll-margin-top: 96px;
   padding: 12px 14px;
   border: 1px solid #d8e4df;
   border-radius: 14px;

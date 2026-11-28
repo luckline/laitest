@@ -27,7 +27,7 @@ const checks = [
   {
     name: "Skill 下载入口",
     path: "/mingtest",
-    contains: ["AI 测试设计与验收 Skill", `href="${skillPackagePath}" download`],
+    contains: ['id="skill-download"', "AI 测试设计与验收 Skill", `href="${skillPackagePath}" download`],
   },
   {
     name: "Skill 下载包",
