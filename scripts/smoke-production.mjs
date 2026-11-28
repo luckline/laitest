@@ -1,6 +1,9 @@
+import { readFile } from "node:fs/promises";
+
 const baseUrl = String(process.env.SMOKE_BASE_URL || "https://laitest.tech").replace(/\/$/, "");
 const timeoutMs = Number(process.env.SMOKE_TIMEOUT_MS || 15000);
 const routeId = "seed-trip-2026-north-xinjiang-0925";
+const skillPackagePath = "/downloads/mingtest-test-design.zip";
 const isLocal = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(baseUrl);
 const localHtmlRoutes = new Map([
   ["/app", "/app.html"], ["/mingtest", "/app.html"],
@@ -20,6 +23,16 @@ const checks = [
     name: "铭测产品页",
     path: "/mingtest",
     contains: ["铭测 MingTest", "从需求分析到测试资产交付", "product-nav.js?v=9", "lingtest-account.js?v=5", "AI 用例设计", "自动化执行", "API 自动化", 'data-workspace-mode="tools"', 'id="toolsWorkspace"', "/mingtest-tools?embed=1"],
+  },
+  {
+    name: "Skill 下载入口",
+    path: "/mingtest",
+    contains: ["AI 测试设计与验收 Skill", `href="${skillPackagePath}" download`],
+  },
+  {
+    name: "Skill 下载包",
+    path: skillPackagePath,
+    download: true,
   },
   {
     name: "铭测工作台",
@@ -135,7 +148,7 @@ const checks = [
   },
 ];
 
-async function request(path) {
+async function request(path, download = false) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const startedAt = Date.now();
@@ -150,7 +163,7 @@ async function request(path) {
       const localFile = localHtmlRoutes.get(url.pathname);
       if (localFile) response = await fetch(`${baseUrl}${localFile}${url.search}`, { signal: controller.signal });
     }
-    const body = await response.text();
+    const body = download ? await response.arrayBuffer() : await response.text();
     return { response, body, elapsed: Date.now() - startedAt };
   } finally {
     clearTimeout(timer);
@@ -158,8 +171,13 @@ async function request(path) {
 }
 
 async function runPageCheck(check) {
-  const { response, body, elapsed } = await request(check.path);
+  const { response, body, elapsed } = await request(check.path, check.download);
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (check.download) {
+    const expected = await readFile(new URL(`..${check.path}`, import.meta.url));
+    if (!expected.equals(Buffer.from(body))) throw new Error("下载内容与发布包不一致");
+    return elapsed;
+  }
   const missing = check.contains.filter((text) => !body.includes(text));
   if (missing.length) throw new Error(`缺少关键内容：${missing.join("、")}`);
   return elapsed;

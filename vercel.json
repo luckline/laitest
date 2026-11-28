@@ -2,6 +2,12 @@
   "version": 2,
   "headers": [
     {
+      "source": "/downloads/mingtest-test-design.zip",
+      "headers": [
+        { "key": "Content-Disposition", "value": "attachment; filename=\"mingtest-test-design.zip\"" }
+      ]
+    },
+    {
       "source": "/liang-family-tree",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive, nosnippet, noimageindex" }
@@ -44,6 +50,7 @@
     { "src": "css/**", "use": "@vercel/static" },
     { "src": "img/**", "use": "@vercel/static" },
     { "src": "vendor/**", "use": "@vercel/static" },
+    { "src": "downloads/mingtest-test-design.zip", "use": "@vercel/static" },
     { "src": "site-analytics.js", "use": "@vercel/static" },
     { "src": "product-nav.js", "use": "@vercel/static" },
     { "src": "home-content.js", "use": "@vercel/static" },

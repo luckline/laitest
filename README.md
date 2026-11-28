@@ -125,6 +125,8 @@ python3 -m laitest cli ai-generate --prompt "登录连续失败 5 次后锁定�
 
 生成结果还会列出验收计划，逐条展示可观察预期和已定义的断言，提示需要补充断言或人工核对的用例。计划标记为 `NOT_RUN`，Web 和 API 的执行结果及证据在各自工作区查看。
 
+工作台提供「AI 测试设计与验收 Skill」下载。修改 `skills/mingtest-test-design/` 下的说明或模板后，运行 `python3 scripts/build-skill-package.py` 更新站点的 ZIP 文件。
+
 页面执行器使用角色、标签、占位符、可见文本和表单语义定位元素，并遵守以下限制：
 
 - 只接受公网 `http/https` 地址，拒绝 localhost、内网 IP 和高风险目标
