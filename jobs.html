@@ -4,17 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>测试开发社招 · Luckline 求职</title>
-  <meta name="description" content="北京优先的国企、事业单位和外企测试开发社招，查看经验、业务领域、招聘来源和申请要求。">
+  <meta name="description" content="北京优先的资深测试开发社招、天津职业院校计算机和信息技术教师社招。查看岗位要求、报名时间与招聘原文。">
   <link rel="icon" href="/img/favicon.svg">
   <link rel="canonical" href="https://laitest.tech/jobs">
-  <link rel="stylesheet" href="/jobs/style.css?v=1">
-  <script defer src="/jobs/board.js?v=1"></script>
+  <link rel="stylesheet" href="/jobs/style.css?v=2">
+  <script defer src="/jobs/board.js?v=2"></script>
 </head>
 <body>
   <header><div class="wrap bar">
     <a class="brand" href="/"><img src="/img/favicon.svg" width="32" height="32" alt="">Luckline</a>
     <nav aria-label="求职导航">
-      <button data-view="all" aria-current="page">职位精选</button>
+      <a data-category="qa" href="?">测试开发</a>
+      <a data-category="teacher" href="?category=teacher">天津职校教师</a>
       <button data-view="channels">招聘渠道</button>
       <button data-view="saved">我的收藏 <span id="saved-count">0</span></button>
     </nav>
@@ -40,6 +41,7 @@
       <div class="result-bar"><div class="modes" role="group" aria-label="职位状态">
         <button data-mode="live">岗位列表</button>
         <button data-mode="pending">待复核</button>
+        <button data-mode="archive" hidden>已截止</button>
         <button data-mode="applied">已投递</button>
       </div>
       <div class="summary">

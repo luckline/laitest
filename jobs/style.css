@@ -11,16 +11,17 @@ svg{width:18px;height:18px;vertical-align:middle;fill:none;stroke:currentColor;s
 h1,h2,h3,p{margin:0}
 .wrap{max-width:1192px;width:calc(100% - 88px);margin:auto}
 header{background:white;border-bottom:1px solid var(--edge)}
-.bar,.brand,nav,.home,nav button,.kicker,.filters label,.reset,.summary,.modes,.chips,.jobtop,.row,.actions,.action,.save,.meta,.tags,.btn,.sheet-bar,footer,.query{display:flex;align-items:center}
+.bar,.brand,nav,.home,nav button,nav a,.kicker,.filters label,.reset,.summary,.modes,.chips,.jobtop,.row,.actions,.action,.save,.meta,.tags,.btn,.sheet-bar,footer,.query{display:flex;align-items:center}
 .bar{height:70px;gap:64px}
 .brand{font-size:23px;font-weight:750;letter-spacing:-.8px;gap:10px;color:#172e2a}
 nav{align-self:stretch;gap:36px}
-nav button,.modes button{height:100%;position:relative;font-weight:550;font-size:15px;color:#5c6c69;gap:6px;white-space:nowrap}
-nav button[aria-current],.modes button[aria-pressed=true]{color:var(--green);font-weight:700}
-nav button[aria-current]:after,.modes button[aria-pressed=true]:after{content:"";background:var(--green);position:absolute;inset:auto 0 0;height:3px;border-radius:2px}
+nav a,nav button,.modes button{height:100%;position:relative;font-weight:550;font-size:15px;color:#5c6c69;gap:6px;white-space:nowrap}
+nav :is(a,button)[aria-current],.modes button[aria-pressed=true]{color:var(--green);font-weight:700}
+nav :is(a,button)[aria-current]:after,.modes button[aria-pressed=true]:after{content:"";background:var(--green);position:absolute;inset:auto 0 0;height:3px;border-radius:2px}
 #saved-count{font-size:12px;color:#287560;background:var(--mint);padding:0 7px;border-radius:20px;min-width:20px}
 .home{margin-left:auto;font-size:14px;color:var(--soft);gap:7px}
 .banner{padding:28px 36px;margin:26px auto 18px;background:url(beijing.svg) right bottom/auto 100% no-repeat,linear-gradient(103deg,#e1f3eb,#eaf6f1 66%,#dceee7);border-radius:18px;overflow:hidden}
+.teaching .banner{background-image:url(tianjin.svg),linear-gradient(103deg,#e1f3eb,#eaf6f1 66%,#dceee7)}
 .kicker{font-size:11px;font-weight:750;letter-spacing:2px;color:#347666;gap:9px}
 .kicker span{width:19px;height:2px;background:#478c77}
 h1{font-size:clamp(30px,3vw,39px);letter-spacing:1px;line-height:1.25;margin:8px 0;color:#103e35}
@@ -61,9 +62,10 @@ h2{font-size:18px}
 .save[aria-pressed=true]{color:var(--green)}
 .save[aria-pressed=true] svg{fill:currentColor}
 .jobtop{gap:9px;color:#3b5550;font-size:14px;font-weight:570}
-.orgtype{display:inline-block;font-size:12px;border-radius:5px;background:#edf3fb;color:#426690;padding:1px 7px;font-weight:550}
+.orgtype{flex:none;display:inline-block;font-size:12px;border-radius:5px;background:#edf3fb;color:#426690;padding:1px 7px;font-weight:550}
 .orgtype[data-type="外企"]{background:#f1eefb;color:#7258a1}
-.orgtype[data-type="事业单位"]{background:#fff4e4;color:#895925}
+.orgtype[data-type^="公办"],.orgtype[data-type="事业单位"]{background:#fff4e4;color:#895925}
+.orgtype[data-type="技工学校"]{background:#eef0fe;color:#505c99}
 .meta{font-size:13px;color:var(--soft);line-height:1.55;gap:0;flex-wrap:wrap}
 .meta>span{display:inline-flex;gap:4px;align-items:center}
 .meta>span+span:before{content:"";width:1px;height:11px;background:#d6e1dc;margin:0 8px 0 12px}
@@ -71,6 +73,15 @@ h2{font-size:18px}
 .job .meta{margin-top:9px}
 .row{justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:12px;color:#667a74;margin-top:13px}
 .domain{color:#216d59;background:#e9f5f0;padding:2px 8px;border-radius:5px}
+.job-note{display:block;margin-top:7px;font-size:13px;color:#4f6761}
+.job-note time{font-size:12px;color:var(--soft)}
+.teaching .row{margin-top:10px}
+.teaching .meta>span+span:before{margin:0 6px 0 9px}
+.teaching #query-links .actions a{flex:auto}
+.teaching .job-note{line-height:1.65}
+.teaching .modes{gap:23px}
+.teaching .inside .tags{margin-top:11px}
+.teaching .inside .actions{margin:14px 0}
 .urgent{color:#b54b17;font-weight:650}
 .done{font-weight:600;color:var(--green)}
 #panel{position:sticky;top:14px}
@@ -127,15 +138,17 @@ body:has(dialog[open]){overflow:hidden}
   .filters label{padding:0 8px;gap:4px}
   .layout{grid-template-columns:minmax(300px,2fr) minmax(380px,3fr);gap:13px}
   .inside{padding:21px}
+  .teaching .job .meta>span+span:before{margin:0 3px 0 6px}
   .chips button{padding:5px 11px}
   .btn,.action{padding:9px 13px}
 }
 @media(max-width:800px){
   .wrap{width:calc(100% - 32px)}
-  .bar{gap:32px;height:60px}
+  .bar{gap:20px;height:60px}
   .brand{font-size:20px;gap:6px}
   .brand img{width:28px;height:28px}
-  nav{gap:22px}
+  nav{gap:16px}
+  nav a,nav button{font-size:14px}
   .banner{margin:17px 0 13px;padding:20px 22px}
   .sub{max-width:47%;font-size:14px}
   .filters{grid-template-columns:1fr 1fr 1.22fr auto}
@@ -152,16 +165,16 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:600px){
   .wrap{width:calc(100% - 28px)}
-  .bar{height:55px;gap:0;justify-content:space-between}
+  .bar{flex-wrap:wrap;height:auto;padding:9px 0 0;gap:0;justify-content:space-between}
   .brand{font-size:18px;letter-spacing:-.6px}
   .brand img{width:26px;height:26px}
-  nav{gap:16px}
-  nav button{font-size:14px}
-  .home{display:none}
+  nav{width:100%;order:3;height:44px;justify-content:space-between;gap:0}
+  .home{font-size:12px}
+  .teaching .modes{justify-content:space-between;gap:0}
   .banner{padding:17px 16px 21px;background-size:70% auto,cover;margin-top:12px;border-radius:13px}
   .sub{font-size:12px;max-width:none}
   .sub span{display:none}
-  .sub:after{content:" · 资深测开"}
+  body:not(.teaching) .sub:after{content:" · 资深测开"}
   .banner{background-size:63% auto,cover}
   .kicker{white-space:nowrap}
   .kicker{font-size:9px;letter-spacing:1.2px}
@@ -201,9 +214,8 @@ body:has(dialog[open]){overflow:hidden}
   footer.wrap{font-size:12px}
 }
 @media(max-width:380px){
-  .bar{flex-wrap:wrap;height:auto;padding:10px 0 0}
-  .home{display:flex;font-size:12px}
-  nav{width:100%;order:3;height:45px;gap:24px}
+  nav a,nav button,.teaching .modes button{font-size:13px;gap:3px}
+  #saved-count{min-width:16px;padding:0 4px}
   .filters label{padding:0 6px}
   .sub{max-width:55%}
   .inside .actions svg{display:none}
@@ -212,4 +224,7 @@ body:has(dialog[open]){overflow:hidden}
   .banner{background-size:57% auto,cover}
   .banner h1{font-size:24px}
   .summary select{max-width:80px}
+  .teaching .filters label:not(.search){padding:0 3px}
+  .teaching .filters select,.teaching .job .meta,.teaching .job-note{font-size:12px}
+  .teaching .jobmain{padding:15px 12px}
 }
