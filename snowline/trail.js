@@ -230,6 +230,21 @@ const Trail = (() => {
         s.explored.add(tile(p));
     }
   }
+  // Fog cells lose order on revisits. Keep a separate, ordered line at map resolution.
+  const sampleSpacing=14;
+  function recordStep(s,x,y) {
+    const last=s.trace.at(-1);
+    if(!last || (x-last[0])**2+(y-last[1])**2>=sampleSpacing**2)
+      s.trace.push([Math.round(x),Math.round(y)]);
+  }
+  function inside(x,y) {
+    return Number.isFinite(x) && x>=0 && x<=width && Number.isFinite(y) && y>=0 && y<=height;
+  }
+  function setPin(s,point) {
+    if(point!==null && !inside(point?.x,point?.y)) return false;
+    s.pin=point===null ? null : {x:Math.round(point.x),y:Math.round(point.y)};
+    return true;
+  }
   function shuffle(pool) {
     const deck=pool.slice();
     for(let i=deck.length-1;i>0;i--) {
@@ -245,7 +260,7 @@ const Trail = (() => {
     return {
       ...position(stops[0]), vx:0,vy:0, facing:1,vertical:1, step:0, grounded:true, jump:0,
       time:start,active:false,energy:100,water:100,heat:100,bag:[1,2,1],
-      explored:new Set([tile(stops[0])]),
+      explored:new Set([tile(stops[0])]),trace:[],pin:null,
       order:[],falls:0,dog:false,sky:0,skyTimer:18,outcome:'',meters:0,
       deals:[first[0],first[1],high[0],first[2],'dog',high[1],last[0],high[2],first[3],last[1]],
       visited:events.map(()=>false), bridges:bridges.map(()=>false),collected:wood.map(()=>false),
@@ -256,7 +271,7 @@ const Trail = (() => {
   const basics=['time','energy','water','heat','bag','falls','dog','sky','skyTimer'];
   const fields=[...basics,'safeX','safeY','order','meters','deals','visited','bridges','collected','wood','clear','camps','ride'];
   function save(s) {
-    const data={version:4,explored:[...s.explored]};
+    const data={version:5,explored:[...s.explored],trace:s.trace,pin:s.pin,active:s.active};
     for(const key of fields) data[key]=s[key];
     return JSON.stringify(data);
   }
@@ -290,7 +305,14 @@ const Trail = (() => {
       restoreExploration(s);
       return s;
     }
-    if(v.version===4) {
+    if(v.version===5) {
+      if(typeof v.active!=='boolean' || !Array.isArray(v.trace) || v.trace.length>10000 ||
+         !v.trace.every(p=>Array.isArray(p) && p.length===2 && inside(p[0],p[1])) ||
+         !setPin(s,v.pin)) return null;
+      s.trace=v.trace;
+      s.active=v.active;
+    }
+    if(v.version===4 || v.version===5) {
       if(!Array.isArray(v.explored) || v.explored.length>tileCount ||
          !v.explored.every(id=>count(id,tileCount-1))) return null;
       s.explored=new Set(v.explored);
@@ -396,6 +418,7 @@ const Trail = (() => {
         return '木桥已放下，可以双向通过';
       case 'lift':
         if(s.time+6>=deadline) return '天黑前来不及乘车';
+        recordStep(s,s.x,s.y);
         s.time+=6;
         s.ride={from:i,elapsed:0}; s.vx=s.vy=0;
         travel(s,0);
@@ -408,6 +431,7 @@ const Trail = (() => {
     const f=Math.min(1,(s.ride.elapsed+=dt)/4);
     Object.assign(s,position({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}));
     s.explored.add(tile(s));
+    if(dt>0) recordStep(s,s.x,s.y);
     s.meters+=dt*distance(a,b)/40;
     if(f===1) s.ride=null;
   }
@@ -463,7 +487,12 @@ const Trail = (() => {
         s.safeX=s.x; s.safeY=s.y;
       }
     }
-    if(dist) s.explored.add(tile(s));
+    if(dist) {
+      s.explored.add(tile(s));
+      if(!s.trace.length) recordStep(s,x,y);
+      // Only commit landings so failed jumps don't leave false paths across a rift.
+      if(s.grounded) recordStep(s,s.x,s.y);
+    }
     s.energy-=dist*(input.run ? .009 : .0059);
     s.water-=dist*.0066+dt*.17;
     s.heat-=skies[s.sky].cold*dt*(ground==='松林' ? .55 : ground==='冰面' ? 1.45 : 1);
@@ -472,7 +501,7 @@ const Trail = (() => {
   function clock(time) {
     return Math.floor(time/60) + ':' + String(Math.floor(time%60)).padStart(2,'0');
   }
-  return { width,height,sight,tileCenter,discovered,stops,items,skies,deadline,clamp,terrain,zone,ellipse,onRoad,roads,rift,bridges,cable,
+  return { width,height,sight,setPin,tileCenter,discovered,stops,items,skies,deadline,clamp,terrain,zone,ellipse,onRoad,roads,rift,bridges,cable,
     points,flags,scenery,solid,gapAt,distance,target,available,encounter,action,nearby,interact,choose,
     campActions,canCamp,camp,effectText,blocked,create:makeState,save,load,eat,jump,advance,clock };
 })();

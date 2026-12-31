@@ -689,6 +689,94 @@ function createLandscape(canvas) {
     c.restore();
     c=old;
   }
+  // Route samples are appended as you travel. Keep the geometry across animation frames.
+  let routePoints,routePath,drawn;
+  function drawTrace(s,small) {
+    if(s.trace.length<2) return;
+    if(routePoints!==s.trace) {
+      routePoints=s.trace;
+      routePath=new Path2D();
+      routePath.moveTo(...s.trace[0]);
+      drawn=1;
+    }
+    while(drawn<s.trace.length) routePath.lineTo(...s.trace[drawn++]);
+    c.save();
+    c.lineCap='round'; c.lineJoin='round';
+    c.setLineDash(small?[24,49]:[31,59]);
+    c.strokeStyle='#fff8ed'; c.lineWidth=small?34:41; c.stroke(routePath);
+    c.strokeStyle='#ca2042'; c.lineWidth=small?24:28; c.stroke(routePath);
+    c.restore();
+  }
+
+  const dialCenter=180, dialRadius=159, dialScale=.34;
+  // Invert the exact projection used to render the canvas, including its CSS scaling.
+  function mapPoint(canvas,s,small,clientX,clientY) {
+    const box=canvas.getBoundingClientRect();
+    if(!box.width || !box.height) return null;
+    const u=(clientX-box.left)/box.width, v=(clientY-box.top)/box.height;
+    if(u<0 || u>1 || v<0 || v>1) return null;
+    let x=u*width,y=v*height,scale=box.width/width;
+    if(small) {
+      const dx=u*canvas.width-dialCenter,dy=v*canvas.height-dialCenter;
+      if(Math.hypot(dx,dy)>dialRadius) return null;
+      x=s.x+dx/dialScale;
+      y=s.y+dy/dialScale;
+      scale=box.width/canvas.width*dialScale;
+    }
+    if(x<0 || x>width || y<0 || y>height) return null;
+    const p={x,y};
+    // Hit test the visible flag as well as its anchor beneath the player.
+    if(s.pin) {
+      const flag=flagPosition(s,small);
+      if(Trail.distance(p,s.pin)*scale<10 || (flag && Trail.distance(p,flag)*scale<12)) return {remove:true};
+    }
+    if(Trail.distance(p,s)*scale<7) return {x:s.x,y:s.y};
+    return p;
+  }
+  function flagPosition(s,small) {
+    const d=Trail.distance(s,s.pin);
+    if(small && d*dialScale>dialRadius-30) return null;
+    const radius=small?28/dialScale:108;
+    let {x,y}=s.pin;
+    // Separate markers at the same spot so the flag and the player both remain visible.
+    if(d<radius*2) {
+      if(d>10) {
+        x=s.x+(x-s.x)*radius*2/d;
+        y=s.y+(y-s.y)*radius*2/d;
+      } else {
+        x=s.x+(s.x>width-3*radius?-1:1)*radius*1.55;
+        y=s.y+(s.y<3*radius?1:-1)*radius*1.55;
+      }
+    }
+    if(!small) { x=clamp(x,radius,width-radius); y=clamp(y,radius,height-radius); }
+    return {x,y};
+  }
+  function flagMarker(s,small) {
+    const p=flagPosition(s,small);
+    if(!p) return;
+    const size=small?1/dialScale:108/28;
+    line('#0e3849',6*size,s.pin.x,s.pin.y,p.x,p.y);
+    at(p.x,p.y,()=>{
+      oval('#0d3141',0,0,28);
+      oval('#43f1d3',0,0,23);
+      line('#0d3141',4,-10,-14,-10,14);
+      poly('#0d3141',-10,-13,14,-13,8,-5,14,3,-10,3);
+    },size);
+  }
+  function miniPin(s) {
+    const x=(s.pin.x-s.x)*dialScale,y=(s.pin.y-s.y)*dialScale;
+    const d=Math.hypot(x,y);
+    if(d>dialRadius-30) {
+      // Point toward flags that no longer fit on the dial.
+      at(0,0,()=>{
+        c.rotate(Math.atan2(x,-y));
+        const arrow=[0,-156,26,-108,0,-120,-26,-108];
+        c.lineJoin='round';
+        poly('#45ffdc',...arrow);
+        line('#0c3547',7,...arrow,0,-156);
+      });
+    }
+  }
   function chart(s,small) {
     updateMist(s);
     c.drawImage(atlas,0,0,width,height);
@@ -702,6 +790,7 @@ function createLandscape(canvas) {
       }
     }
     c.drawImage(mist,0,0,width,height);
+    drawTrace(s,small);
     for(const p of known) {
       const {x,y}=p;
       if(small && (abs(x-s.x)>510 || abs(y-s.y)>510 || Trail.distance(s,p)<104)) continue;
@@ -727,6 +816,7 @@ function createLandscape(canvas) {
     c=canvas.getContext('2d');
     c.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
     chart(s,false);
+    if(s.pin) flagMarker(s,false);
     const x=clamp(s.x,95,width-95),y=clamp(s.y,95,height-95);
     oval('#ea533355',x,y,157);oval('#fff',x,y,95);oval('#db3523',x,y,66);
     at(190,225,()=>{
@@ -740,17 +830,19 @@ function createLandscape(canvas) {
     const old=c;
     c=canvas.getContext('2d');
     // A fixed 360px backing store remains sharp on high-density phone screens.
-    c.setTransform(1,0,0,1,180,180);
+    c.setTransform(1,0,0,1,dialCenter,dialCenter);
     rect('#102839',-180,-180,360,360);
     c.save();
-    c.beginPath(); c.arc(0,0,159,0,PI*2); c.clip();
+    c.beginPath(); c.arc(0,0,dialRadius,0,PI*2); c.clip();
     rect('#4c6271',-160,-160,320,320);
-    c.scale(.34,.34);
+    c.scale(dialScale,dialScale);
     c.translate(-s.x,-s.y);
     chart(s,true);
+    if(s.pin) flagMarker(s,true);
     c.restore();
+    if(s.pin) miniPin(s);
     c.strokeStyle='#ffedc18c'; c.lineWidth=2;
-    c.beginPath(); c.arc(0,0,159,0,PI*2); c.stroke();
+    c.beginPath(); c.arc(0,0,dialRadius,0,PI*2); c.stroke();
     for(let i=1;i<36;i++) {
       at(0,0,()=>{
         c.rotate(i*PI/18);
@@ -806,5 +898,5 @@ function createLandscape(canvas) {
     atmosphere(s,dt);
     flakes(t,s);
   }
-  return { draw, resize, campScene, minimap, overview, clearTracks() { xy.length=0; }, reset() { xy.length=0; fog=storm=snow=0; } };
+  return { draw, resize, campScene, minimap, overview, mapPoint, clearTracks() { xy.length=0; }, reset() { xy.length=0; fog=storm=snow=0; } };
 }

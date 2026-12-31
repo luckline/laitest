@@ -211,7 +211,7 @@ test('legacy runs retain supplies, checkpoints, dog and resolved events',()=>{
 });
 test('ignore invalid save, unknown event, duplicate beacon, unsafe position or lift',()=>{
   const base=JSON.parse(T.save(T.create()));
-  for(const patch of [{safeY:-2},{safeX:Infinity},{order:[1,1,1]},{version:5},{bag:[1,-1,2]},
+  for(const patch of [{safeY:-2},{safeX:Infinity},{order:[1,1,1]},{version:6},{bag:[1,-1,2]},
     {deals:base.deals.map(()=>'toString')},{ride:{from:2,elapsed:1}},{safeX:1950,safeY:T.rift(1950)}]) {
     assert.equal(T.load(JSON.stringify({...base,...patch})),null);
   }
@@ -284,6 +284,101 @@ test('fog cells at map edges stay in bounds and invalid saves cannot draw outsid
     assert.ok(T.discovered(copy,copy));
     assert.ok(!T.discovered(copy,{x:T.width-x,y}));
   }
+});
+
+test('trace records turns and revisits in sequence, not in discovery order',()=>{
+  const s=T.create();
+  const pointAt=([x,y])=>({x,y});
+  const vertices=[];
+  for(const [x,y] of [[1,0],[0,-1],[-1,0],[0,1],[1,0]]) {
+    step(s,{x,y},97);
+    step(s,idle,50);
+    vertices.push({x:s.x,y:s.y});
+  }
+  assert.deepEqual(s.trace[0],[T.stops[0].x,T.stops[0].y]);
+  let prev=0;
+  for(const vertex of vertices) {
+    const i=s.trace.findIndex((p,index)=>index>prev && T.distance(pointAt(p),vertex)<16);
+    assert.ok(i>prev);
+    prev=i;
+  }
+  const samples=s.trace.length;
+  step(s,idle,600);
+  assert.equal(s.trace.length,samples);
+  assert.deepEqual(roundtrip(s).trace,s.trace);
+});
+
+test('walking, loading and retracing keep the entire outbound path',()=>{
+  const s=T.create();
+  step(s,{x:0,y:-1},295);
+  const copy=roundtrip(s);
+  step(copy,{x:0,y:1},295);
+  assert.deepEqual(copy.trace.slice(0,s.trace.length),s.trace);
+  assert.ok(copy.trace.length>s.trace.length+10);
+  assert.ok(copy.trace.at(-1)[1]>copy.trace[0][1]-30);
+  assert.ok(copy.trace.some(([,y])=>y<2140));
+});
+
+test('falling into the rift does not add a crossing, a cable ride adds real samples',()=>{
+  const x=1800,y=T.rift(x);
+  const s=at({x,y:y+94});
+  for(let i=0;i<60 && !s.falls;i++) step(s,{x:0,y:-1,run:true},1);
+  assert.equal(s.falls,1);
+  assert.ok(s.trace.length && s.trace.every(([,v])=>v>y+39));
+  const ride=at(T.cable[0]);
+  T.interact(ride);
+  step(ride,idle,200);
+  const copy=roundtrip(ride);
+  step(copy,idle,285);
+  assert.ok(copy.trace.length>45);
+  const [a,b]=T.cable;
+  for(const [x,y] of copy.trace) assert.ok(Math.abs(x-(b.x+(a.x-b.x)*(y-b.y)/(a.y-b.y)))<2);
+  assert.deepEqual(copy.trace.slice(0,ride.trace.length),ride.trace);
+});
+
+test('placing, moving and clearing a pin do not consume time or reveal fog',()=>{
+  const s=T.create();
+  const pin={x:310,y:720};
+  assert.ok(T.setPin(s,pin));
+  pin.x=0;
+  assert.equal(s.pin.x,310);
+  const copy=roundtrip(s);
+  assert.deepEqual(copy.pin,s.pin);
+  assert.equal(copy.active,false);
+  step(copy,idle,700);
+  assert.equal(copy.time,s.time);
+  assert.ok(!T.discovered(copy,copy.pin));
+  assert.ok(T.setPin(copy,T.stops[4]));
+  assert.deepEqual(copy.explored,s.explored);
+  assert.equal(copy.pin.x,T.stops[4].x);
+  assert.ok(T.setPin(copy,null));
+  assert.equal(roundtrip(copy).pin,null);
+  assert.equal(T.create().pin,null);
+  assert.deepEqual(T.create().trace,[]);
+});
+
+test('legacy exploration without ordered samples resumes the trace at the saved position',()=>{
+  const s=T.create();
+  step(s,{x:0,y:-1},300);
+  const legacy=JSON.parse(T.save(s));
+  legacy.version=4;
+  for(const k of ['trace','pin','active']) delete legacy[k];
+  const copy=T.load(JSON.stringify(legacy));
+  assert.deepEqual(copy.explored,s.explored);
+  assert.equal(copy.pin,null);
+  assert.deepEqual(copy.trace,[]);
+  step(copy,{x:1,y:0},40);
+  assert.deepEqual(copy.trace[0],[Math.round(s.safeX),Math.round(s.safeY)]);
+});
+
+test('invalid flag coordinates and malformed trace samples are rejected',()=>{
+  const s=T.create(),base=JSON.parse(T.save(s));
+  for(const pin of [{x:-1,y:30},{x:'100',y:80},{x:4500,y:20},{x:1,y:NaN},{}]) {
+    assert.equal(T.setPin(s,pin),false);
+    assert.equal(T.load(JSON.stringify({...base,pin})),null);
+  }
+  for(const trace of [null,[[1]],[[10,-1]],[[1,1,1]],[[true,20]],Array(10001).fill([1,2])])
+    assert.equal(T.load(JSON.stringify({...base,trace})),null);
 });
 
 // Walk the rendered routes instead of teleporting between checkpoints.

@@ -7,10 +7,10 @@
   <meta name="robots" content="noindex">
   <title>雪岭归途 · 单机探险</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="snowline/style.css?v=4">
-  <script defer src="snowline/trail.js?v=4"></script>
-  <script defer src="snowline/paint.js?v=4"></script>
-  <script defer src="snowline/game.js?v=4"></script>
+  <link rel="stylesheet" href="snowline/style.css?v=5">
+  <script defer src="snowline/trail.js?v=5"></script>
+  <script defer src="snowline/paint.js?v=5"></script>
+  <script defer src="snowline/game.js?v=5"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -46,8 +46,9 @@
       <button id="sound" title="音效" aria-label="音效"><svg><use href="#loud"/></svg></button>
       <button id="pauseBtn" title="暂停 (Esc)" aria-label="暂停"><svg><use href="#pause"/></svg></button>
     </div>
-    <button id="route" title="展开探索地图 (M)" aria-label="实时小地图，点击展开探索地图">
+    <button id="route" title="点击放大 (M) · 长按插旗" aria-label="实时小地图，点击放大，长按插旗">
       <canvas id="minimap" width="360" height="360" aria-hidden="true"></canvas>
+      <span id="pinRange" hidden><svg><use href="#flag"/></svg><span id="pinMeters"></span></span>
     </button>
   </header>
   <div id="heading" hidden></div>

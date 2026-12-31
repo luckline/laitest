@@ -47,7 +47,7 @@
   };
   function save() {
     if (state.outcome) storage(saveKey,null);
-    else if (state.active) storage(saveKey,Trail.save(state));
+    else if (state.active || state.pin) storage(saveKey,Trail.save(state));
   }
   const down = new Set();
   const touchButtons = Array.from(document.querySelectorAll('#touch button'));
@@ -87,6 +87,7 @@
   const panel=$('panel');
   let screen='', elapsed=0, noticeUntil=0, previousHint='', autosave=0;
   function clearKeys() {
+    cancelHold();
     down.clear();
     releaseStick();
     touchButtons.forEach(b=>b.classList.remove('down'));
@@ -138,7 +139,7 @@
       ['保留进度，继续行程',resume],['确认重新开始',reset]
     ]);
   }
-  const goal='按任意顺序修好三座信标，18:00 前到达白塔山屋。箭头指向最近的目标。点右上角小地图查看已探索的区域。';
+  const goal='按任意顺序修好三座信标，18:00 前到达白塔山屋。箭头指向最近的目标。点小地图放大，长按地图插旗。沿红色虚线可以原路返回。';
   function pause(first=false) {
     const controls=window.matchMedia('(pointer:coarse),(max-width:800px)').matches ?
       '拖动左下摇杆自由移动，推得越远走得越快。右手按住「跑」或点「跳」。靠近后点提示互动，点帐篷扎营。' :
@@ -152,13 +153,77 @@
     return '<div class="supplies">'+[['体力',state.energy],['水分',state.water],['温暖',state.heat],['柴火',state.wood]]
       .map(([key,val])=>'<span>'+key+' <b>'+Math.max(0,Math.ceil(val))+'</b></span>').join('')+'</div>';
   }
+  function pinDistance() {
+    const meters=Math.round(Trail.distance(state,state.pin)/10);
+    return meters<5?'已到达':meters+' m';
+  }
+  function refreshChart() {
+    landscape.overview($('chart'),state);
+    $('clearPin').hidden=!state.pin;
+    if(state.pin) $('clearPin').textContent='清除标记 · '+pinDistance();
+  }
+  function mark(point) {
+    if(!Trail.setPin(state,point)) return;
+    if(!state.active && !state.pin) storage(saveKey,null);
+    else save();
+    fx(point?460:510,point?800:280,.17);
+    dirty=true;
+    if(screen==='map') refreshChart();
+    else notify(!point?'已清除标记':Trail.distance(state,point)<45?'已标记当前位置':'已插旗 · '+pinDistance(),1.6);
+  }
+  let holding=null,skipTap=false;
+  function cancelHold() {
+    if(!holding) return;
+    clearTimeout(holding.timer);
+    holding.cue.remove();
+    holding=null;
+  }
+  function bindMark(element,small) {
+    const canvas=small?$('minimap'):element;
+    element.oncontextmenu=e=>e.preventDefault();
+    element.onpointerdown=e=>{
+      if(e.button!==0 || screen!==(small?'':'map')) return;
+      if(holding) { cancelHold(); return; }
+      if(small) skipTap=true;
+      const {pointerId,clientX,clientY}=e;
+      // Anchor the mark at press time, even while the joystick moves the map.
+      const point=landscape.mapPoint(canvas,state,small,clientX,clientY);
+      element.setPointerCapture(pointerId);
+      const cue=document.createElement('span');
+      cue.className='holdCue';
+      cue.style.left=clientX+'px';
+      cue.style.top=clientY+'px';
+      (small?$('game'):panel).append(cue);
+      const timer=setTimeout(()=>{
+        cancelHold();
+        if(point) mark(point.remove?null:point);
+        else if(small) notify('请在地图范围内插旗',1.4);
+      },500);
+      holding={pointerId,clientX,clientY,cue,timer};
+    };
+    const moved=e=>Math.hypot(e.clientX-holding.clientX,e.clientY-holding.clientY)>9;
+    element.onpointermove=e=>{
+      if(holding?.pointerId===e.pointerId && moved(e)) cancelHold();
+    };
+    element.onpointerup=e=>{
+      if(holding?.pointerId!==e.pointerId) return;
+      if(small && !moved(e)) skipTap=false;
+      cancelHold();
+    };
+    element.onpointercancel=element.onlostpointercapture=e=>{
+      if(holding?.pointerId===e.pointerId) cancelHold();
+    };
+  }
   function map() {
     show('map','探索地图　/　剩余 '+Math.ceil(Trail.deadline-state.time)+' 分钟','信标 '+state.order.length+' / 3',
-      '<canvas id="chart" width="720" height="600" aria-label="北朝上，红点是当前位置"></canvas>'+
-      '<small class="legend">红点是你，问号是偶遇，绿灯是已修好的信标。走过的地方会一直亮着。</small>',[
+      '<canvas id="chart" width="720" height="600" aria-label="北朝上，红点是你，红色虚线是足迹，长按插旗"></canvas>'+
+      '<div class="legend"><span><i></i>红色虚线是足迹。长按地图插旗或移动，长按旗子取消。</span>'+
+      '<button id="clearPin" hidden></button></div>',[
         ['继续行程',resume],['操作与存档',()=>pause()]
       ]);
-    landscape.overview($('chart'),state);
+    bindMark($('chart'),false);
+    $('clearPin').onclick=()=>mark(null);
+    refreshChart();
   }
   $('compass').onclick=map;
   function encounter(i) {
@@ -217,7 +282,8 @@
     e.preventDefault();
     if(['map','pause','confirm','camp','event'].includes(screen)) resume();
   };
-  $('route').onclick=map;
+  bindMark($('route'),true);
+  $('route').onclick=e=>{ if(!screen && (!skipTap || e.detail===0)) map(); };
   $('camp').onclick=()=>campsite();
   $('pauseBtn').onclick=()=>pause();
   function consume(i) {
@@ -287,6 +353,8 @@
   function hud() {
     const s=state,target=Trail.target(s);
     text($('fuel'),String(s.wood));
+    $('pinRange').hidden=!s.pin;
+    if(s.pin) text($('pinMeters'),pinDistance());
     const nearGap=s.x>1100 && s.x<2650 && Math.abs(s.y-Trail.rift(s.x))<205;
     const message=s.ride?'缆车运行中':!s.active?'点亮三座信标，18:00 前抵达山屋':
       nearGap && Trail.gapAt(s,s.x,Trail.rift(s.x))?'冰隙 · 跳跃或靠近绞盘放桥':s.clear>0?'放晴 '+Math.ceil(s.clear)+' 秒':'';
