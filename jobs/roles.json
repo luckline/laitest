@@ -1,0 +1,476 @@
+{
+  "checked": "2026-12-31",
+  "roles": [
+    {
+      "id": "apple-sales",
+      "company": "Apple",
+      "type": "外企",
+      "title": "销售渠道质量工程师",
+      "original": "Quality Engineer · Sales Engineering · 200676278-0351",
+      "city": "北京",
+      "years": 5,
+      "degree": "本科或同等学历",
+      "fields": [
+        "零售",
+        "CRM"
+      ],
+      "skills": [
+        "Salesforce",
+        "Selenium",
+        "REST Assured",
+        "Appium"
+      ],
+      "work": "负责门店与数字销售渠道的伙伴平台质量，制定测试计划，建设自动化框架和工具，跟进跨系统问题。",
+      "require": "计算机科学本科或同等学历，5 年以上相关经验。熟悉软件测试流程、自动化脚本和问题排查。Salesforce 生态及 AEM 测试经验为加分项。",
+      "focus": "可以用 CRM 与订单系统联调的案例，说明如何验证客户权限、渠道数据同步，以及如何把接口和移动端测试纳入回归。",
+      "source": "Apple 招聘",
+      "date": "2026-08-11",
+      "url": "https://jobs.apple.com/zh-cn/details/200676278-0351/quality-engineer?team=CORSV",
+      "note": "官网有提交简历入口，未列截止日。工作重点是销售渠道平台，CRM 标签对应 Salesforce 测试经验。",
+      "related": [
+        "CRM"
+      ]
+    },
+    {
+      "id": "cec-sdet",
+      "company": "麒麟软件",
+      "type": "国企",
+      "title": "资深测试开发工程师",
+      "city": "北京",
+      "years": 8,
+      "degree": "本科及以上",
+      "fields": [
+        "系统软件"
+      ],
+      "skills": [
+        "Linux",
+        "C",
+        "Shell / Python",
+        "性能测试"
+      ],
+      "work": "建设操作系统内核测试体系，验证稳定性、软硬件容错与网络服务，开发自动化套件并分析性能问题。",
+      "require": "计算机相关专业，8 年以上测试及自动化开发经验。熟悉软硬件测试、Linux、C 语言和 Shell 或 Python 脚本。",
+      "focus": "适合有 Linux、稳定性或基础设施背景的人，可突出故障场景设计与复现定位。",
+      "source": "中国电子招聘",
+      "url": "https://career.cec.com.cn/positionDetail?id=808111346552563",
+      "note": "中国电子官网标明 2026 年 12 月 31 日 24:00 截止。通过集团社招系统申请。",
+      "original": "中国电子 · 麒麟软件有限公司 · 全职社招",
+      "deadline": "2026-12-31"
+    },
+    {
+      "id": "iscas-manager",
+      "company": "中科院软件所",
+      "type": "事业单位",
+      "title": "高级测试经理",
+      "original": "天基综合信息系统全国重点实验室 · 3 人",
+      "city": "北京",
+      "years": 3,
+      "degree": "硕士及以上",
+      "fields": [
+        "软件测评"
+      ],
+      "skills": [
+        "测试管理",
+        "缺陷分析",
+        "CNAS",
+        "CMA"
+      ],
+      "lead": true,
+      "work": "独立负责大型软件的测评方案、技术评审和交付，指导测试团队，跟进缺陷整改与鉴定证据收集。",
+      "require": "软件工程、计算机等相关专业，至少 3 年软件测试经验。能统筹复杂项目，熟悉测评资质标准者优先。",
+      "focus": "重点讲一个你独立负责的复杂系统，如何划分测试范围、组织评审并追踪缺陷至验收。",
+      "source": "中科院软件所",
+      "date": "2026-09-23",
+      "url": "https://www.iscas.ac.cn/rcdw/rczp/202609/t20260923_8286391.html",
+      "note": "按公告末尾的邮箱投递，先确认剩余名额。聘用类别面议，未承诺编制。",
+      "rolling": true
+    },
+    {
+      "id": "crsec-j11564",
+      "company": "国新证券",
+      "type": "国企",
+      "title": "测试工程师岗",
+      "original": "J11564 · 全职 · 1 人",
+      "city": "北京",
+      "years": null,
+      "degree": "本科及以上",
+      "fields": [
+        "金融交易"
+      ],
+      "skills": [
+        "SQL",
+        "JMeter",
+        "LoadRunner",
+        "JIRA"
+      ],
+      "work": "参与证券业务系统的质量评估，设计集成、回归和容灾场景，通过压测评估交易高峰时的系统容量。",
+      "require": "计算机、金融工程、通信等相关专业，须具备证券从业资格。了解交易、结算、风控及有金融行业测试经验者优先。",
+      "focus": "可以从支付对账经验切入，说明如何核验资金流水、处理重试和验证容灾切换。",
+      "source": "国新证券招聘",
+      "date": "2026-03-16",
+      "url": "https://crsec.zhiye.com/zpdetail/351547353",
+      "note": "官网社招页有申请入口，发布时间较早，投递前请核对职位状态。"
+    },
+    {
+      "id": "apple-siri",
+      "company": "Apple",
+      "type": "外企",
+      "title": "Siri 质量工程师",
+      "original": "AI/LLM Quality Engineer – Siri · 200691511",
+      "city": "北京",
+      "years": null,
+      "degree": "详见原文",
+      "fields": [
+        "AI 测试"
+      ],
+      "skills": [
+        "Python",
+        "模型评测",
+        "API",
+        "CI/CD"
+      ],
+      "work": "为中国市场的 Siri 制定质量策略，验证客户端和后端服务，开发自动化工具并评估大模型输出。",
+      "require": "有端到端自动化和模型 API 实践，能用 Python、Swift、Java 或 Go 等编程，能用中英文沟通。",
+      "focus": "展示如何把开放式回答转化为可复用的评测集，并将质量回归接入持续集成。",
+      "source": "Apple 招聘",
+      "date": "2026-10-26",
+      "url": "https://jobs.apple.com/zh-cn/details/200691511-0351/ai-llm-quality-engineer-siri?team=MLAI",
+      "note": "官网未列截止日。可用职位编号在 Apple 招聘网站核对。"
+    },
+    {
+      "id": "iscas-deputy",
+      "company": "中科院软件所",
+      "type": "事业单位",
+      "title": "测评中心副主任",
+      "original": "天基综合信息系统全国重点实验室 · 1 人",
+      "city": "北京",
+      "years": 3,
+      "yearsLabel": "带队 3 年以上",
+      "degree": "硕士及以上",
+      "fields": [
+        "软件测评"
+      ],
+      "skills": [
+        "团队管理",
+        "GB 25000",
+        "CNAS",
+        "CMA"
+      ],
+      "lead": true,
+      "work": "负责测评中心项目统筹、团队培养和测评资质维护，参与业务规划及客户沟通。",
+      "require": "计算机或软件工程等相关专业，至少 3 年软件测评团队管理经验。熟悉 GB 25000 及鉴定规范，有实验室资质管理经验。",
+      "focus": "突出团队规模、并行项目交付、测评标准落地和资质审核经历。纯开发经历不能替代管理年限。",
+      "source": "中科院软件所",
+      "date": "2026-09-23",
+      "url": "https://www.iscas.ac.cn/rcdw/rczp/202609/t20260923_8286391.html",
+      "note": "同一公告的第 1 个岗位。邮箱见公告末尾，聘用类别需协商，未承诺编制。",
+      "rolling": true
+    },
+    {
+      "id": "cisri-j11928",
+      "company": "中国钢研",
+      "type": "国企",
+      "title": "（高级）软件测试工程师",
+      "original": "J11928 · 亦庄开发区",
+      "city": "北京",
+      "years": 3,
+      "degree": "本科",
+      "fields": [
+        "企业软件"
+      ],
+      "skills": [
+        "Python",
+        "C/C++",
+        "白盒测试",
+        "JIRA"
+      ],
+      "work": "负责测试设计、用例和版本管理，组织测试培训，为仪器设备相关应用软件制定质量计划。",
+      "require": "软件行业至少 3 年，其中测试至少 2 年。能用一种语言设计白盒测试，有完整应用和设备项目经验。",
+      "focus": "准备设备联调、自动化回归和测试版本管理实例。",
+      "source": "中国钢研招聘",
+      "date": "2026-02-28",
+      "url": "https://gangyan.zhiye.com/social/detail?jobAdId=5c0efccf-ee7a-4c55-ba3d-09fc96adbb42",
+      "note": "集团社招官网有投递入口，发布较早，请先确认名额。"
+    },
+    {
+      "id": "bedi-ai",
+      "company": "北电数智",
+      "type": "国企",
+      "title": "AIGC 测评工程师",
+      "city": "北京",
+      "years": null,
+      "degree": "本科及以上",
+      "fields": [
+        "AI 测试"
+      ],
+      "skills": [
+        "Python / Java",
+        "Linux",
+        "SQL",
+        "自动化测试"
+      ],
+      "work": "为生成式 AI 产品制定测试方案，验证应用功能、接口和性能，编写测试脚本并协助定位问题。",
+      "require": "具备基础脚本开发能力，了解大模型及 AI 应用。有自动化测试或 AI 产品质量保障经历优先。",
+      "focus": "面试可说明怎样将业务验收条件转成可重复执行的模型评测用例。原文未标高级职级。",
+      "source": "北电数智招聘",
+      "url": "https://caz6yhvgk5z.jobs.feishu.cn/bedi/position/7698648374028781833/detail",
+      "note": "社招官网标注北京正式岗位，页面有投递入口，未列截止日期。"
+    },
+    {
+      "id": "sinochem-qa",
+      "company": "中化数智科技",
+      "type": "国企",
+      "title": "软件质量控制工程师",
+      "original": "智能制造事业部 · 第 12 项",
+      "city": "北京、雄安",
+      "years": 5,
+      "degree": "本科及以上",
+      "fields": [
+        "企业软件"
+      ],
+      "skills": [
+        "Python / Java",
+        "CI/CD",
+        "SQL",
+        "JMeter"
+      ],
+      "lead": true,
+      "work": "带队搭建自研软件测试框架，覆盖接口、数据校验和多系统集成。在发布前评估性能风险，建立验收标准和质量指标。",
+      "require": "至少 5 年软件 QA 或测试经验，其中有 3 年以上质量体系建设、带队或质量经理经历。熟悉 CMMI、ISO 9001，能举出自研产品质量改进案例。",
+      "focus": "准备一个从零搭建自动化体系的案例，说明如何用回归耗时、漏测率和线上问题衡量效果。",
+      "source": "高校人才网",
+      "date": "2026-08-11",
+      "url": "https://www.gaoxiaojob.com/announcement/detail/422529.html",
+      "note": "招聘公告提及此岗，复核时中化数智在招列表已未列出。仅供关注后续批次。",
+      "apply": "https://sinochem.hotjob.cn/SU610b91ee0dcad4106ff11c21/pb/social.html?orgCode=0%2F5",
+      "applyLabel": "中化社招",
+      "pending": true,
+      "platform": true
+    },
+    {
+      "id": "spic-senior",
+      "company": "国家电投数科",
+      "type": "国企",
+      "title": "高级测试工程师",
+      "original": "国家电投集团数字科技有限公司 · 研发中心直管 · 2 人",
+      "city": "北京",
+      "years": 3,
+      "degree": "本科及以上",
+      "fields": [
+        "企业软件"
+      ],
+      "skills": [
+        "JMeter",
+        "LoadRunner",
+        "Linux",
+        "SQL"
+      ],
+      "work": "负责应用系统的功能和性能验证，设计高负载场景，编写自动化脚本，跟进缺陷处理。",
+      "require": "相关工科专业，至少 3 年应用测试经验。参与过大型云平台、大数据或产业项目，能独立设计和分析压测。",
+      "focus": "用并发量、响应时间和瓶颈定位过程说明大型项目经验。",
+      "source": "青巢招考",
+      "date": "2026-10-22",
+      "url": "https://agreennest.com/zhaopin/3a52ea2e/",
+      "note": "平台标注当天截止，原文入口当前访问受限。请向国家电投确认。",
+      "deadline": "2026-12-31",
+      "platform": true,
+      "pending": true
+    },
+    {
+      "id": "jingyi-qa",
+      "company": "京仪集团",
+      "type": "国企",
+      "title": "高级测试工程师",
+      "original": "北京京仪集团有限责任公司 · 通州区",
+      "city": "北京",
+      "years": 5,
+      "yearsLabel": "5–10 年",
+      "salary": "1.2–1.6 万/月",
+      "degree": "本科及以上",
+      "fields": [
+        "企业软件"
+      ],
+      "skills": [
+        "自动化测试",
+        "性能测试",
+        "数据库",
+        "测试管理"
+      ],
+      "work": "参与需求分析，制定测试方案并组织实施，跟踪质量风险。岗位兼顾仪器设备相关软硬件验证。",
+      "require": "计算机相关专业，5 年以上测试经验，熟悉操作系统、数据库和大型软件架构。",
+      "focus": "强调复杂系统联调、跨团队进度管理及重大缺陷处理过程。",
+      "source": "智联招聘",
+      "url": "https://www.zhaopin.com/jobdetail/CC148305730J40828703701.htm",
+      "note": "平台显示的月薪范围仅供参考。访问该页可能需要验证，职位是否开放需复核。",
+      "platform": true,
+      "pending": true
+    },
+    {
+      "id": "tapestry-jr7437",
+      "company": "Tapestry",
+      "type": "外企",
+      "title": "中国区 QA 经理",
+      "original": "QA Manager, China · JR7437",
+      "city": "上海",
+      "years": 8,
+      "degree": "本科",
+      "fields": [
+        "CRM",
+        "支付",
+        "零售"
+      ],
+      "skills": [
+        "POS",
+        "OMS",
+        "自动化框架",
+        "Playwright"
+      ],
+      "lead": true,
+      "work": "负责中国区零售系统质量，串联门店收银、支付、库存、订单、会员、CRM 和电子发票的端到端测试。",
+      "require": "8 年以上质量工程经验，至少 4 年管理 QA 团队或主导质量项目。需具备零售系统集成经验和中英文沟通能力。",
+      "focus": "适合展示会员权益、订单、退款和库存之间的数据一致性验证，以及跨团队的自动化改造。",
+      "source": "Built In",
+      "url": "https://builtin.com/job/qa-manager-china/9734437",
+      "note": "平台仍保留职位说明，但雇主的 JR7437 页面已无法打开，仅作后续同类岗位参考。",
+      "platform": true,
+      "pending": true
+    },
+    {
+      "id": "apple-retail",
+      "company": "Apple",
+      "type": "外企",
+      "title": "零售电商测试负责人",
+      "original": "Cross Functional Test Lead — Retail Engineering · 200677505",
+      "city": "上海",
+      "years": 7,
+      "degree": "本科或同等经验",
+      "fields": [
+        "电商",
+        "零售"
+      ],
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "SAP",
+        "REST API"
+      ],
+      "lead": true,
+      "work": "负责线上商城、零售后台和 SAP 的跨系统质量，建设接口及 Web、移动端自动化框架，协调全球团队发布。",
+      "require": "7 年以上开发及自动化经验，至少 5 年 Java 经验、3 年跨团队测试统筹经历。仍需亲自设计和开发测试工具。",
+      "focus": "准备一条从下单、履约到退货的全链路案例，说明如何处理外部系统依赖以及跨团队发布风险。",
+      "source": "Apple 招聘",
+      "date": "2026-10-30",
+      "url": "https://jobs.apple.com/zh-cn/details/200677505-3715/cross-functional-test-lead-retail-engineering?team=SFTWR",
+      "note": "官网未列截止日。以职位编号核实投递状态。"
+    },
+    {
+      "id": "apple-pay",
+      "company": "Apple",
+      "type": "外企",
+      "title": "Apple Pay 性能工程师",
+      "original": "Software Performance Engineer, Wallet Payments & Commerce · 200688133",
+      "city": "上海",
+      "years": null,
+      "degree": "硕士优先",
+      "fields": [
+        "支付"
+      ],
+      "skills": [
+        "Java / Kotlin",
+        "分布式系统",
+        "性能压测",
+        "Python"
+      ],
+      "work": "为钱包及支付服务设计性能基准，在云和本地环境中构造负载，定位延迟及吞吐瓶颈。",
+      "require": "熟练掌握 Java 或 Kotlin，能分析服务端系统的性能表现。Python、机器学习及相关硕士学位是加分项。",
+      "focus": "突出容量规划和性能诊断实战，说明如何根据交易量定义峰值，如何验证调优收益。",
+      "source": "Apple 招聘",
+      "date": "2026-12-14",
+      "url": "https://jobs.apple.com/zh-cn/details/200688133-3715/software-performance-engineer-wallet-payments-commerce?team=SFTWR",
+      "note": "官网未列截止日。以职位编号核实投递状态。"
+    },
+    {
+      "id": "spdb-ecny",
+      "company": "浦发银行",
+      "type": "国企",
+      "title": "测试岗（数字人民币方向）",
+      "original": "科技发展部 · 10023449",
+      "city": "成都",
+      "years": 3,
+      "degree": "本科及以上",
+      "fields": [
+        "支付",
+        "金融交易"
+      ],
+      "skills": [
+        "Java / C++",
+        "Postman",
+        "Appium",
+        "CI/CD"
+      ],
+      "work": "为数字人民币相关系统建设自动化测试平台和持续集成流程，开发工具、设计用例并独立处理测试任务。",
+      "require": "3 年以上软件开发或自动化测试开发经验，熟悉 Linux 或 Unix。掌握 Java、C#、C++ 或 C 中的一种，金融系统经验优先。",
+      "focus": "重点说明支付幂等、差错处理、资金核对和异常补偿的自动化覆盖方式。",
+      "source": "浦发银行招聘",
+      "date": "2026-09-28",
+      "url": "https://job.spdb.com.cn/jobDetail?jobId=10023449&type=1",
+      "note": "官网标明社会招聘，页面有申请入口，未列截止日期。"
+    },
+    {
+      "id": "sc-65828",
+      "company": "渣打银行",
+      "type": "外企",
+      "title": "质量与测试经理",
+      "original": "Mgr, QA & Testing · 65828",
+      "city": "天津",
+      "years": null,
+      "degree": "详见原文",
+      "fields": [
+        "金融科技"
+      ],
+      "skills": [
+        "API 测试",
+        "CI/CD",
+        "SWIFT",
+        "团队管理"
+      ],
+      "lead": true,
+      "work": "制定测试自动化策略，培养工程团队，参与银行内控验证与 SWIFT 相关证据审查。",
+      "require": "能规划测试框架、设计自动化套件并管理质量风险。要求商务英语，未明确最低工作年限。",
+      "focus": "可以介绍如何通过接口自动化和持续集成降低高风险变更的回归成本，如何保留审计证据。",
+      "source": "渣打银行招聘",
+      "date": "2026-11-16",
+      "url": "https://jobs.standardchartered.com/job/Mgr%2C-QA-%26-Testing/65828-en_GB/",
+      "deadline": "2027-02-26",
+      "note": "官网列出了投递截止日期。具体关闭时间以招聘页面为准。"
+    },
+    {
+      "id": "hsbc-70359",
+      "company": "汇丰软件开发",
+      "type": "外企",
+      "title": "软件工程副总监（测试负责人）",
+      "original": "Associate Director, Software Engineering (Test Lead) · 70359",
+      "city": "广州",
+      "years": null,
+      "degree": "详见原文",
+      "fields": [
+        "AI 测试",
+        "企业软件"
+      ],
+      "skills": [
+        "测试策略",
+        "持续集成",
+        "质量度量",
+        "团队管理"
+      ],
+      "lead": true,
+      "work": "负责内部办公效率产品的测试策略和发布质量，覆盖面向员工的 AI 工具，推动各团队把自动化放进交付流程。",
+      "require": "有复杂软件质量或测试团队领导经验，熟悉自动化、交付流程和质量指标。职位说明未列具体年限。",
+      "focus": "以跨团队质量决策为重点，准备一份发布风险取舍和 AI 应用回归的实例。",
+      "source": "汇丰招聘",
+      "date": "2026-12-10",
+      "url": "https://apply.careers.hsbc.com/job/Guangzhou-Associate-Director%2C-Software-Engineering%28Test-Lead%29-GD-510620/1379742157/",
+      "note": "工作单位为汇丰软件开发（广东）有限公司。官网有申请入口，未明确截止日。"
+    }
+  ]
+}

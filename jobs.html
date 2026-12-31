@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>测试开发社招 · Luckline 求职</title>
+  <meta name="description" content="北京优先的国企、事业单位和外企测试开发社招，查看经验、业务领域、招聘来源和申请要求。">
+  <link rel="icon" href="/img/favicon.svg">
+  <link rel="canonical" href="https://laitest.tech/jobs">
+  <link rel="stylesheet" href="/jobs/style.css?v=1">
+  <script defer src="/jobs/board.js?v=1"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a class="brand" href="/"><img src="/img/favicon.svg" width="32" height="32" alt="">Luckline</a>
+    <nav aria-label="求职导航">
+      <button data-view="all" aria-current="page">职位精选</button>
+      <button data-view="channels">招聘渠道</button>
+      <button data-view="saved">我的收藏 <span id="saved-count">0</span></button>
+    </nav>
+    <a class="home" href="/"><span data-icon="home"></span>返回主页</a>
+  </div></header>
+  <main class="wrap">
+    <section class="banner">
+      <div><p class="kicker"><span></span>LUCKLINE &nbsp; / &nbsp; CAREERS</p>
+      <h1>测试开发社招</h1>
+      <p class="sub">北京优先<span>，关注国企、事业单位与外企的资深测试岗位。</span></p></div>
+    </section>
+    <p id="load" role="status">正在读取职位…</p>
+    <noscript>请在浏览器中启用 JavaScript 以筛选职位。</noscript>
+    <section id="board" hidden>
+      <form id="filters" class="filters" role="search">
+        <label class="search"><span data-icon="search"></span><input type="search" aria-label="搜索职位" placeholder="搜职位、单位或技能" id="q" maxlength="80" autocomplete="off"></label>
+        <label><span data-icon="pin"></span><select id="city" aria-label="工作城市"><option value="">全部城市</option></select></label>
+        <label><span data-icon="building"></span><select id="type" aria-label="单位性质"><option value="">单位性质</option><option>国企</option><option>事业单位</option><option>外企</option></select></label>
+        <label><span data-icon="case"></span><select id="level" aria-label="经验与方向"><option value="">经验与职级</option><option value="senior">资深或管理岗</option><option value="lead">团队与技术管理</option><option value="5">最低要求 ≥ 5 年</option><option value="8">最低要求 ≥ 8 年</option><option value="unknown">未注明年限</option></select></label>
+        <button class="reset" type="reset"><span data-icon="reset"></span>重置</button>
+        <div class="chips" id="fields" role="group" aria-label="业务方向"></div>
+      </form>
+      <div class="result-bar"><div class="modes" role="group" aria-label="职位状态">
+        <button data-mode="live">岗位列表</button>
+        <button data-mode="pending">待复核</button>
+        <button data-mode="applied">已投递</button>
+      </div>
+      <div class="summary">
+        <h2 id="result-heading" aria-live="polite"></h2>
+        <span id="checked"></span>
+        <select aria-label="职位排序" id="order"><option value="bj">北京优先</option><option value="exp">经验要求从高到低</option><option value="date">最近发布或收录</option><option value="end">即将截止</option></select>
+      </div></div>
+      <div class="layout">
+        <div id="list" aria-label="职位列表"></div>
+        <aside id="panel" class="paper" aria-label="职位详情"></aside>
+      </div>
+      <div class="empty paper" id="empty" hidden></div>
+      <p class="footnote" id="note"></p>
+    </section>
+    <section id="channels" hidden>
+      <h2>按业务找机会</h2>
+      <p>选好方向后，可直接搜索北京岗位，或复制关键词去招聘官网查找。部分平台需登录或验证。搜索结果可能包含民企、外包和校招，请核对签约单位及招聘类型。</p>
+      <div class="paper toolbox">
+        <div class="chips" id="topics" role="group" aria-label="选择搜索方向"></div>
+        <div id="query-links"></div>
+      </div>
+      <h2>招聘网站与单位官网</h2>
+      <div class="sites" id="sites"></div>
+    </section>
+    <dialog id="sheet" aria-label="职位详情">
+      <div class="sheet-bar">职位详情<button data-action="close" aria-label="关闭职位详情"><span data-icon="close"></span></button></div>
+      <div id="sheet-body"></div>
+    </dialog>
+  </main>
+  <footer class="wrap">Luckline · 求职 <span>信息由人工整理，以招聘方最新公告为准</span></footer>
+  <div role="status" id="toast" hidden></div>
+</body>
+</html>

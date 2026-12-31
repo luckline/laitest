@@ -197,6 +197,7 @@ class Handler(BaseHTTPRequestHandler):
             "/lingtest-admin": "lingtest-admin.html",
             "/timelens": "timelens.html",
             "/timelens-route": "timelens-route.html",
+            "/jobs": "jobs.html",
         }
         if path in page_routes:
             _send_file(self, sdir / page_routes[path])
