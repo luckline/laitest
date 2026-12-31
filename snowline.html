@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="snowline/style.css?v=6">
   <script defer src="snowline/trail.js?v=6"></script>
   <script defer src="snowline/paint.js?v=6"></script>
-  <script defer src="snowline/game.js?v=6"></script>
+  <script defer src="snowline/game.js?v=7"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -29,6 +29,7 @@
   <symbol id="jump" viewBox="0 0 24 24"><path d="M12 20V4m-8 8 8-8 8 8" stroke-width="2.5"/></symbol>
 </svg>
 <main id="game" aria-label="雪岭归途">
+  <audio id="music" src="snowline/ao-tai-ridge.mp3" title="鳌太·风过山脊" preload="none" loop></audio>
   <canvas id="scene" tabindex="-1" aria-label="俯视雪山探险，点地面移动，点人物停下，也可使用方向键探索，寻找柴火，扎营休整，修复沿途三座信标，在黄昏前抵达白塔山屋。"></canvas>
   <div class="shade"></div>
   <header>
@@ -43,7 +44,7 @@
     <div class="tools">
       <div class="weather"><svg><use id="sky" href="#sun"/></svg><span><strong id="time">15:30</strong><span id="weatherText">晴 · −5°C</span></span></div>
       <button id="camp" title="扎营 (C)" aria-label="扎营"><svg><use href="#tent"/></svg><b id="fuel">1</b></button>
-      <button id="sound" title="音效" aria-label="音效"><svg><use href="#loud"/></svg></button>
+      <button id="sound" title="音乐与音效" aria-label="音乐与音效"><svg><use href="#loud"/></svg></button>
       <button id="pauseBtn" title="暂停 (Esc)" aria-label="暂停"><svg><use href="#pause"/></svg></button>
     </div>
     <button id="route" title="点击放大 (M) · 长按插旗" aria-label="实时小地图，点击放大，长按插旗">

@@ -17,12 +17,16 @@
   try { saved = Trail.load(storage(saveKey)); } catch { storage(saveKey, null); }
   let state = saved || Trail.create();
   let soundOn = storage(muteKey) !== '1';
+  const music = $('music');
   let audio;
-  // Short, synthesized interaction sounds. No autoplay or external audio requests.
+  const pausesMusic = mode => ['pause','confirm','end'].includes(mode);
+  // Start inside a user gesture. A blocked play can retry on the next tap.
   function enableSound() {
-    if (!soundOn || !window.AudioContext) return;
+    if (!soundOn || document.hidden || pausesMusic(screen)) return;
+    if (music.paused && !music.error) music.play().catch(()=>{});
+    if (!window.AudioContext) return;
     if (!audio) audio = new AudioContext();
-    if (audio.state === 'suspended') audio.resume().catch(()=>{});
+    if (audio.state === 'suspended' || audio.state === 'interrupted') audio.resume().catch(()=>{});
   }
   function fx(from,to,length,volume=.055) {
     if (!soundOn || !audio || audio.state !== 'running') return;
@@ -39,11 +43,17 @@
   function syncSound() {
     $('sound').querySelector('use').setAttribute('href',soundOn?'#loud':'#quiet');
     $('sound').setAttribute('aria-pressed',String(soundOn));
-    $('sound').title=soundOn?'关闭音效':'打开音效';
+    $('sound').title=soundOn?'关闭音乐与音效':'打开音乐与音效';
   }
   syncSound();
   $('sound').onclick=()=>{
-    soundOn=!soundOn; syncSound(); storage(muteKey,soundOn?'0':'1'); enableSound(); fx(520,700,.13);
+    soundOn=!soundOn; syncSound(); storage(muteKey,soundOn?'0':'1');
+    if(soundOn) {
+      if(music.error) music.load();
+      enableSound(); fx(520,700,.13);
+    }
+    else music.pause();
+    notify(soundOn?'♪ '+music.title:'已静音',1.5);
   };
   function save() {
     if (state.outcome) storage(saveKey,null);
@@ -83,10 +93,12 @@
     panel.close();
     screen='';
     clearKeys();
+    enableSound();
     $('scene').focus();
   }
   function show(type,tag,title,description,options) {
     screen=type;
+    if(pausesMusic(type)) music.pause();
     panel.dataset.mode=type;
     clearKeys(); save();
     $('eyebrow').textContent=tag;
@@ -313,7 +325,13 @@
     enableSound(); press(e.code);
   });
   window.addEventListener('keyup',e=>down.delete(e.code));
-  window.addEventListener('pointerdown',enableSound);
+  // Touch browsers grant media playback on release, mouse browsers on press.
+  function unlockSound(e) {
+    if(!e.target.closest('#sound,#pauseBtn')) enableSound();
+  }
+  window.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse') unlockSound(e); });
+  window.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') unlockSound(e); });
+  window.addEventListener('touchend',unlockSound,{passive:true});
   for(const b of touchButtons) {
     const key=b.dataset.key;
     b.onpointerdown=e=>{
@@ -328,11 +346,12 @@
   }
   window.addEventListener('contextmenu',e=>{ if(!screen) e.preventDefault(); });
   function background() {
+    music.pause();
     clearKeys();
     if(!screen && state.active) pause();
   }
   window.addEventListener('blur',background);
-  window.addEventListener('pagehide',save);
+  window.addEventListener('pagehide',()=>{ music.pause(); save(); });
   document.addEventListener('visibilitychange',()=>{ if (document.hidden) background(); });
 
   const text = (el,value) => { if(el.textContent!==value) el.textContent=value; };
