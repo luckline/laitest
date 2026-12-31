@@ -57,9 +57,9 @@ const Trail = (() => {
   // Keep the tracks clear. A bucket holds all the trunks and rocks overlapping that cell.
   const scenery=[],cells=new Map();
   const cell=(x,y)=>Math.floor(x/140)+100*Math.floor(y/140);
-  function solid(x,y) {
+  function solid(x,y,padding=0) {
     return x<0 || y<0 || x>width || y>height ||
-      !!cells.get(cell(x,y))?.some(o=>(o.x-x)**2+(o.y-y)**2<o.radius**2);
+      !!cells.get(cell(x,y))?.some(o=>(o.x-x)**2+(o.y-y)**2<(o.radius+padding)**2);
   }
   function plant(type,x,y,size,variant) {
     const radius=type==='rock'?size*.4:14;
@@ -258,7 +258,7 @@ const Trail = (() => {
     const high=shuffle(['stove','elk','radio','drift']);
     const last=shuffle(['chest','bell','spring']);
     return {
-      ...position(stops[0]), vx:0,vy:0, facing:1,vertical:1, step:0, grounded:true, jump:0,
+      ...position(stops[0]), walk:null,vx:0,vy:0, facing:1,vertical:1, step:0, grounded:true, jump:0,
       time:start,active:false,energy:100,water:100,heat:100,bag:[1,2,1],
       explored:new Set([tile(stops[0])]),trace:[],pin:null,
       order:[],falls:0,dog:false,sky:0,skyTimer:18,outcome:'',meters:0,
@@ -419,6 +419,7 @@ const Trail = (() => {
       case 'lift':
         if(s.time+6>=deadline) return '天黑前来不及乘车';
         recordStep(s,s.x,s.y);
+        stop(s);
         s.time+=6;
         s.ride={from:i,elapsed:0}; s.vx=s.vy=0;
         travel(s,0);
@@ -445,6 +446,95 @@ const Trail = (() => {
       s.skyTimer=12+Math.random()*9;
     }
   }
+  // Touch destinations are temporary. Never resume an unfinished walk from a save.
+  function stop(s) {
+    s.walk=null;
+    s.vx=s.vy=0;
+  }
+  function openBridge(s,x) {
+    return bridges.some((bx,i)=>s.bridges[i] && Math.abs(x-bx)<=40);
+  }
+  function bank(s) {
+    return s.x>=1180 && s.x<=2570 && Math.abs(s.y-rift(s.x))<=92 && !openBridge(s,s.x);
+  }
+  function clearLine(s,a,b) {
+    const n=Math.ceil(distance(a,b)/6);
+    const lip=a.x>1174 && a.x<2576 && !openBridge(s,a.x) ? Math.abs(a.y-rift(a.x)) : Infinity;
+    for(let i=1;i<=n;i++) {
+      const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;
+      if(solid(x,y,2) || gapAt(s,x,y)) return false;
+      // Keep a stopping margin at each lip, but allow a walker already there to retreat.
+      if(x>1174 && x<2576 && !openBridge(s,x)) {
+        const clearance=Math.abs(y-rift(x));
+        if(clearance<57 && clearance<=lip) return false;
+      }
+    }
+    return true;
+  }
+  function pathTo(s,goal) {
+    if(clearLine(s,s,goal)) return [goal];
+    // Search locally only when a direct walk is blocked. Keep taps from triggering
+    // long detours into another valley, and approach the closest safe spot instead.
+    const stride=20,limit=distance(s,goal)+230;
+    const start={x:s.x,y:s.y,cost:0,score:0};
+    const open=[start],costs=new Map([[cellKey(s),0]]);
+    let best=start;
+    function cellKey(p) { return Math.round(p.y/stride)*256+Math.round(p.x/stride); }
+    for(let count=0;open.length && count<900;count++) {
+      let i=0;
+      for(let k=1;k<open.length;k++) if(open[k].score<open[i].score) i=k;
+      const a=open.splice(i,1)[0];
+      if(a.cost>costs.get(cellKey(a))) continue;
+      const remaining=distance(a,goal);
+      if(remaining<distance(best,goal)) best=a;
+      if(remaining<60 && clearLine(s,a,goal)) { best={...goal,prev:a};break; }
+      for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++) {
+        if(!dx && !dy) continue;
+        const b={x:a.x+dx*stride,y:a.y+dy*stride};
+        const key=cellKey(b),cost=a.cost+stride*(dx && dy?Math.SQRT2:1);
+        if(cost>=(costs.get(key)??Infinity)) continue;
+        const score=cost+distance(b,goal);
+        if(score>limit || !clearLine(s,a,b)) continue;
+        costs.set(key,cost);
+        open.push({...b,cost,score,prev:a});
+      }
+    }
+    // Collapse grid steps into straight, collision-checked legs.
+    const path=[];
+    for(let p=best;p.prev;) {
+      path.unshift({x:p.x,y:p.y});
+      let prev=p.prev;
+      while(prev.prev && clearLine(s,prev.prev,p)) prev=prev.prev;
+      p=prev;
+    }
+    return path;
+  }
+  function walkTo(s,p) {
+    if(s.ride || s.outcome || !Number.isFinite(p?.x) || !Number.isFinite(p?.y)) return false;
+    stop(s);
+    const goal={x:clamp(p.x,0,width),y:clamp(p.y,0,height)};
+    const obstacle=cells.get(cell(goal.x,goal.y))?.find(o=>distance(o,goal)<o.radius+3);
+    if(obstacle) {
+      const d=distance(s,obstacle);
+      goal.x=obstacle.x+(s.x-obstacle.x)*(obstacle.radius+6)/d;
+      goal.y=obstacle.y+(s.y-obstacle.y)*(obstacle.radius+6)/d;
+    }
+    const path=pathTo(s,goal);
+    if(!path.length || distance(s,path.at(-1))<3) return false;
+    s.walk={path};
+    return true;
+  }
+  function touchJump(s) {
+    if(!s.grounded || s.ride || s.outcome) return;
+    // A single press from the bank supplies the forward motion needed for a leap.
+    if(bank(s)) {
+      const y=rift(s.x)+Math.sign(rift(s.x)-s.y)*74;
+      if(solid(s.x,y)) return;
+      stop(s);
+      s.walk={path:[{x:s.x,y}],leap:true};
+    }
+    jump(s);
+  }
   function jump(s) {
     if(!s.grounded || s.ride || s.outcome) return;
     s.active=true; s.grounded=false; s.jump=.68;
@@ -452,6 +542,12 @@ const Trail = (() => {
   // Fixed substeps prevent tunnelling. Move axes separately to slide along rocks.
   function advance(s,input,dt) {
     if(s.outcome) return;
+    if(s.walk && (input.x || input.y)) stop(s);
+    const waypoint=s.walk?.path[0];
+    if(waypoint) {
+      const d=distance(s,waypoint)||1;
+      input={x:(waypoint.x-s.x)/d,y:(waypoint.y-s.y)/d,run:input.run || s.walk.leap};
+    }
     const len=Math.hypot(input.x,input.y);
     if(!s.active && !len) return;
     s.active=true;
@@ -469,6 +565,11 @@ const Trail = (() => {
       if(input.x) s.facing=Math.sign(input.x);
       s.vertical=Math.abs(input.y)>Math.abs(input.x)?Math.sign(input.y):0;
     }
+    if(waypoint) {
+      // Steer the current speed along the segment. Even on ice we brake at the tap.
+      const pace=Math.min(Math.hypot(s.vx,s.vy),distance(s,waypoint)/dt);
+      s.vx=input.x*pace; s.vy=input.y*pace;
+    }
     const x=s.x,y=s.y;
     if(!solid(x+s.vx*dt,y)) s.x+=s.vx*dt;
     else s.vx=0;
@@ -481,11 +582,17 @@ const Trail = (() => {
     if(s.grounded) {
       s.step+=dist/10;
       if(gapAt(s)) {
-        s.x=s.safeX; s.y=s.safeY; s.vx=s.vy=0;
+        s.x=s.safeX; s.y=s.safeY; stop(s);
         s.falls++; s.energy-=13; s.time+=5;
       } else if(s.x<1170 || s.x>2580 || Math.abs(s.y-rift(s.x))>55 || crossing(s.x,s.y)>=0) {
         s.safeX=s.x; s.safeY=s.y;
       }
+    }
+    if(waypoint && s.walk) {
+      if(distance(s,waypoint)<.01) {
+        s.walk.path.shift();
+        if(!s.walk.path.length) stop(s);
+      } else if(!dist) stop(s);
     }
     if(dist) {
       s.explored.add(tile(s));
@@ -502,7 +609,7 @@ const Trail = (() => {
     return Math.floor(time/60) + ':' + String(Math.floor(time%60)).padStart(2,'0');
   }
   return { width,height,sight,setPin,tileCenter,discovered,stops,items,skies,deadline,clamp,terrain,zone,ellipse,onRoad,roads,rift,bridges,cable,
-    points,flags,scenery,solid,gapAt,distance,target,available,encounter,action,nearby,interact,choose,
+    points,flags,scenery,solid,gapAt,distance,target,available,encounter,action,nearby,interact,choose,walkTo,stop,touchJump,bank,
     campActions,canCamp,camp,effectText,blocked,create:makeState,save,load,eat,jump,advance,clock };
 })();
 if (typeof module !== 'undefined') module.exports = Trail;

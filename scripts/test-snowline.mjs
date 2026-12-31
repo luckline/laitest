@@ -381,6 +381,105 @@ test('invalid flag coordinates and malformed trace samples are rejected',()=>{
     assert.equal(T.load(JSON.stringify({...base,trace})),null);
 });
 
+function walkToRest(s,run=false) {
+  for(let i=0;i<1400 && (s.walk || !s.grounded);i++) step(s,{...idle,run},1);
+  assert.equal(s.walk,null,'the tap route should finish');
+  assert.equal(s.falls,0);
+  assert.ok(Number.isFinite(s.x) && Number.isFinite(s.y));
+}
+test('a single tap keeps walking without held keys and stops at its world position',()=>{
+  for(const [dx,dy] of [[-150,0],[190,0],[0,-325],[0,150],[-140,-115],[152,170]]) {
+    const s=T.create(),p={x:s.x+dx,y:s.y+dy};
+    assert.ok(T.walkTo(s,p));
+    walkToRest(s);
+    step(s,idle,70);
+    assert.ok(T.distance(s,p)<.1);
+    assert.ok(s.meters>0 && s.trace.length>1);
+  }
+});
+
+test('a fresh tap replaces the old one, stopping and a reload both cancel movement',()=>{
+  const s=T.create();
+  T.walkTo(s,{x:2090,y:2470});
+  step(s,idle,55);
+  assert.ok(s.x>1850);
+  const p={x:1650,y:2440};
+  T.walkTo(s,p);
+  step(s,idle,55);
+  const reloaded=roundtrip(s);
+  assert.equal(reloaded.walk,null);
+  T.stop(s);
+  step(s,idle,80);step(reloaded,idle,80);
+  assert.equal(T.distance(s,reloaded),0);
+  T.walkTo(s,p);
+  walkToRest(s);
+  assert.ok(T.distance(s,p)<.1);
+});
+
+test('tapping on a tree approaches it, tapping beyond obstacles selects clear legs',()=>{
+  const s=T.create(),p={x:1505,y:2840};
+  assert.ok(T.walkTo(s,p));
+  assert.ok(s.walk.path.length>1);
+  walkToRest(s);
+  assert.ok(T.distance(s,p)<.1);
+  const tree=T.scenery.find(o=>o.type==='tree' && T.distance(s,o)<165);
+  assert.ok(T.walkTo(s,tree));
+  walkToRest(s);
+  assert.ok(!T.solid(s.x,s.y) && T.distance(s,tree)<50);
+});
+
+test('keyboard steering takes control and tap walking brakes on ice',()=>{
+  const s=at({x:2290,y:1780});
+  T.walkTo(s,{x:2000,y:1790});
+  step(s,idle,40);
+  step(s,{x:1,y:0},50);
+  assert.equal(s.walk,null);
+  const p={x:2540,y:1860};
+  T.walkTo(s,p);walkToRest(s,true);
+  step(s,idle,100);
+  assert.ok(T.distance(s,p)<.1);
+  assert.deepEqual([s.vx,s.vy],[0,0]);
+});
+
+test('closed rift stops a ground tap at the bank and touch jump supplies forward motion',()=>{
+  for(const sign of [-1,1]) {
+    const x=1800,shore=T.rift(x);
+    const s=at({x,y:shore+sign*175});
+    assert.ok(T.walkTo(s,{x,y:shore-sign*150}));
+    walkToRest(s);
+    assert.ok(T.bank(s) && (s.y-shore)*sign>39);
+    T.touchJump(s);
+    walkToRest(s);
+    assert.ok((s.y-T.rift(s.x))*sign<-55);
+  }
+});
+
+test('taps can use open bridges and never clip a rift corner while going around',()=>{
+  for(const x of T.bridges) {
+    const s=at({x,y:T.rift(x)+93});
+    assert.ok(T.interact(s));
+    const p={x,y:T.rift(x)-135};
+    T.walkTo(s,p);walkToRest(s);
+    assert.ok(T.distance(s,p)<.1);
+  }
+  for(const x of [1274,1291,1325,1342,2396,2510]) for(const sign of [-1,1]) {
+    const s=at({x,y:T.rift(x)+168*sign});
+    if(T.solid(s.x,s.y)) continue;
+    T.walkTo(s,{x,y:T.rift(x)-140*sign});
+    walkToRest(s,true);
+    assert.ok(!T.gapAt(s));
+  }
+});
+
+test('taps on invalid coordinates, during a ride or after game over cannot move the player',()=>{
+  const s=at(T.cable[0]);
+  for(const p of [null,{x:NaN,y:100},{x:40,y:Infinity}]) assert.equal(T.walkTo(s,p),false);
+  T.interact(s);assert.ok(s.ride);
+  assert.equal(T.walkTo(s,T.stops[0]),false);
+  const ended=T.create();ended.outcome='体力耗尽';
+  assert.equal(T.walkTo(ended,T.stops[1]),false);
+});
+
 // Walk the rendered routes instead of teleporting between checkpoints.
 function follow(s,waypoints) {
   for(const [x,y] of waypoints) {

@@ -54,42 +54,24 @@
   const slots = Array.from(document.querySelectorAll('[data-slot]'));
   const meters = Array.from(document.querySelectorAll('[data-stat]'));
   const nodes = Array.from(document.querySelectorAll('#track i'));
-  const stick=$('stick'),knob=$('knob');
-  const axis={x:0,y:0};
-  let finger=null;
-  function releaseStick(e) {
-    if(e && e.pointerId!==finger) return;
-    finger=null;
-    axis.x=axis.y=0;
-    stick.classList.remove('active');
-    knob.style.transform='';
-  }
-  function drag(e) {
-    if(finger!==e.pointerId) return;
+  $('scene').onpointerdown=e=>{
+    if(screen || e.button!==0 || state.ride || state.walk?.leap) return;
     e.preventDefault();
-    const box=stick.getBoundingClientRect();
-    const dx=e.clientX-box.left-box.width/2,dy=e.clientY-box.top-box.height/2;
-    const d=Math.hypot(dx,dy),radius=box.width*.305;
-    const power=Trail.clamp((d/radius-.13)/.87,0,1);
-    axis.x=power*dx/(d||1);
-    axis.y=power*dy/(d||1);
-    knob.style.transform='translate('+axis.x*radius+'px,'+axis.y*radius+'px)';
-  }
-  stick.onpointerdown=e=>{
-    if(screen || finger!==null || e.button!==0) return;
-    finger=e.pointerId;
-    stick.setPointerCapture(finger);
-    stick.classList.add('active');
-    drag(e);
+    const goal=landscape.scenePoint(state,e.clientX,e.clientY);
+    if(!goal) {
+      Trail.stop(state);
+      if(state.active) save();
+      notify(state.active?'已停下':'点一下想去的位置',1);
+    } else if(!Trail.walkTo(state,goal)) {
+      notify(Trail.bank(state)?'点「跳」越过冰隙，或靠近绞盘放桥':'这里走不过去，试试旁边的空地',1.6);
+    }
   };
-  stick.onpointermove=drag;
-  stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=releaseStick;
   const panel=$('panel');
   let screen='', elapsed=0, noticeUntil=0, previousHint='', autosave=0;
   function clearKeys() {
     cancelHold();
     down.clear();
-    releaseStick();
+    if(!state.walk?.leap) Trail.stop(state);
     touchButtons.forEach(b=>b.classList.remove('down'));
   }
   function notify(message, seconds=2.4) {
@@ -142,8 +124,8 @@
   const goal='按任意顺序修好三座信标，18:00 前到达白塔山屋。箭头指向最近的目标。点小地图放大，长按地图插旗。沿红色虚线可以原路返回。';
   function pause(first=false) {
     const controls=window.matchMedia('(pointer:coarse),(max-width:800px)').matches ?
-      '拖动左下摇杆自由移动，推得越远走得越快。右手按住「跑」或点「跳」。靠近后点提示互动，点帐篷扎营。' :
-      'WASD 或方向键移动，空格跳跃，按住 Shift 奔跑。E 互动，1 / 2 / 3 使用补给，M 查看地图，C 扎营。';
+      '点地面前往，再点别处改道，点人物停下。按住「跑」加速，在冰隙边点「跳」越过。靠近后点提示互动，点帐篷扎营。' :
+      '点击地面或用 WASD、方向键移动，点人物停下。空格跳跃，按住 Shift 奔跑。E 互动，1 / 2 / 3 使用补给，M 查看地图，C 扎营。';
     show('pause','雪岭归途　/　'+clock(state.time),first?'上次的旅程':'行程暂停',
       (first && state.migrated?'<p>地图已更新。保留原有物资和信标进度，从'+stops[state.order.length].name+'继续。</p>':'')+'<p>'+goal+'</p><p>'+controls+'</p><small>'+(persistent?'进度自动保存在当前浏览器。':'浏览器未开放本地存储，本局仅在当前页面保留。')+'虚构场景，仅供娱乐。</small>',[
         ['继续行程',resume],['查看路线',map],['重新开始',confirmRestart]
@@ -186,7 +168,7 @@
       if(holding) { cancelHold(); return; }
       if(small) skipTap=true;
       const {pointerId,clientX,clientY}=e;
-      // Anchor the mark at press time, even while the joystick moves the map.
+      // Anchor the flag at press time, even while the map is moving.
       const point=landscape.mapPoint(canvas,state,small,clientX,clientY);
       element.setPointerCapture(pointerId);
       const cue=document.createElement('span');
@@ -296,6 +278,7 @@
   function interact() {
     if(screen) return;
     const p=Trail.nearby(state);
+    if(p) Trail.stop(state);
     if(p?.type==='event') return encounter(p.index);
     const message=Trail.interact(state);
     if(state.ride) clearKeys();
@@ -306,9 +289,12 @@
   }
   $('action').onclick=interact;
   const allowed = ['KeyS','ArrowDown','KeyC','KeyA','KeyD','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','Space','ArrowUp','KeyW','KeyE','KeyM','KeyP','Escape','Digit1','Digit2','Digit3'];
-  function press(key) {
+  function press(key,touch=false) {
     down.add(key);
-    if(key==='Space' && state.grounded && !state.ride) { Trail.jump(state); fx(120,260,.16); }
+    if(key==='Space' && state.grounded && !state.ride) {
+      if(touch) Trail.touchJump(state); else Trail.jump(state);
+      fx(120,260,.16);
+    }
     else if(key==='KeyE') interact();
     else if(key.startsWith('Digit')) consume(Number(key.at(-1))-1);
     else if(key==='KeyC') campsite();
@@ -334,7 +320,7 @@
       e.preventDefault();
       if(screen) return;
       b.setPointerCapture(e.pointerId);
-      b.classList.add('down'); press(key);
+      b.classList.add('down'); press(key,true);
     };
     b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>{
       down.delete(key); b.classList.remove('down');
@@ -356,7 +342,9 @@
     $('pinRange').hidden=!s.pin;
     if(s.pin) text($('pinMeters'),pinDistance());
     const nearGap=s.x>1100 && s.x<2650 && Math.abs(s.y-Trail.rift(s.x))<205;
+    $('moveTip').hidden=s.active;
     const message=s.ride?'缆车运行中':!s.active?'点亮三座信标，18:00 前抵达山屋':
+      Trail.bank(s) && s.grounded?'冰隙边缘 · 跳跃或放桥':
       nearGap && Trail.gapAt(s,s.x,Trail.rift(s.x))?'冰隙 · 跳跃或靠近绞盘放桥':s.clear>0?'放晴 '+Math.ceil(s.clear)+' 秒':'';
     $('heading').hidden=!message;
     text($('heading'),message);
@@ -393,15 +381,16 @@
     const s=state;
     const key=(a,b)=>Number(down.has(a)||down.has(b));
     const input={
-      x:axis.x+key('ArrowRight','KeyD')-key('ArrowLeft','KeyA'),
-      y:axis.y+key('ArrowDown','KeyS')-key('ArrowUp','KeyW'),
+      x:key('ArrowRight','KeyD')-key('ArrowLeft','KeyA'),
+      y:key('ArrowDown','KeyS')-key('ArrowUp','KeyW'),
       run:down.has('ShiftLeft')||down.has('ShiftRight')
     };
-    const {falls,sky,grounded,step,ride}=s;
+    const {falls,sky,grounded,step,ride,walk}=s;
     const prev=[s.water,s.energy,s.heat];
     Trail.advance(s,input,dt);
     if(s.outcome) return result();
     if(!s.active) return;
+    if(walk && !s.walk) save();
     if(ride && !s.ride) {
       landscape.clearTracks(); save(); notify('缆车到站');
     } else if(falls!==s.falls) {

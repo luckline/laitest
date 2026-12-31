@@ -867,6 +867,44 @@ function createLandscape(canvas) {
     });
     c=old;
   }
+  // Invert the camera in CSS pixels, before the canvas device-pixel-ratio transform.
+  function scenePoint(s,clientX,clientY) {
+    const box=canvas.getBoundingClientRect();
+    const dx=(clientX-box.left)*W/box.width-anchor;
+    const dy=(clientY-box.top)*H/box.height-base;
+    const lift=s.jump?52*sin(PI*s.jump/.68):0;
+    if(abs(dx)<max(30,16/scale) && dy>=-105-lift && dy<=20) return null;
+    const x=s.x+dx,y=s.y+dy;
+    // Touching a raised icon or tower label should take the hiker to its base.
+    const sizes={event:[45,105],wood:[40,80],tower:[64,240],lift:[58,230],hut:[132,254],bridge:[36,48]};
+    for(const p of Trail.points) {
+      if(!Trail.available(s,p)) continue;
+      const [w,h]=sizes[p.type];
+      if(abs(p.x-x)>w || y>p.y+15 || y<p.y-h) continue;
+      if(p.type==='bridge') return {x:Trail.bridges[p.index],y:p.y};
+      const side=s.x<=p.x?-1:1;
+      return {x:p.x+side*72,y:p.y+30};
+    }
+    return {x,y};
+  }
+  function destination(s,t) {
+    const points=s.walk.path, goal=points.at(-1);
+    c.save();
+    c.lineCap='round';
+    c.setLineDash([1,16/scale]);
+    const path=[s.x,s.y,...points.flatMap(p=>[p.x,p.y])];
+    line('#154359a6',5/scale,...path);
+    line('#fff9dc',2.5/scale,...path);
+    c.setLineDash([]);
+    at(goal.x,goal.y,()=>{
+      const r=13+sin(t*6)*2;
+      oval('#143a4c88',0,0,r+2);
+      c.beginPath(); c.arc(0,0,r,0,2*PI);
+      c.strokeStyle='#fff3c9'; c.lineWidth=2.5; c.stroke();
+      oval('#ffb34c',0,0,5);
+    },1/scale);
+    c.restore();
+  }
   function draw(s,elapsed,dt) {
     const t=reduced?0:elapsed;
     c.setTransform(scale*ratio,0,0,scale*ratio,0,0);
@@ -882,6 +920,7 @@ function createLandscape(canvas) {
     xy.forEach((p,i)=>at(p.x,p.y,()=>{
       c.rotate(p.angle); oval('#4360767a',0,i%2?-6:6,7,3.8);
     }));
+    if(s.walk) destination(s,t);
     const visible=objects.filter(p=>abs(p.x-s.x)<W*.5+205 && p.y>s.y-base-80 && p.y<s.y+H-base+285);
     if(!s.ride) {
       visible.push({type:'player',x:s.x,y:s.y});
@@ -898,5 +937,5 @@ function createLandscape(canvas) {
     atmosphere(s,dt);
     flakes(t,s);
   }
-  return { draw, resize, campScene, minimap, overview, mapPoint, clearTracks() { xy.length=0; }, reset() { xy.length=0; fog=storm=snow=0; } };
+  return { draw, resize, campScene, minimap, overview, mapPoint, scenePoint, clearTracks() { xy.length=0; }, reset() { xy.length=0; fog=storm=snow=0; } };
 }
