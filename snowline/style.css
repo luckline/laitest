@@ -171,3 +171,113 @@ h2 { font-size:28px; letter-spacing:.07em; margin:9px 0 12px }
   .rail { width:7vw }
 }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important } }
+
+/* Trail decisions and camp */
+.tools #camp { position:relative; color:#ffce89; border-color:#ffc680b5; background:#173246bf }
+#fuel { display:grid; place-items:center; position:absolute; right:-2px; bottom:-4px; width:17px; height:17px; border-radius:50%; font:bold 11px system-ui; background:#ffca80; color:#142638 }
+#heading { position:absolute; left:50%; top:calc(4.2vh + 59px); transform:translateX(-50%); background:#122c3ed4; color:#ffdc99; padding:4px 13px; border-radius:16px; font-weight:650; font-size:14px; white-space:nowrap }
+#notice { max-width:94vw; white-space:normal; text-align:center }
+#campScene { width:100%; aspect-ratio:420/135; display:none }
+[data-mode="camp"] #campScene { display:block }
+dialog[data-mode] .paper { padding:24px 26px }
+dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
+.supplies { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:10px 0; margin:12px 0; border-block:1px solid #a6bec835; font-variant-numeric:tabular-nums; color:#dce7e8 }
+.supplies b { color:#ffcb80; margin-left:2px }
+[data-mode="fork"] #options button { display:flex; flex-direction:row; text-align:left; justify-content:start; padding:8px; gap:14px; background:#122e3e; color:var(--light); border-color:#508688 }
+[data-mode="fork"] #options button:last-child { border-color:#a97655 }
+[data-mode="fork"] #options button:hover { background:#284456 }
+[data-mode="fork"] #options small { display:block; margin-top:5px; line-height:1.55; color:#cadddf; opacity:1 }
+.postcard { width:90px; height:62px; stroke:none; border-radius:6px }
+[data-mode="camp"] #options button { padding:10px; gap:4px; color:var(--light); background:#1f4051; border-color:#527385 }
+[data-mode="camp"] #options button:nth-child(2) { color:#ffcb80; border-color:#cd965e; background:#422e2691 }
+[data-mode="camp"] #options button:last-child { background:transparent; border-color:transparent; font-size:14px; color:#d5e2e7 }
+[data-mode="camp"] #options button:only-child { background:var(--gold); color:#162e3d; padding:13px }
+[data-mode="camp"] #options small { line-height:1.35 }
+[data-mode="camp"] #options { margin-top:13px; gap:8px }
+[data-mode="camp"] #options button:disabled { opacity:.6 }
+[data-mode="camp"] #options button:hover:not(:disabled,:only-child) { border-color:var(--gold) }
+.itinerary small { margin-left:32px; font-size:12px }
+@media (max-width:920px) and (min-width:761px) {
+  .progress { left:45%; width:180px }
+  .weather svg { display:none }
+}
+@media (max-width:760px) {
+  .brand svg { width:28px }
+  .tools { gap:4px }
+  #heading { font-size:12px; top:68px }
+  .tools #camp { margin-right:3px }
+}
+@media (max-width:640px) and (orientation:portrait) {
+  #heading { top:calc(121px + env(safe-area-inset-top)) }
+  #heading:not([hidden])+#notice { top:calc(155px + env(safe-area-inset-top)) }
+}
+@media (max-width:407px) {
+  .weather svg { display:none }
+  #place { letter-spacing:-.02em }
+  .brand { gap:4px }
+  .tools button { width:33px; height:33px }
+  dialog[data-mode] .paper { padding:18px }
+  .postcard { width:77px; height:54px }
+  [data-mode="fork"] #options button { gap:10px }
+  #description { font-size:14px }
+  .supplies { font-size:12px }
+}
+@media (max-width:350px) {
+  h1 { font-size:16px }
+  .tools { gap:2px }
+  .tools button { width:30px; height:30px }
+  .supplies { font-size:11px }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  .progress { left:44% }
+  #heading { top:58px; font-size:12px }
+  #heading:not([hidden])+#notice { top:85px }
+  dialog[data-mode] .paper { padding:14px 20px }
+  dialog[data-mode] h2 { font-size:20px; margin:3px 0 }
+  dialog[data-mode] .supplies { margin:5px 0; padding:4px 0; font-size:12px }
+  dialog[data-mode] #options { margin-top:9px; gap:6px }
+  dialog[data-mode] #options button { padding:7px; font-size:14px }
+  dialog[data-mode="fork"],dialog[data-mode="camp"],dialog[data-mode="map"] { width:min(94vw,710px) }
+  [data-mode="fork"] #options { grid-template-columns:1fr 1fr }
+  [data-mode="fork"] #options button { gap:8px }
+  .postcard { width:72px; height:50px }
+  dialog[data-mode="camp"][open] { display:grid; grid-template-columns:39% 61%; align-items:center; background:#122c3d }
+  [data-mode="camp"] #campScene { height:100%; object-fit:cover; object-position:58% }
+  [data-mode="camp"] #options button { gap:1px }
+  [data-mode="camp"] #options button small { font-size:11px }
+  [data-mode="map"] .paper { display:grid; column-gap:20px; grid-template-columns:4fr 3fr }
+  [data-mode="map"] #description { grid-column:1; grid-row:1/4 }
+  [data-mode="map"] #options { align-content:center }
+  .itinerary { margin:0 0 5px; gap:2px }
+  .itinerary div { padding:1px 0 }
+  #description { font-size:13px }
+  .itinerary small { font-size:11px }
+}
+@media (max-height:540px) and (max-width:710px) and (orientation:landscape) {
+  .progress { width:125px; left:42% }
+  .brand svg, .weather svg { display:none }
+  .tools button { width:30px; height:30px }
+  .destination { font-size:11px }
+  dialog[data-mode="camp"][open] { grid-template-columns:29% 71% }
+  dialog[data-mode] .paper { padding:10px 13px }
+  dialog[data-mode] #options button { padding:5px }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  dialog[data-mode="camp"] #campScene { aspect-ratio:auto; contain:size; min-height:0; object-fit:fill }
+  dialog[data-mode="camp"] .paper { padding-block:10px }
+  dialog[data-mode="camp"] #options button { padding-block:6px }
+  dialog[data-mode="camp"] #options { gap:5px }
+}
+@media (max-height:365px) and (orientation:landscape), (max-height:665px) and (orientation:portrait) {
+  dialog[data-mode="camp"] #eyebrow { font-size:11px; letter-spacing:.04em }
+  dialog[data-mode="camp"] h2 { font-size:18px; margin:3px 0 }
+  dialog[data-mode="camp"] #options { gap:5px; margin-top:6px }
+  dialog[data-mode="camp"] #options button { gap:1px; padding:6px; font-size:14px }
+  dialog[data-mode="camp"] #options button small { font-size:11px }
+  dialog[data-mode="camp"] .supplies { padding:4px 0; margin:5px 0 }
+  dialog[data-mode="camp"] { max-height:96dvh }
+}
+@media (max-height:365px) and (orientation:landscape) {
+  dialog[data-mode="camp"] #options button { padding-block:4px }
+  dialog[data-mode="camp"] #description>small { display:none }
+}

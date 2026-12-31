@@ -1,6 +1,8 @@
 // The sky is a single painted panorama. All geometry, props and animation live in world space.
 function createLandscape(canvas) {
-  const { elevation: ground, clamp, stops, gaps, finish } = Trail;
+  const { clamp, stops, gaps, finish, forks, legAt, bridged } = Trail;
+  let current;
+  const ground=x=>Trail.elevation(x,current);
   const ctx = canvas.getContext('2d', { alpha:false });
   const panorama = new Image();
   panorama.src = 'snowline/peaks.webp';
@@ -200,7 +202,7 @@ function createLandscape(canvas) {
     }
   }
 
-  function camp(t) {
+  function camp(t,lit=true) {
     // Guy lines and a backlit canvas ridge tent.
     const shadow='#612f25';
     line('#544739',1.5,-77,-92,-157,1,-157,-8);
@@ -234,7 +236,8 @@ function createLandscape(canvas) {
     line('#704129',3,-148,-19,-127,-4,-148,-4,-127,-19);
     line('#fae8c8',3,-154,-24,-128,-24);
     at(83,0,lantern,.86);
-    at(161,1,()=>fire(t),1.08);
+    if(lit) at(161,1,()=>fire(t),1.08);
+    else { line('#5b3522',7,143,0,174,-7); line('#7c4828',6,144,-8,174,0); }
   }
   function lantern() {
     glow(0,-20,60,'#ffae3490');
@@ -307,7 +310,7 @@ function createLandscape(canvas) {
     rect('#b2552d',-22,-63,43,46);
     rect('#ffd894',-21,-62,41,4);
     rect('#302f32',-16,-54,31,20);
-    c.fillStyle=on?'#a7ffe4':'#ffd389';c.font='bold 15px monospace';c.textAlign='center';c.fillText('0'+n,0,-39);
+    c.fillStyle=on?'#a7ffe4':'#ffd389';c.font='bold 15px monospace';c.textAlign='center';c.save(); if(Trail.direction(current)<0) c.scale(-1,1); c.fillText('0'+n,0,-39); c.restore();
     const lamp=on?'#50ffc1':'#ff7025';
     glow(0,-187,43+sin(t*6)*6,lamp+'b4');
     oval(lamp,0,-187,7);oval('#fffade',0,-188,3);
@@ -412,6 +415,125 @@ function createLandscape(canvas) {
     oval(navy,hand,hy,5.5,6);
     rect('#5a5347',hand-4,hy-5,6,2);
   }
+  function forkSign(t) {
+    line('#472b22',8,0,0,0,-125);
+    line('#be7c49',2,-2,-123,-2,0);
+    for (const j of [0,1]) {
+      const y=-96+j*37;
+      c.save(); c.translate(0,y); c.rotate(j ? .13 : -.15);
+      poly('#482d20',-37,-15,30,-15,48,0,30,18,-37,18);
+      poly(j?'#257375':'#b65b29',-35,-13,30,-13,45,0,30,14,-35,14);
+      line('#ffe2b4',3,6,0,32,0,25,-6);
+      line('#ffe2b4',3,32,0,25,6);
+      if(j) {
+        line('#d5fff0',2,-25,-7,-25,9,-25,1,-7,1,-7,-7,-7,9);
+        line('#d5fff0',1.6,-25,-5,-16,-2,-7,-5);
+      } else poly('#fff2ce',-29,6,-19,-9,-13,0,-9,-6,-3,6);
+      c.restore();
+    }
+    pennant(t,0,-125,.57);
+    boulder(-6,0,32);
+  }
+  function bridge(a,b,lowered,t) {
+    const y=ground(a),dy=ground(b)-y,w=b-a;
+    at(a,y,()=>{
+      for(const x of [-12,w+12]) {
+        const h=x<0 ? 0:dy;
+        line('#392622',9,x,h+9,x,h-64);
+        line('#b87948',3,x-2,h+7,x-2,h-62);
+        rect('#ffdfaa',x-6,h-66,12,6);
+        rect('#ea8129',x-5,h-55,10,10);
+      }
+      c.save();
+      if(!lowered) c.rotate(-1.15);
+      else c.transform(1,dy/w,0,1,0,0);
+      line('#322a29',9,-3,7,w+4,7);
+      for(let x=0;x<w;x+=14){
+        rect('#774329',x,0,13,11); rect('#dea563',x,-3,13,6);
+        line('#573629',2,x,-44+sin(PI*x/w)*11,x,0);
+      }
+      for(let j=0;j<2;j++) {
+        const rope=[];
+        for(let x=0;x<=w+15;x+=6) rope.push(x-6,-46-j*3+sin(PI*x/w)*11);
+        line(j?'#ecc186':'#4a2c22',j?2:4,...rope);
+      }
+      c.restore();
+      if(!lowered) {
+        line('#462a22',5,-42,0,-42,-28,-24,-50);
+        glow(-24,-50,30+4*sin(4*t),'#ffb529bb');
+        oval('#ffac3a',-24,-50,8);
+      }
+    });
+  }
+  function timber(t) {
+    glow(0,-20,48+sin(t*3)*8,'#ffd33980');
+    for (const [x,y] of [[-19,-9],[0,-9],[19,-9],[-10,-24],[10,-24],[0,-39]]) {
+      oval('#562f22',x,y,10);oval('#efa958',x-1,y-1,7);oval('#985029',x-1,y-1,3);
+    }
+    const y=-64+sin(4*t)*5;
+    poly('#eb8338',-9,y+1,0,y-10,9,y+1,0,y+10);
+    poly('#fff1ac',-6,y,0,y-7,6,y,0,y+7);
+  }
+  function cableway(s) {
+    const {from,to}=Trail.cable;
+    const cableY=x=>ground(from)-286+(x-from)/(to-from)*(ground(to)-ground(from));
+    line('#162b39',4,from,cableY(from),to,cableY(to));
+    line('#ffd292',1,from,cableY(from)-3,to,cableY(to)-3);
+    for (const x of [from,to]) {
+      at(x,ground(x),()=>{
+        line('#313843',12,-42,0,-10,-285,10,-285,42,0);
+        for(let j=0;j<5;j++) {
+          const y=-j*56,w=40-j*6;
+          line('#324856',6,-w,y,w-6,y-56,6-w,y-56,w,y);
+        }
+        rect('#5a3832',-55,-297,110,12);rect('#e6edf2',-57,-300,114,4);
+        rect('#533725',-59,-8,118,8);
+      });
+    }
+    const x=s.arrived?to:s.ride?s.x:from;
+    const y=cableY(x);
+    at(x,y,()=>{
+      line('#202c37',6,0,0,0,45);
+      oval('#202c37',0,0,11); oval('#ad8966',0,0,5);
+      poly('#742e24',-61,50,-50,36,50,36,61,50,61,127,51,140,-50,140,-61,127);
+      rect('#d24f21',-58,46,116,82);rect('#ffc253',-58,109,116,7);
+      rect('#ffe6ca',-54,37,108,5);
+      rect('#1b3f50',-51,52,102,50);
+      for(let j=-48;j<50;j+=34) poly('#6eacb9',j,55,j+29,55,j+29,70,j,95);
+      if(s.ride) {
+        at(-16,122,()=>hiker(0,{...s,grounded:true,vx:0,facing:1}),.73);
+        if(s.dog) at(20,105,()=>dog(0,false),.85);
+      }
+      rect('#dc5725',-54,103,108,6);
+      for(const dx of [-15,16]) rect('#702d24',dx,50,4,54);
+    });
+  }
+  function campScene(canvas,t,s,lit) {
+    // A separate campsite scene leaves room for the touch controls on short displays.
+    if(!canvas.clientWidth) return;
+    const height=Math.round(840*canvas.clientHeight/canvas.clientWidth);
+    if(canvas.height!==height) canvas.height=height;
+    const extra=height/2-135;
+    const old=c;
+    c=canvas.getContext('2d');
+    c.setTransform(2,0,0,2,0,extra*2);
+    rect(ramp(-extra,125,'#0d2941','#356582','#de9274'),0,-extra,420,135+extra);
+    const rand=random(752);
+    for(let i=0;i<110;i++) oval('#ffedd5',rand()*420,rand()*(80+extra)-extra,.4+rand()*1.1);
+    const moonY=34-extra*.8;
+    glow(335,moonY,80,'#ffebb584');oval('#ffefc1',335,moonY,16+extra*.048);
+    c.save();c.translate(0,110);c.scale(1,1+extra/145);c.translate(0,-110);
+    poly('#2c495e',0,93,83,48,110,64,180,20,238,59,270,47,345,89,420,60,420,134,0,134);
+    poly('#abb9c8',112,64,180,20,221,48,183,37,193,51,165,38,140,57);
+    c.restore();
+    for(let j=0;j<23;j++) tree(20*j,127,48+rand()*49+extra*(.07+.25*Math.abs(j-10)/10),j%4);
+    rect(ramp(108,135,'#c4ddea','#324858'),0,108,420,28);
+    at(138,111,()=>camp(t,lit),.71);
+    at(300,116,()=>hiker(t,{...s,grounded:true,vx:0,facing:-1}),.86);
+    if(s.dog) at(347,117,()=>{c.scale(-1,1);dog(t,false);},1);
+    if(lit) glow(252,91,68,'#ff762265');
+    c=old;
+  }
   function terrain(s,t) {
     // Foreground clusters leave an opening toward the valley at the campsite.
     const campScale=clamp(W/1260,.55,1.18);
@@ -426,7 +548,7 @@ function createLandscape(canvas) {
       const x=i*145+rand()*81;
       // Preserve the silhouette of the jump, including space for overhanging branches.
       if (gaps.some(([a,b])=>x>a-122 && x<b+84)) continue;
-      const sparse=(x>6150 && x<10150);
+      const sparse=s.routes[legAt(x)]===1;
       if(rand()>(sparse ? .86 : .32)) {
         tree(x,ground(x)+8,115+rand()*260,i%8);
         tree(x+56,ground(x+56)+12,87+rand()*120,(i+2)%4);
@@ -450,7 +572,12 @@ function createLandscape(canvas) {
       const x=326*campScale;
       at(x,ground(x),()=>sign(t),max(.76,campScale));
     }
+    forks.forEach(({x,wood},i)=>{
+      if(i>0 && x>left-80 && x<left+W+80) at(x,ground(x),()=>forkSign(t));
+      if(wood && s.routes[i]===0 && !s.collected[i]) at(wood,ground(wood),()=>timber(t));
+    });
     for(const [a,b] of gaps) {
+      if(s.routes[legAt(a)]===0) continue;
       if(a<left-290 || a>left+W+160) continue;
       at(a-29,ground(a-29),()=>marker(t));
       at(b+11,ground(b+11),()=>marker(t));
@@ -459,13 +586,25 @@ function createLandscape(canvas) {
       if(x<left-350 || x>left+W+350) return;
       at(x,ground(x),()=>i<3 ? radio(t,s.reached>i,i+1) : hut(t,true));
     });
-    if (s.eventIndex===0) at(3600,ground(3600),()=>{c.scale(-1,1);dog(t,false);});
-    at(6810,ground(6810),()=>hut(t,false),.7);
-    at(11460,ground(11460),()=>{
+    if (s.eventIndex<=1) at(3600,ground(3600),()=>{c.scale(-1,1);dog(t,false);});
+    if(s.deals[2]==='stove') at(8650,ground(8650),()=>hut(t,false),.7);
+    if(s.deals[3]==='chest') at(13350,ground(13350),()=>{
       rect('#804124',-32,-33,64,33);rect('#c97532',-34,-40,68,12);
       rect('#e9e5d0',-29,-42,58,3);rect('#192c38',-6,-32,12,11);
     });
     for(const [a,b] of ledges) if (a<left+W+3 && b>left-3) ledge(a,b);
+    for(const [a,b] of gaps) {
+      if (a<left-210 || a>left+W+80 || legAt(a)===3 || s.routes[legAt(a)]!==0) continue;
+      bridge(a,b,bridged(s,a),t);
+    }
+    if(s.routes[3]===0 && left+W>10640) cableway(s);
+    if(s.routes[1]===1 && left<6000 && left+W>2650) {
+      for(let x=2690;x<6000;x+=29) {
+        if(gaps.some(([a,b])=>x>=a-32 && x<b)) continue;
+        line('#74d7edb8',7,x,ground(x)+4,x+29,ground(x+29)+4);
+        line('#f3fbfd',1,x,ground(x)+3,x+17,ground(x+17)+3);
+      }
+    }
   }
   function atmosphere(s,dt) {
     const mix=min(1,dt*1.4);
@@ -491,16 +630,21 @@ function createLandscape(canvas) {
   }
   function draw(s,elapsed,dt) {
     const t=reduced?0:elapsed;
+    current=s;
+    const backwards=Trail.direction(s)<0;
     left=s.x-anchor;
     topY=ground(s.x)-base;
     c.setTransform(scale*ratio,0,0,scale*ratio,0,0);
     sky(t,s);
+    c.save();
+    if(backwards) { c.translate(W,0); c.scale(-1,1); }
     at(-left,-topY,()=>terrain(s,t));
     atmosphere(s,dt);
     at(-left,-topY,()=>{
+      if(s.ride) return;
       if(s.dog) {
         const x=s.x-68;
-        const gap=Trail.gapAt(x);
+        const gap=Trail.gapAt(x,s);
         const jump=gap?sin((x-gap[0])/(gap[1]-gap[0])*PI)*49:0;
         at(x,ground(x)-jump,()=>dog(t,abs(s.vx)>5),1.15);
       }
@@ -512,8 +656,9 @@ function createLandscape(canvas) {
       if(s.grounded) oval('#48618381',s.x,s.y+2,28,4);
       at(s.x,s.y,()=>hiker(t,s),1.05);
     });
+    c.restore();
     flakes(t,s);
-    return {x:anchor*scale,y:(base+s.y-ground(s.x)-120)*scale};
+    return {x:(backwards?W-anchor:anchor)*scale,y:(base+s.y-ground(s.x)-120)*scale};
   }
-  return { draw, resize, reset() { xy.length=0; fog=storm=snow=0; } };
+  return { draw, resize, campScene, reset() { xy.length=0; fog=storm=snow=0; } };
 }
