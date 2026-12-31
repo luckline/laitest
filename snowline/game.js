@@ -138,7 +138,7 @@
       ['保留进度，继续行程',resume],['确认重新开始',reset]
     ]);
   }
-  const goal='按任意顺序修好三座信标，18:00 前到达白塔山屋。上方箭头指向最近的目标，点它查看全图。';
+  const goal='按任意顺序修好三座信标，18:00 前到达白塔山屋。箭头指向最近的目标。点右上角小地图查看已探索的区域。';
   function pause(first=false) {
     const controls=window.matchMedia('(pointer:coarse),(max-width:800px)').matches ?
       '拖动左下摇杆自由移动，推得越远走得越快。右手按住「跑」或点「跳」。靠近后点提示互动，点帐篷扎营。' :
@@ -153,9 +153,9 @@
       .map(([key,val])=>'<span>'+key+' <b>'+Math.max(0,Math.ceil(val))+'</b></span>').join('')+'</div>';
   }
   function map() {
-    show('map','红点定位　/　剩余 '+Math.ceil(Trail.deadline-state.time)+' 分钟','信标 '+state.order.length+' / 3',
+    show('map','探索地图　/　剩余 '+Math.ceil(Trail.deadline-state.time)+' 分钟','信标 '+state.order.length+' / 3',
       '<canvas id="chart" width="720" height="600" aria-label="北朝上，红点是当前位置"></canvas>'+
-      '<small class="legend">红点是你，问号是偶遇。绿灯表示已修复。穿越蓝冰峡谷时，可以放桥、跳过冰隙或从两侧绕行。</small>',[
+      '<small class="legend">红点是你，问号是偶遇，绿灯是已修好的信标。走过的地方会一直亮着。</small>',[
         ['继续行程',resume],['操作与存档',()=>pause()]
       ]);
     landscape.overview($('chart'),state);
@@ -367,6 +367,7 @@
     }
     if(dirty) {
       landscape.draw(state,elapsed,dt);
+      landscape.minimap($('minimap'),state);
       hud();
       dirty=false;
     }

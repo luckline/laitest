@@ -201,6 +201,35 @@ const Trail = (() => {
   const start = 15 * 60 + 30;
   const deadline = 18 * 60;
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  // Quantize the trail, not the player's movement. A revisit adds nothing to the save.
+  const tileSize=24, columns=width/tileSize, tileCount=columns*height/tileSize;
+  const sight=360;
+  function tile({x,y}) {
+    const col=clamp(Math.floor(x/tileSize),0,columns-1);
+    const row=clamp(Math.floor(y/tileSize),0,height/tileSize-1);
+    return row*columns+col;
+  }
+  function tileCenter(id) {
+    return {x:(id%columns+.5)*tileSize,y:(Math.floor(id/columns)+.5)*tileSize};
+  }
+  function discovered(s,point) {
+    // Reveal symbols only inside the clear portion of the feathered fog.
+    for(const id of s.explored) {
+      const {x,y}=tileCenter(id);
+      if((point.x-x)**2+(point.y-y)**2<=(sight*.85)**2) return true;
+    }
+    return false;
+  }
+  function restoreExploration(s) {
+    // Older saves have no movement history. Recover known places without guessing the route.
+    s.explored.add(tile(s));
+    for(const i of s.order) s.explored.add(tile(stops[i]));
+    bridges.forEach((x,i)=>{ if(s.bridges[i]) s.explored.add(tile({x,y:rift(x)})); });
+    for(const p of points) {
+      if((p.type==='event' && s.visited[p.index]) || (p.type==='wood' && s.collected[p.index]))
+        s.explored.add(tile(p));
+    }
+  }
   function shuffle(pool) {
     const deck=pool.slice();
     for(let i=deck.length-1;i>0;i--) {
@@ -216,6 +245,7 @@ const Trail = (() => {
     return {
       ...position(stops[0]), vx:0,vy:0, facing:1,vertical:1, step:0, grounded:true, jump:0,
       time:start,active:false,energy:100,water:100,heat:100,bag:[1,2,1],
+      explored:new Set([tile(stops[0])]),
       order:[],falls:0,dog:false,sky:0,skyTimer:18,outcome:'',meters:0,
       deals:[first[0],first[1],high[0],first[2],'dog',high[1],last[0],high[2],first[3],last[1]],
       visited:events.map(()=>false), bridges:bridges.map(()=>false),collected:wood.map(()=>false),
@@ -226,7 +256,7 @@ const Trail = (() => {
   const basics=['time','energy','water','heat','bag','falls','dog','sky','skyTimer'];
   const fields=[...basics,'safeX','safeY','order','meters','deals','visited','bridges','collected','wood','clear','camps','ride'];
   function save(s) {
-    const data={version:3};
+    const data={version:4,explored:[...s.explored]};
     for(const key of fields) data[key]=s[key];
     return JSON.stringify(data);
   }
@@ -256,9 +286,16 @@ const Trail = (() => {
       const past=v.version===2?[0,4,5,6]:[0,5,6];
       for(const i of past.slice(0,v.eventIndex)) s.visited[i]=true;
       if(s.dog) s.visited[4]=true;
-      return Object.assign(s,position(stops[v.reached]),{migrated:true});
+      Object.assign(s,position(stops[v.reached]),{migrated:true});
+      restoreExploration(s);
+      return s;
     }
-    if(v.version!==3 || !valid(v.safeX,width) || !valid(v.safeY,height) ||
+    if(v.version===4) {
+      if(!Array.isArray(v.explored) || v.explored.length>tileCount ||
+         !v.explored.every(id=>count(id,tileCount-1))) return null;
+      s.explored=new Set(v.explored);
+    } else if(v.version!==3) return null;
+    if(!valid(v.safeX,width) || !valid(v.safeY,height) ||
        !Array.isArray(v.order) || new Set(v.order).size!==v.order.length || !v.order.every(i=>[1,2,3].includes(i)) ||
        !valid(v.meters,100000) || !flags(v.bridges,bridges.length) || !flags(v.collected,wood.length) ||
        !flags(v.visited,events.length) || !Array.isArray(v.deals) || v.deals.length!==events.length ||
@@ -269,6 +306,8 @@ const Trail = (() => {
     for(const key of fields) s[key]=v[key];
     s.x=s.safeX; s.y=s.safeY;
     if(s.ride) travel(s,0);
+    if(v.version===3) restoreExploration(s);
+    else s.explored.add(tile(s));
     return s;
   }
   function check(s) {
@@ -368,6 +407,7 @@ const Trail = (() => {
     const a=cable[s.ride.from],b=cable[1-s.ride.from];
     const f=Math.min(1,(s.ride.elapsed+=dt)/4);
     Object.assign(s,position({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}));
+    s.explored.add(tile(s));
     s.meters+=dt*distance(a,b)/40;
     if(f===1) s.ride=null;
   }
@@ -423,6 +463,7 @@ const Trail = (() => {
         s.safeX=s.x; s.safeY=s.y;
       }
     }
+    if(dist) s.explored.add(tile(s));
     s.energy-=dist*(input.run ? .009 : .0059);
     s.water-=dist*.0066+dt*.17;
     s.heat-=skies[s.sky].cold*dt*(ground==='松林' ? .55 : ground==='冰面' ? 1.45 : 1);
@@ -431,7 +472,7 @@ const Trail = (() => {
   function clock(time) {
     return Math.floor(time/60) + ':' + String(Math.floor(time%60)).padStart(2,'0');
   }
-  return { width,height,stops,items,skies,deadline,clamp,terrain,zone,ellipse,onRoad,roads,rift,bridges,cable,
+  return { width,height,sight,tileCenter,discovered,stops,items,skies,deadline,clamp,terrain,zone,ellipse,onRoad,roads,rift,bridges,cable,
     points,flags,scenery,solid,gapAt,distance,target,available,encounter,action,nearby,interact,choose,
     campActions,canCamp,camp,effectText,blocked,create:makeState,save,load,eat,jump,advance,clock };
 })();

@@ -198,9 +198,6 @@ dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
   #heading { font-size:12px; top:68px }
   .tools #camp { margin-right:3px }
 }
-@media (max-width:640px) and (orientation:portrait) {
-  #heading:not([hidden])+#notice { top:calc(155px + env(safe-area-inset-top)) }
-}
 @media (max-width:407px) {
   .weather svg { display:none }
   #place { letter-spacing:-.02em }
@@ -231,8 +228,9 @@ dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
   [data-mode="camp"] #options button { gap:1px }
   [data-mode="camp"] #options button small { font-size:11px }
   [data-mode="map"] .paper { display:grid; column-gap:20px; grid-template-columns:4fr 3fr }
-  [data-mode="map"] #description { grid-column:1; grid-row:1/4 }
-  [data-mode="map"] #options { align-content:center }
+  [data-mode="map"] #description { display:contents }
+  [data-mode="map"] #chart { grid-column:1; grid-row:1/5 }
+  [data-mode="map"] .legend { align-self:center; margin-block:5px; font-size:12px; line-height:1.55 }
   #description { font-size:13px }
 }
 @media (max-height:540px) and (max-width:710px) and (orientation:landscape) {
@@ -289,11 +287,10 @@ dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
   #touch { bottom:calc(9px + env(safe-area-inset-bottom)) }
   #action { top:auto; bottom:calc(105px + env(safe-area-inset-bottom)); min-height:39px }
   #chart { max-height:76dvh; width:auto; max-width:100%; margin:0 auto }
-  #description .legend { display:none }
   dialog[data-mode="event"] .paper { padding-block:10px }
   dialog[data-mode="event"] #options button { padding:5px }
   dialog[data-mode="event"] #options button:last-child { border-color:transparent }
-  [data-mode="map"] .paper { grid-template-rows:auto auto 1fr }
+  [data-mode="map"] .paper { grid-template-rows:auto auto 1fr auto }
   [data-mode="map"] #options { align-content:end }
   .progress { gap:2px }
   #track { font-size:11px; gap:6px }
@@ -306,4 +303,37 @@ dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
   .meters,.bag { bottom:calc(127px + env(safe-area-inset-bottom)) }
   #action { bottom:calc(202px + env(safe-area-inset-bottom)) }
   #notice { font-size:12px; padding:6px 9px }
+}
+
+/* The compass dial also opens the larger exploration chart. */
+#route {
+  position:absolute; right:0; top:calc(100% + 16px);
+  width:clamp(128px,min(15vw,22vh),174px); aspect-ratio:1;
+  border-radius:50%; background:#143248;
+  border:2px solid #ffda96; box-shadow:0 0 0 3px #112c40df,0 5px 18px #06213380;
+}
+#minimap { display:block; width:100%; height:100%; border-radius:50%; pointer-events:none }
+#route:active { border-color:white }
+@media (max-width:760px),(max-height:540px) {
+  #route { top:calc(100% + 12px); width:clamp(86px,min(27vw,26vh),116px); border-width:1.5px }
+}
+@media (max-width:640px) and (orientation:portrait) {
+  :root { --chart-space:calc(clamp(86px,27vw,116px) + 14px) }
+  .progress { left:0; transform:none; max-width:calc(100% - var(--chart-space)); gap:10px; padding-inline:10px }
+  #notice,#heading {
+    left:var(--pad); transform:none; max-width:calc(100% - 2 * var(--pad) - var(--chart-space));
+    text-align:left; white-space:normal; line-height:1.45;
+  }
+  #heading { padding:5px 10px; border-radius:10px }
+  #notice { top:calc(104px + env(safe-area-inset-top)); padding:7px 10px }
+  #heading:not([hidden])+#notice { top:calc(148px + env(safe-area-inset-top)) }
+}
+@media (max-width:365px) and (orientation:portrait) {
+  #track i { display:none }
+  .progress { gap:8px; padding-inline:8px }
+  #heading { font-size:11px }
+  [data-mode="map"] #options { margin-top:12px }
+}
+@media (max-height:360px) and (orientation:landscape) {
+  #route { width:78px; top:calc(100% + 9px) }
 }

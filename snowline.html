@@ -7,10 +7,10 @@
   <meta name="robots" content="noindex">
   <title>雪岭归途 · 单机探险</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="snowline/style.css?v=3">
-  <script defer src="snowline/trail.js?v=3"></script>
-  <script defer src="snowline/paint.js?v=3"></script>
-  <script defer src="snowline/game.js?v=3"></script>
+  <link rel="stylesheet" href="snowline/style.css?v=4">
+  <script defer src="snowline/trail.js?v=4"></script>
+  <script defer src="snowline/paint.js?v=4"></script>
+  <script defer src="snowline/game.js?v=4"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -19,7 +19,6 @@
   <symbol id="fog" viewBox="0 0 24 24"><path d="M2 7h13a3 3 0 1 0-3-3M4 11h15a2 2 0 1 0-2-2M2 15h13a3 3 0 1 1-3 3M6 19h2"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.3" d="M8 5v14m8-14v14"/></symbol>
   <symbol id="tent" viewBox="0 0 24 24"><path d="M2 20 14 3m8 17L10 3M1 20h22M8 20l4-7 4 7"/></symbol>
-  <symbol id="map" viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zm6-2v15m6-12v15"/></symbol>
   <symbol id="loud" viewBox="0 0 24 24"><path d="M11 4 6 9H2v6h4l5 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
   <symbol id="quiet" viewBox="0 0 24 24"><path d="M11 4 6 9H2v6h4l5 5zM16 9l6 6m0-6-6 6"/></symbol>
   <symbol id="peak" viewBox="0 0 54 40"><path d="M2 35 22 4l11 18 6-9 13 22z" stroke-width="3.5"/><path fill="currentColor" stroke="none" d="m10 24 12-18 11 19-9-5-3 4-3-5zm23 0 6-10 7 12-7-4-2 3z"/><path d="M24 35 35 19" stroke-width="3"/></symbol>
@@ -44,10 +43,12 @@
     <div class="tools">
       <div class="weather"><svg><use id="sky" href="#sun"/></svg><span><strong id="time">15:30</strong><span id="weatherText">晴 · −5°C</span></span></div>
       <button id="camp" title="扎营 (C)" aria-label="扎营"><svg><use href="#tent"/></svg><b id="fuel">1</b></button>
-      <button id="route" title="路线地图 (M)" aria-label="路线地图"><svg><use href="#map"/></svg></button>
       <button id="sound" title="音效" aria-label="音效"><svg><use href="#loud"/></svg></button>
       <button id="pauseBtn" title="暂停 (Esc)" aria-label="暂停"><svg><use href="#pause"/></svg></button>
     </div>
+    <button id="route" title="展开探索地图 (M)" aria-label="实时小地图，点击展开探索地图">
+      <canvas id="minimap" width="360" height="360" aria-hidden="true"></canvas>
+    </button>
   </header>
   <div id="heading" hidden></div>
   <div id="notice" role="status" hidden></div>

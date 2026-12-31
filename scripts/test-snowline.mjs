@@ -211,11 +211,79 @@ test('legacy runs retain supplies, checkpoints, dog and resolved events',()=>{
 });
 test('ignore invalid save, unknown event, duplicate beacon, unsafe position or lift',()=>{
   const base=JSON.parse(T.save(T.create()));
-  for(const patch of [{safeY:-2},{safeX:Infinity},{order:[1,1,1]},{version:4},{bag:[1,-1,2]},
+  for(const patch of [{safeY:-2},{safeX:Infinity},{order:[1,1,1]},{version:5},{bag:[1,-1,2]},
     {deals:base.deals.map(()=>'toString')},{ride:{from:2,elapsed:1}},{safeX:1950,safeY:T.rift(1950)}]) {
     assert.equal(T.load(JSON.stringify({...base,...patch})),null);
   }
   assert.equal(T.load('broken'),null);
+});
+
+test('reveal only nearby places, including the starting junction before moving',()=>{
+  const s=T.create();
+  assert.ok(T.discovered(s,T.stops[0]));
+  assert.ok(T.discovered(s,point('event',1)));
+  assert.ok(!T.discovered(s,point('event',4)));
+  assert.ok(T.stops.slice(1).every(p=>!T.discovered(s,p)));
+  assert.equal(s.explored.size,1);
+});
+
+test('walking through fog reveals the path in both directions and persists it',()=>{
+  const s=T.create();
+  step(s,{x:0,y:-1},305);
+  const furthest={x:s.x,y:s.y};
+  assert.ok(T.discovered(s,point('event',4)));
+  assert.ok(T.discovered(s,T.stops[0]));
+  step(s,{x:0,y:1},305);
+  step(s,idle,50);
+  assert.ok(T.distance(s,furthest)>350);
+  const copy=roundtrip(s);
+  assert.deepEqual(copy.explored,s.explored);
+  assert.ok(T.discovered(copy,furthest));
+  assert.ok(T.discovered(copy,point('event',4)));
+  assert.ok(!T.discovered(copy,T.stops[4]));
+  const count=copy.explored.size;
+  step(copy,idle,1000);
+  assert.equal(copy.explored.size,count);
+  assert.ok(!T.discovered(T.create(),furthest));
+});
+
+test('a cable ride explores its actual path, even across a save',()=>{
+  const s=at(T.cable[0]);
+  T.interact(s);
+  assert.ok(!T.discovered(s,T.cable[1]));
+  step(s,idle,240);
+  const midway={x:s.x,y:s.y};
+  const resumed=roundtrip(s);
+  step(resumed,idle,245);
+  for(const p of [...T.cable,midway]) assert.ok(T.discovered(resumed,p));
+  assert.ok(!T.discovered(resumed,T.stops[1]));
+});
+
+test('an old overhead save reveals recorded places without drawing a shortcut between them',()=>{
+  const v=JSON.parse(T.save(T.create()));
+  v.version=3;
+  delete v.explored;
+  v.safeX=750; v.safeY=1910;
+  v.order=[2]; v.visited[7]=true; v.collected[4]=true; v.bridges[1]=true;
+  const s=T.load(JSON.stringify(v));
+  for(const p of [s,T.stops[0],T.stops[2],point('event',7),point('wood',4)]) assert.ok(T.discovered(s,p));
+  assert.ok(T.discovered(s,point('bridge',1)));
+  assert.ok(!T.discovered(s,{x:2100,y:1800}));
+  assert.deepEqual(roundtrip(s).explored,s.explored);
+});
+
+test('fog cells at map edges stay in bounds and invalid saves cannot draw outside the map',()=>{
+  const base=JSON.parse(T.save(T.create()));
+  for(const explored of [undefined,null,[-1],[1.5],[999999],['3']]) {
+    assert.equal(T.load(JSON.stringify({...base,explored})),null);
+  }
+  // The four exact corners are blocked by the outer ring of rocks.
+  for(const [x,y] of [[0,37],[T.width,37],[0,T.height-37],[T.width,T.height-37],[1500,T.height]]) {
+    const copy=roundtrip(at({x,y}));
+    assert.ok(copy);
+    assert.ok(T.discovered(copy,copy));
+    assert.ok(!T.discovered(copy,{x:T.width-x,y}));
+  }
 });
 
 // Walk the rendered routes instead of teleporting between checkpoints.
