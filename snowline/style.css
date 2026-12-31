@@ -7,7 +7,7 @@ svg { width:22px; height:22px; stroke:currentColor; stroke-width:1.9; stroke-lin
 button { display:flex; align-items:center; justify-content:center; cursor:pointer; color:inherit; font:inherit; border:0; padding:0; background:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent }
 button:focus-visible { outline:2px solid var(--gold); outline-offset:4px }
 #game, #scene, .shade { position:fixed; inset:0; width:100%; height:100%; overflow:hidden; touch-action:none }
-.shade { pointer-events:none; background:linear-gradient(#04192985,transparent 18%,transparent 73%,#0515244a 81%,#03111fd9),radial-gradient(ellipse 87% 100%,transparent 51%,#071b3540) }
+.shade { pointer-events:none }
 header, .meters, .bag, #help, #notice, #action, #touch { position:absolute }
 header { inset:max(env(safe-area-inset-top),4.2vh) max(env(safe-area-inset-right),var(--pad)) auto max(env(safe-area-inset-left),var(--pad)); display:flex; align-items:center; justify-content:space-between; text-shadow:0 2px 7px #00192688 }
 .brand, .tools, .weather, .destination, #help, #help>div, .bag { display:flex; align-items:center }
@@ -15,12 +15,11 @@ header { inset:max(env(safe-area-inset-top),4.2vh) max(env(safe-area-inset-right
 .brand svg { width:54px; height:40px; color:var(--gold); filter:drop-shadow(0 2px 4px #132d4166) }
 h1 { margin:0; font-size:clamp(23px,2vw,34px); line-height:1.15; letter-spacing:.14em; font-weight:850 }
 #place { font-size:13px; letter-spacing:.09em; color:#f3f4e7d9; margin-top:5px }
-.progress { width:clamp(240px,24vw,428px); position:absolute; left:50%; top:9%; transform:translateX(-50%) }
-#track { position:relative; margin:6px 4px 14px; height:2px; background:#fffbeb65 }
-#distance { height:100%; background:var(--gold) }
-#track i { position:absolute; top:50%; width:10px; height:10px; background:#2d5060; border:1.6px solid #f6fcf5b8; transform:translate(-50%,-50%) rotate(45deg); box-shadow:0 0 0 2px #11314455; border-radius:1px }
+.progress { flex-direction:column; gap:6px; width:245px; position:absolute; left:50%; top:0; transform:translateX(-50%); text-shadow:inherit }
+#track { display:flex; gap:9px; font-size:13px; align-items:center; font-weight:600; letter-spacing:.06em }
+#track i { width:10px; height:10px; background:#2d5060; border:1.6px solid #f6fcf5b8; transform:rotate(45deg); box-shadow:0 0 0 2px #11314455; border-radius:1px }
 #track i.done { background:var(--gold); border-color:var(--gold) }
-#track i.next { width:12px; height:12px; border-color:var(--gold); box-shadow:0 0 9px #ffb25099 }
+#count { margin-left:4px }
 .destination { justify-content:center; font-size:15px; font-weight:650; gap:8px; letter-spacing:.05em }
 .destination svg { width:16px; height:16px; color:var(--gold); margin-right:1px }
 #meters { font-size:14px; letter-spacing:.035em; color:#ffcf86 }
@@ -76,9 +75,6 @@ h2 { font-size:28px; letter-spacing:.07em; margin:9px 0 12px }
 #options small { font-size:12px; font-weight:450; opacity:.84 }
 #options button:first-child { background:var(--gold); color:#132938; border-color:var(--gold) }
 #options button:disabled { filter:grayscale(1); opacity:.5; cursor:default }
-.itinerary { display:grid; margin:11px 0 14px; gap:6px }
-.itinerary div { display:flex; gap:12px; justify-content:space-between; border-bottom:1px solid #dae5ec24; padding-bottom:4px }
-.itinerary .now { color:var(--gold) }
 #touch { display:none }
 @media (hover:hover) {
   .tools button:hover,.bag button:hover { border-color:var(--gold); background:#486478da }
@@ -96,13 +92,19 @@ h2 { font-size:28px; letter-spacing:.07em; margin:9px 0 12px }
   .progress { width:210px }
 }
 @media (pointer:coarse),(max-width:800px) {
-  #touch { display:flex; bottom:calc(max(13px,3.6vh) + env(safe-area-inset-bottom)); left:max(var(--pad),env(safe-area-inset-left)); right:max(var(--pad),env(safe-area-inset-right)); align-items:center; gap:12px }
-  #touch button { font:38px/1 Arial; width:58px; height:58px; background:#0c233888; border-color:#fff8e5ae; touch-action:none }
-  #touch button:nth-child(3) { margin-left:auto; font:600 17px system-ui; width:48px; height:48px }
+  #touch { display:flex; left:max(var(--pad),env(safe-area-inset-left)); right:max(var(--pad),env(safe-area-inset-right)); align-items:center; gap:12px }
+  #touch button { font:650 19px system-ui; width:58px; height:58px; background:#0c233888; border-color:#fff8e5ae; touch-action:none }
+  #touch button:nth-child(2) { margin-left:auto; font:600 17px system-ui; width:48px; height:48px }
   #touch button:last-child { background:#fcb965db; color:#162330 }
-  #touch svg { width:30px; height:30px }
+  #touch { pointer-events:none }
+  #touch > * { pointer-events:auto }
+  #stick { position:relative; width:124px; aspect-ratio:1; touch-action:none; border-radius:50%; border:2px solid #fff5d8ad; background:#0c29496b; box-shadow:0 5px 20px #10283e44,inset 0 0 22px #0d294a69; -webkit-touch-callout:none }
+  #stick svg { position:absolute; inset:0; width:100%; height:100%; color:#fff5dcdb; pointer-events:none; stroke-width:2.4 }
+  #knob { position:absolute; width:43%; height:43%; top:28.5%; left:28.5%; border-radius:50%; background:linear-gradient(140deg,#fff6db,#cdc8b4); border:2px solid #fff7e5; box-shadow:0 3px 9px #0922387d; pointer-events:none }
+  #stick.active { border-color:#ffe4b0 }
+  #stick.active #knob { background:linear-gradient(145deg,#ffe5a7,#eba34a); border-color:#fff2c8 }
   #help, .bag kbd, #action kbd { display:none }
-  .meters, .bag { bottom:calc(92px + env(safe-area-inset-bottom)) }
+  .meters, .bag { bottom:calc(164px + env(safe-area-inset-bottom)) }
   .meters { gap:6px }
   .meters>div,.meters b { font-size:12px; gap:4px }
   .meters svg { width:16px; height:16px }
@@ -113,9 +115,8 @@ h2 { font-size:28px; letter-spacing:.07em; margin:9px 0 12px }
   .bag { padding-bottom:16px; gap:6px }
   #action, #notice { font-size:13px; padding:9px 13px }
   #notice { top:22% }
-  .shade { background:linear-gradient(#041929b5,transparent 23%,transparent 69%,#051524bd 86%,#03111fc4) }
 }
-@media (max-width:760px),(max-height:500px) {
+@media (max-width:760px),(max-height:540px) {
   :root { --pad:16px }
   .brand svg { width:33px; height:30px }
   h1 { font-size:18px; letter-spacing:.08em }
@@ -128,7 +129,6 @@ h2 { font-size:28px; letter-spacing:.07em; margin:9px 0 12px }
   #weatherText { font-size:10px }
   #meters { font-size:12px }
   .progress { width:160px }
-  #track { margin-bottom:8px }
   .destination { gap:4px; letter-spacing:0 }
   .paper { padding:20px 24px }
   h2 { font-size:22px; margin:6px 0 }
@@ -136,9 +136,6 @@ h2 { font-size:28px; letter-spacing:.07em; margin:9px 0 12px }
 }
 @media (max-width:640px) {
   header { top:calc(18px + env(safe-area-inset-top)) }
-  .progress { top:60px; width:200px }
-  .destination { margin-top:10px }
-  #notice { top:calc(140px + env(safe-area-inset-top)) }
 }
 @media (max-width:365px) {
   :root { --pad:10px }
@@ -146,7 +143,7 @@ h2 { font-size:28px; letter-spacing:.07em; margin:9px 0 12px }
   .meters>div { font-size:10px }
   .bag { gap:4px }
 }
-@media (max-height:500px) and (orientation:landscape) {
+@media (max-height:540px) and (orientation:landscape) {
   header { top:12px }
   .progress { top:0 }
   #notice { top:19%; padding:5px 12px }
@@ -155,24 +152,24 @@ h2 { font-size:28px; letter-spacing:.07em; margin:9px 0 12px }
   .bag { right:calc(max(var(--pad),env(safe-area-inset-right)) + 132px) }
   .bag button { width:41px }
   .bag span { font-size:10px }
-  #touch { pointer-events:none; gap:9px }
+  #touch { gap:9px }
   #touch button { pointer-events:auto; width:52px; height:52px }
   .rail { width:9vw }
   #options { margin-top:10px; gap:6px }
   #options button { padding:8px }
 }
-@media (max-height:500px) and (max-width:660px) and (orientation:landscape) {
+@media (max-height:540px) and (max-width:660px) and (orientation:landscape) {
   .progress { left:44%; width:134px }
   .destination, #meters { font-size:11px }
   .brand svg, .weather svg { display:none }
-  #touch button, #touch button:nth-child(3) { width:43px; height:43px }
+  #touch button, #touch button:nth-child(2) { width:43px; height:43px }
   .meters { left:calc(max(var(--pad),env(safe-area-inset-left)) + 103px) }
   .bag { right:calc(max(var(--pad),env(safe-area-inset-right)) + 103px) }
   .rail { width:7vw }
 }
 @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important } }
 
-/* Trail decisions and camp */
+/* Navigation and camp */
 .tools #camp { position:relative; color:#ffce89; border-color:#ffc680b5; background:#173246bf }
 #fuel { display:grid; place-items:center; position:absolute; right:-2px; bottom:-4px; width:17px; height:17px; border-radius:50%; font:bold 11px system-ui; background:#ffca80; color:#142638 }
 #heading { position:absolute; left:50%; top:calc(4.2vh + 59px); transform:translateX(-50%); background:#122c3ed4; color:#ffdc99; padding:4px 13px; border-radius:16px; font-weight:650; font-size:14px; white-space:nowrap }
@@ -183,11 +180,6 @@ dialog[data-mode] .paper { padding:24px 26px }
 dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
 .supplies { display:flex; justify-content:space-between; align-items:center; font-size:13px; padding:10px 0; margin:12px 0; border-block:1px solid #a6bec835; font-variant-numeric:tabular-nums; color:#dce7e8 }
 .supplies b { color:#ffcb80; margin-left:2px }
-[data-mode="fork"] #options button { display:flex; flex-direction:row; text-align:left; justify-content:start; padding:8px; gap:14px; background:#122e3e; color:var(--light); border-color:#508688 }
-[data-mode="fork"] #options button:last-child { border-color:#a97655 }
-[data-mode="fork"] #options button:hover { background:#284456 }
-[data-mode="fork"] #options small { display:block; margin-top:5px; line-height:1.55; color:#cadddf; opacity:1 }
-.postcard { width:90px; height:62px; stroke:none; border-radius:6px }
 [data-mode="camp"] #options button { padding:10px; gap:4px; color:var(--light); background:#1f4051; border-color:#527385 }
 [data-mode="camp"] #options button:nth-child(2) { color:#ffcb80; border-color:#cd965e; background:#422e2691 }
 [data-mode="camp"] #options button:last-child { background:transparent; border-color:transparent; font-size:14px; color:#d5e2e7 }
@@ -196,7 +188,6 @@ dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
 [data-mode="camp"] #options { margin-top:13px; gap:8px }
 [data-mode="camp"] #options button:disabled { opacity:.6 }
 [data-mode="camp"] #options button:hover:not(:disabled,:only-child) { border-color:var(--gold) }
-.itinerary small { margin-left:32px; font-size:12px }
 @media (max-width:920px) and (min-width:761px) {
   .progress { left:45%; width:180px }
   .weather svg { display:none }
@@ -208,7 +199,6 @@ dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
   .tools #camp { margin-right:3px }
 }
 @media (max-width:640px) and (orientation:portrait) {
-  #heading { top:calc(121px + env(safe-area-inset-top)) }
   #heading:not([hidden])+#notice { top:calc(155px + env(safe-area-inset-top)) }
 }
 @media (max-width:407px) {
@@ -217,8 +207,6 @@ dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
   .brand { gap:4px }
   .tools button { width:33px; height:33px }
   dialog[data-mode] .paper { padding:18px }
-  .postcard { width:77px; height:54px }
-  [data-mode="fork"] #options button { gap:10px }
   #description { font-size:14px }
   .supplies { font-size:12px }
 }
@@ -237,10 +225,7 @@ dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
   dialog[data-mode] .supplies { margin:5px 0; padding:4px 0; font-size:12px }
   dialog[data-mode] #options { margin-top:9px; gap:6px }
   dialog[data-mode] #options button { padding:7px; font-size:14px }
-  dialog[data-mode="fork"],dialog[data-mode="camp"],dialog[data-mode="map"] { width:min(94vw,710px) }
-  [data-mode="fork"] #options { grid-template-columns:1fr 1fr }
-  [data-mode="fork"] #options button { gap:8px }
-  .postcard { width:72px; height:50px }
+  dialog[data-mode="camp"],dialog[data-mode="map"] { width:min(94vw,710px) }
   dialog[data-mode="camp"][open] { display:grid; grid-template-columns:39% 61%; align-items:center; background:#122c3d }
   [data-mode="camp"] #campScene { height:100%; object-fit:cover; object-position:58% }
   [data-mode="camp"] #options button { gap:1px }
@@ -248,10 +233,7 @@ dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
   [data-mode="map"] .paper { display:grid; column-gap:20px; grid-template-columns:4fr 3fr }
   [data-mode="map"] #description { grid-column:1; grid-row:1/4 }
   [data-mode="map"] #options { align-content:center }
-  .itinerary { margin:0 0 5px; gap:2px }
-  .itinerary div { padding:1px 0 }
   #description { font-size:13px }
-  .itinerary small { font-size:11px }
 }
 @media (max-height:540px) and (max-width:710px) and (orientation:landscape) {
   .progress { width:125px; left:42% }
@@ -280,4 +262,48 @@ dialog[data-mode] h2 { font-size:25px; margin:7px 0 }
 @media (max-height:365px) and (orientation:landscape) {
   dialog[data-mode="camp"] #options button { padding-block:4px }
   dialog[data-mode="camp"] #description>small { display:none }
+}
+
+#scene { outline:none }
+#chart { display:block; width:100%; border-radius:12px; margin:12px 0 }
+#action { top:calc(55% - min(22vh,135px)); left:50%; min-height:44px }
+.shade { background:linear-gradient(#041b31d4,transparent 21%,transparent 74%,#031729d9),radial-gradient(ellipse 86% 100%,transparent 51%,#071b3538) }
+@media (pointer:coarse),(max-width:800px) {
+  #action { left:auto; top:auto; bottom:calc(245px + env(safe-area-inset-bottom)); right:max(var(--pad),env(safe-area-inset-right)); transform:none; padding:10px 17px }
+  #action:after { display:none }
+  .shade { background:linear-gradient(#03172dec,transparent 23%,transparent 64%,#0c243ba1 82%,#041425de) }
+  #touch { bottom:calc(max(12px,2.5vh) + env(safe-area-inset-bottom)) }
+  #touch button:last-child { border:2px solid #fff1c4 }
+}
+@media (max-width:640px) and (orientation:portrait) {
+  .progress { top:48px; flex-direction:row; width:fit-content; gap:14px; padding:7px 13px; border-radius:20px; background:#113248cd; white-space:nowrap }
+  #track { gap:5px; font-size:12px }
+  #track i { width:7px; height:7px; border-width:1px }
+  .destination { font-size:12px }
+  .destination svg { width:13px; height:13px }
+  #notice { top:calc(120px + env(safe-area-inset-top)) }
+  #heading { top:calc(104px + env(safe-area-inset-top)) }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  #stick { width:min(29vh,112px) }
+  #touch { bottom:calc(9px + env(safe-area-inset-bottom)) }
+  #action { top:auto; bottom:calc(105px + env(safe-area-inset-bottom)); min-height:39px }
+  #chart { max-height:76dvh; width:auto; max-width:100%; margin:0 auto }
+  #description .legend { display:none }
+  dialog[data-mode="event"] .paper { padding-block:10px }
+  dialog[data-mode="event"] #options button { padding:5px }
+  dialog[data-mode="event"] #options button:last-child { border-color:transparent }
+  [data-mode="map"] .paper { grid-template-rows:auto auto 1fr }
+  [data-mode="map"] #options { align-content:end }
+  .progress { gap:2px }
+  #track { font-size:11px; gap:6px }
+  #track i { width:7px; height:7px }
+  #notice { font-size:12px }
+  .shade { background:linear-gradient(#03172de0,transparent 26%,transparent 65%,#041425de) }
+}
+@media (max-height:680px) and (orientation:portrait) {
+  #stick { width:100px }
+  .meters,.bag { bottom:calc(127px + env(safe-area-inset-bottom)) }
+  #action { bottom:calc(202px + env(safe-area-inset-bottom)) }
+  #notice { font-size:12px; padding:6px 9px }
 }

@@ -7,11 +7,10 @@
   <meta name="robots" content="noindex">
   <title>雪岭归途 · 单机探险</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="snowline/style.css?v=2">
-  <link rel="preload" as="image" href="snowline/peaks.webp">
-  <script defer src="snowline/trail.js?v=2"></script>
-  <script defer src="snowline/paint.js?v=2"></script>
-  <script defer src="snowline/game.js?v=2"></script>
+  <link rel="stylesheet" href="snowline/style.css?v=3">
+  <script defer src="snowline/trail.js?v=3"></script>
+  <script defer src="snowline/paint.js?v=3"></script>
+  <script defer src="snowline/game.js?v=3"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -31,17 +30,17 @@
   <symbol id="jump" viewBox="0 0 24 24"><path d="M12 20V4m-8 8 8-8 8 8" stroke-width="2.5"/></symbol>
 </svg>
 <main id="game" aria-label="雪岭归途">
-  <canvas id="scene" aria-label="横版雪山探险，选择路线，寻找柴火，扎营休整，修复沿途三座信标，在黄昏前抵达白塔山屋。"></canvas>
+  <canvas id="scene" tabindex="-1" aria-label="俯视雪山探险，拖动摇杆或用方向键自由探索，寻找柴火，扎营休整，修复沿途三座信标，在黄昏前抵达白塔山屋。"></canvas>
   <div class="shade"></div>
   <header>
     <div class="brand">
       <svg><use href="#peak"/></svg>
       <div><h1>雪岭归途</h1><div id="place">松鸦营地</div></div>
     </div>
-    <div class="progress">
-      <div id="track"><div id="distance"></div><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="destination"><svg><use href="#flag"/></svg><span id="target"></span><b id="meters"></b></div>
-    </div>
+    <button class="progress" id="compass" aria-label="查看信标和全图">
+      <span id="track"><i></i><i></i><i></i><span id="count"></span></span>
+      <span class="destination"><svg viewBox="0 0 24 24" id="bearing"><path fill="currentColor" d="M12 2 21 22 12 17 3 22Z"/></svg><span id="target"></span><b id="meters"></b></span>
+    </button>
     <div class="tools">
       <div class="weather"><svg><use id="sky" href="#sun"/></svg><span><strong id="time">15:30</strong><span id="weatherText">晴 · −5°C</span></span></div>
       <button id="camp" title="扎营 (C)" aria-label="扎营"><svg><use href="#tent"/></svg><b id="fuel">1</b></button>
@@ -59,7 +58,7 @@
     <div data-stat="heat"><svg><use href="#fire"/></svg>温暖<div class="rail"><div></div></div><b></b></div>
   </div>
   <div id="help">
-    <div><kbd>A</kbd><kbd>D</kbd> 移动</div><div><kbd>空格</kbd> 跳跃</div><div><kbd>Shift</kbd> 奔跑</div><div><kbd>E</kbd> 互动</div>
+    <div><kbd>WASD</kbd> 移动</div><div><kbd>空格</kbd> 跳跃</div><div><kbd>Shift</kbd> 奔跑</div><div><kbd>E</kbd> 互动</div>
   </div>
   <div class="bag">
     <button data-slot="0" aria-label="饮用水，补充水分" title="饮用水 · 水分 +40">
@@ -98,8 +97,11 @@
     </button>
   </div>
   <div id="touch">
-    <button data-key="ArrowLeft" aria-label="向左">‹</button><button data-key="ArrowRight" aria-label="向右">›</button>
-    <button data-key="ShiftLeft" aria-label="奔跑">跑</button><button data-key="Space" aria-label="跳跃"><svg><use href="#jump"/></svg></button>
+    <div id="stick" role="group" aria-label="虚拟摇杆，拖动控制方向和速度">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="m45 14 5-5 5 5M86 45l5 5-5 5M45 86l5 5 5-5M14 45l-5 5 5 5" /></svg>
+      <div id="knob"></div>
+    </div>
+    <button data-key="ShiftLeft" aria-label="奔跑">跑</button><button data-key="Space" aria-label="跳跃">跳</button>
   </div>
 </main>
 <dialog id="panel" aria-labelledby="panelTitle">

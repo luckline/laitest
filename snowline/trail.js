@@ -1,13 +1,107 @@
-// World coordinates are in pixels. Down is positive, and y is the boot sole.
+// North is up. The map, physics and compass all use the same ground coordinates.
 const Trail = (() => {
+  const width=3600, height=3000;
   const stops = [
-    { x: 0, name: '松鸦营地' },
-    { x: 2350, name: '林海信标' },
-    { x: 6100, name: '冰湖信标' },
-    { x: 10100, name: '风口信标' },
-    { x: 13900, name: '白塔山屋' }
+    {x:1800,y:2460,name:'松鸦营地'},
+    {x:540,y:1780,name:'林海信标'},
+    {x:3050,y:1920,name:'冰湖信标'},
+    {x:1250,y:520,name:'风口信标'},
+    {x:2720,y:340,name:'白塔山屋'}
   ];
-  const finish = stops.at(-1).x;
+  const roads=[
+    [[540,1780],[750,1910],[852,2140],[1190,2190],[1440,2410],[1610,2460],[1800,2460],[2010,2400],[2250,2240],[2560,2280],[2820,2110],[3050,1920]],
+    [[1800,2460],[1800,2220],[1650,2010],[1640,1780],[1730,1610],[1510,1380],[1510,1010],[1290,835],[1250,520]],
+    [[540,1780],[405,1510],[550,1180],[940,1010],[1010,745],[1250,520],[1620,430],[2040,580],[2390,440],[2720,340]],
+    [[540,1780],[780,1660],[1150,1740],[1360,1620],[1640,1780],[1940,1800],[2280,1750],[2630,1910],[3050,1920]],
+    [[3050,1920],[3200,1610],[2970,1390],[3140,1030],[3080,770],[2790,550],[2720,340]],
+    [[2970,1390],[2630,1320],[2250,1430],[2250,985],[2040,580]],
+    [[940,1010],[1190,945],[1510,1010],[1860,910],[2250,985],[2580,850],[3080,770]],
+    [[1730,1610],[1970,1500],[2250,1430]],
+    [[1190,2190],[1090,1970],[1150,1740]],
+    [[1800,2460],[1890,2650],[2190,2760],[2450,2590],[2560,2280]],
+    [[852,2140],[630,2430],[870,2630],[1240,2720],[1440,2410]]
+  ];
+  const bridges=[1510,2250];
+  const cable=[{x:2970,y:1390},{x:2790,y:550}];
+  const ellipse=(x,y)=>((x-2290)/560)**2+((y-1780)/350)**2;
+  function rift(x) { return 1190+Math.sin(x*.021)*13+Math.sin(x*.052)*5; }
+  function crossing(x,y) {
+    if(x<1180 || x>2570 || Math.abs(y-rift(x))>39) return -1;
+    return bridges.findIndex(b=>Math.abs(x-b)<47);
+  }
+  function gapAt(s,x=s.x,y=s.y) {
+    return x>=1180 && x<=2570 && Math.abs(y-rift(x))<=39 && !s.bridges[crossing(x,y)];
+  }
+  const segmentList=roads.flatMap(road=>road.slice(1).map(([u,v],i)=>{
+    const [x,y]=road[i], dx=u-x,dy=v-y;
+    return {x,y,dx,dy,len2:dx*dx+dy*dy};
+  }));
+  function onRoad(x,y,r=56) {
+    return segmentList.some(p=>{
+      const a=x-p.x,b=y-p.y;
+      const f=Math.max(0,Math.min(1,(a*p.dx+b*p.dy)/p.len2));
+      return (a-p.dx*f)**2+(b-p.dy*f)**2<r*r;
+    });
+  }
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const points=[];
+  function add(type,index,x,y) { points.push({type,index,x,y}); }
+  stops.forEach(({x,y},i)=>add(i===0?'camp':i===4?'hut':'tower',i,x,y));
+  const events=[[1420,2360],[2030,2360],[780,1610],[1350,1630],[1780,2070],[2680,1350],[3080,740],[1690,940],[715,2430],[2090,540]];
+  events.forEach(([x,y],i)=>add('event',i,x,y));
+  const wood=[[1930,2500],[900,2170],[1440,1395],[2600,2300],[915,980],[2300,920],[3130,1640]];
+  wood.forEach(([x,y],i)=>add('wood',i,x,y));
+  cable.forEach(({x,y},i)=>add('lift',i,x,y));
+  bridges.forEach((x,i)=>{ for(const side of [-1,1]) add('bridge',i,x-48,rift(x)+side*74); });
+  const flags=[[1870,2250],[1550,2500],[2340,2700],[1210,2260],[630,1300],[1050,1780],[1450,1090],[2300,1090],[2620,1820],[3000,1160],[1740,510],[2300,500]];
+  // Keep the tracks clear. A bucket holds all the trunks and rocks overlapping that cell.
+  const scenery=[],cells=new Map();
+  const cell=(x,y)=>Math.floor(x/140)+100*Math.floor(y/140);
+  function solid(x,y) {
+    return x<0 || y<0 || x>width || y>height ||
+      !!cells.get(cell(x,y))?.some(o=>(o.x-x)**2+(o.y-y)**2<o.radius**2);
+  }
+  function plant(type,x,y,size,variant) {
+    const radius=type==='rock'?size*.4:14;
+    const obj={type,x,y,size,variant,radius};
+    scenery.push(obj);
+    for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) {
+      const key=cell(x+i*140,y+j*140);
+      if(!cells.has(key)) cells.set(key,[]);
+      cells.get(key).push(obj);
+    }
+  }
+  let seed=432;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+  function place(x,y,rock=false) {
+    if(ellipse(x,y)<1.07 || (x>1120 && x<2630 && Math.abs(y-1190)<95) ||
+       onRoad(x,y,rock?128:96) || points.some(p=>distance(p,{x,y})<(p.type==='camp'?270:128)) ||
+       flags.some(([u,v])=>(x-u)**2+(y-v)**2<65**2)) return;
+    if(cells.get(cell(x,y))?.some(o=>(o.x-x)**2+(o.y-y)**2<(o.radius+(rock?67:40))**2)) return;
+    plant(rock?'rock':'tree',x,y,rock?55+rand()*95:88+rand()*132,Math.floor(rand()*8));
+  }
+  for(let i=0;i<265;i++) {
+    const x=rand()*width,y=rand()*height;
+    const rock=rand()<(y<1050 ? .53 : .19);
+    for(let j=0;j<8;j++) place(x+rand()*350-175,y+rand()*300-150,rock);
+  }
+  for(let x=-65;x<width+125;x+=85) for(const y of [-50,height+50]) plant('rock',x,y,150,0);
+  for(let y=0;y<height+95;y+=75) for(const x of [-50,width+50]) plant('rock',x,y,140,0);
+  function terrain(s) {
+    if(ellipse(s.x,s.y)<1) return '冰面';
+    if(crossing(s.x,s.y)>=0) return '木桥';
+    if(onRoad(s.x,s.y)) return '山道';
+    return s.x<1300 && s.y>1000?'松林':'深雪';
+  }
+  function zone(s) {
+    if(distance(s,stops[0])<320) return stops[0].name;
+    if(distance(s,stops[4])<400) return '白塔山谷';
+    if(s.y<1000) return '北风岭';
+    if(s.y<1370 && s.x>1100 && s.x<2700) return '蓝冰峡谷';
+    if(s.x>1780 && s.y<2260) return '月牙冰湖';
+    if(s.x<1300) return '落雪林海';
+    return s.y>2500?'鹿鸣坡':'松鸦山径';
+  }
   const items = [
     { name: '饮用水', stat: 'water', label: '水分', value: 40 },
     { name: '口粮', stat: 'energy', label: '体力', value: 40 },
@@ -19,38 +113,6 @@ const Trail = (() => {
     { name: '山雾', temp: -7, cold: 0.75 },
     { name: '风雪', temp: -16, cold: 1.85 }
   ];
-  const profile = [
-    [-1600, -130], [-600, 0], [300, 0], [840, -60], [1420, -60], [1920, -152],
-    [2520, -152], [2740, -100], [3300, -100], [3760, -212], [4520, -212], [4870, -141],
-    [5440, -141], [5840, -80], [6400, -80], [7000, -175], [7460, -175], [7920, -280],
-    [8480, -280], [8940, -355], [9500, -355], [9870, -450], [10380, -450],
-    [10800, -345], [11200, -345], [11600, -385], [12100, -385], [12600, -246],
-    [13100, -246], [13650, -135], [14500, -135], [15500, -285]
-  ];
-  const gaps = [[1130,1220],[2930,3040],[4100,4222],[5050,5150],
-    [7160,7292],[8120,8245],[9130,9270],[10900,11014],[11815,11963],[12715,12838]];
-  // A leg starts at a sign and rejoins the main trail at the next beacon.
-  // Ratios affect actual travel speed and cold exposure. The lower trails use bridges.
-  const forks = [
-    { x: 530, name: '松林岔口', bridge: 1130, wood: 1940, paths: [
-      { name:'杉林栈道', info:'放下吊桥，林中可拾柴 · 避风', speed:.86, cold:.7, offset:68 },
-      { name:'岩脊捷径', info:'跨过 1 道冰隙 · 跑得快，更冷', speed:1.16, cold:1.35, offset:-86 }
-    ]},
-    { x: 2600, name: '矿谷路牌', bridge: 2930, wood: 4650, paths: [
-      { name:'西坡折返道', info:'向左下山，走 3 座木桥 · 可拾柴', speed:.84, cold:.75, offset:98, reverse:true },
-      { name:'冰瀑直道', info:'3 道冰隙 · 冰面滑行，松手后有惯性', speed:1.18, cold:1.15, offset:-72, ice:true }
-    ]},
-    { x: 6460, name: '风口分界', bridge: 7160, wood: 7600, paths: [
-      { name:'雾松谷', info:'穿林过桥，避开风暴 · 可拾柴', speed:.8, cold:.62, offset:126 },
-      { name:'迎风山脊', info:'3 道冰隙 · 强风雪，适合生火等风停', speed:1.22, cold:1.6, offset:-104 }
-    ]},
-    { x: 10460, name: '白塔岔口', paths: [
-      { name:'旧缆车站', info:'乘缆车跨越山谷 · 耗时 16 分钟，省体力', speed:1, cold:1, offset:0 },
-      { name:'落日雪坡', info:'3 道冰隙 · 顺坡加速，适合赶时间', speed:1.24, cold:1.05, offset:-42 }
-    ]}
-  ];
-  const cable = { from:10760, to:13020, minutes:16, seconds:5 };
-  const stopsAt = [1650,3520,8590,13300];
   // Each encounter has two actions. The effect is also used to build the cost preview.
   const encounters = {
     pine: ['压弯的松枝','雪压断了几根松枝，枝心还是干的。要停下来劈柴吗？',
@@ -80,12 +142,6 @@ const Trail = (() => {
     parcel: ['小狗找到了包裹','小狗刨出一只油布包。包裹上写着「给风雪里的旅人」。',
       ['打开分给小狗',{minutes:2,energy:30,heat:18}],['把包裹留给后来的人',{}]]
   };
-  const pools = [
-    [['pine','tracks','trader'],['cairn','trader','tracks']],
-    [['dog'],['dog']],
-    [['elk','drift','stove'],['radio','drift','stove']],
-    [['bell','chest','spring'],['chest','spring','bell']]
-  ];
   const campActions = [
     ['钻进睡袋',{minutes:8,energy:28,heat:12}],
     ['生火等风停',{minutes:12,wood:-1,heat:52,energy:14,clear:14}],
@@ -127,103 +183,93 @@ const Trail = (() => {
       else s[k]=Math.min(k==='wood'?9:100,s[k]+n);
     }
   }
-  function legAt(x) { return forks.findLastIndex(f=>f.x<=x); }
-  function pathAt(s,x=s.x) {
-    const i=legAt(x);
-    return forks[i]?.paths[s.routes[i]];
-  }
-  function direction(s) { return forks[s.routes.length-1]?.paths[s.routes.at(-1)]?.reverse ? -1 : 1; }
-  function bridged(s,x) {
-    const i=legAt(x);
-    return i>=0 && i<3 && s.routes[i]===0 && (forks[i].bridge!==x || s.bridges[i]);
-  }
   function canCamp(s) {
     if(s.ride) return '下缆车后再扎营';
-    if(!s.grounded || gaps.some(([a,b])=>s.x>a-56 && s.x<b+56)) return '离开桥面和冰隙，在雪地上扎营';
+    if(!s.grounded || (s.x>1130 && s.x<2620 && Math.abs(s.y-rift(s.x))<62) ||
+       ellipse(s.x,s.y)<1) return '请离开冰面和冰隙，在雪地上扎营';
     return '';
   }
   function camp(s,index) {
     const option=campActions[index];
-    if(!option || s.pending || s.outcome || canCamp(s) || blocked(s,option[1])) return false;
+    if(!option || s.outcome || canCamp(s) || blocked(s,option[1])) return false;
     apply(s,option[1]);
     s.active=true;
     s.camps++;
-    s.vx=0;
+    s.vx=s.vy=0;
     return true;
   }
   const start = 15 * 60 + 30;
   const deadline = 18 * 60;
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
-  function elevation(x,s) {
-    const i=legAt(x);
-    const path=s && forks[i]?.paths[s.routes[i]];
-    const rise=path ? path.offset*clamp(Math.min(x-forks[i].x,stops[i+1].x-x)/270,0,1) : 0;
-    for (let i = 1; i < profile.length; i++) {
-      const [b, y] = profile[i];
-      if (x <= b) {
-        const [a, prev] = profile[i - 1];
-        return rise + prev + (y - prev) * clamp((x - a) / (b - a), 0, 1);
-      }
+  function shuffle(pool) {
+    const deck=pool.slice();
+    for(let i=deck.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1));
+      [deck[i],deck[j]]=[deck[j],deck[i]];
     }
-    return profile.at(-1)[1];
-  }
-  function gapAt(x,s) {
-    return gaps.find(([left, right]) => x > left && x < right && !(s && bridged(s,left)));
+    return deck;
   }
   function makeState() {
+    const first=shuffle(['pine','tracks','trader','cairn']);
+    const high=shuffle(['stove','elk','radio','drift']);
+    const last=shuffle(['chest','bell','spring']);
     return {
-      x: 0, y: 0, vx: 0, vy: 0, facing: 1, step: 0, grounded: true, grace: 0,
-      time: start, active: false, energy: 100, water: 100, heat: 100, bag: [1,2,1],
-      reached: 0, falls: 0, eventIndex: 0, dog: false, sky: 0, skyTimer: 12,
-      outcome: '', pending: false, jumpBuffer: 0, safeX: 0, falling: false,
-      routes:[], deals:[], bridges:[false,false,false], collected:[false,false,false],
-      wood:1, clear:0, camps:0, ride:false, arrived:false
+      ...position(stops[0]), vx:0,vy:0, facing:1,vertical:1, step:0, grounded:true, jump:0,
+      time:start,active:false,energy:100,water:100,heat:100,bag:[1,2,1],
+      order:[],falls:0,dog:false,sky:0,skyTimer:18,outcome:'',meters:0,
+      deals:[first[0],first[1],high[0],first[2],'dog',high[1],last[0],high[2],first[3],last[1]],
+      visited:events.map(()=>false), bridges:bridges.map(()=>false),collected:wood.map(()=>false),
+      wood:1,clear:0,camps:0,ride:null
     };
   }
-  const fields = ['safeX','time','energy','water','heat','bag','reached','falls','eventIndex',
-    'dog','sky','skyTimer','pending','routes','deals','bridges','collected','wood','clear','camps','ride','arrived'];
+  function position(p) { return {x:p.x,y:p.y,safeX:p.x,safeY:p.y}; }
+  const basics=['time','energy','water','heat','bag','falls','dog','sky','skyTimer'];
+  const fields=[...basics,'safeX','safeY','order','meters','deals','visited','bridges','collected','wood','clear','camps','ride'];
   function save(s) {
-    const data={ version:2 };
+    const data={version:3};
     for(const key of fields) data[key]=s[key];
     return JSON.stringify(data);
-  }
-  function migrate(v) {
-    // V1 had fixed encounters. Preserve any open decision and only offer forks ahead.
-    const s={...makeState(),...v};
-    const past=[0,2,3,4][v.eventIndex];
-    s.eventIndex=Math.max(past,Number(v.safeX>=forks[0].x));
-    if(v.pending) s.eventIndex=v.eventIndex+1;
-    const count=Math.max(forks.filter(f=>f.x<=v.safeX).length,s.eventIndex+Number(v.pending),v.reached);
-    s.routes=Array(count).fill(1);
-    s.deals=['trader','dog','stove','chest'].slice(0,count);
-    return s;
   }
   function load(json) {
     let v;
     try { v=JSON.parse(json); } catch { return null; }
-    const valid = (n, max) => Number.isFinite(n) && n >= 0 && n <= max;
-    const count = (n, max) => Number.isInteger(n) && valid(n, max);
-    if (!v || !valid(v.safeX,finish) || !valid(v.time,deadline) ||
-        v.time < start || !['energy','water','heat'].every(k=>valid(v[k],100)) ||
-        !Array.isArray(v.bag) || v.bag.length!==3 || !v.bag.every(n=>count(n,9)) ||
-        !count(v.reached,3) || !count(v.eventIndex,v.version===2?4:3) || !count(v.falls,99) ||
-        !count(v.sky,3) || !valid(v.skyTimer,30) || typeof v.dog!=='boolean' ||
-        typeof v.pending!=='boolean') return null;
-    if(v.version===undefined) v=migrate(v);
-    else if(v.version!==2) return null;
-    const flags=a=>Array.isArray(a) && a.length===3 && a.every(x=>typeof x==='boolean');
-    if(!Array.isArray(v.routes) || v.routes.length>4 || !v.routes.every(n=>n===0 || n===1) ||
-       !Array.isArray(v.deals) || v.deals.length!==v.routes.length ||
-       !v.deals.every(k=>typeof k==='string' && Object.hasOwn(encounters,k)) ||
-       v.eventIndex>v.routes.length || v.routes.length-v.eventIndex>1 ||
-       (v.pending && v.eventIndex===4) || !flags(v.bridges) || !flags(v.collected) ||
-       !count(v.wood,9) || !valid(v.clear,15) || !count(v.camps,30) ||
-       typeof v.ride!=='boolean' || typeof v.arrived!=='boolean' ||
-       (v.ride && (v.routes[3]!==0 || v.safeX<cable.from || v.safeX>cable.to)) ||
-       (!v.ride && gapAt(v.safeX,v))) return null;
+    const valid=(n,max)=>Number.isFinite(n) && n>=0 && n<=max;
+    const count=(n,max)=>Number.isInteger(n) && valid(n,max);
+    const flags=(a,n)=>Array.isArray(a) && a.length===n && a.every(x=>typeof x==='boolean');
+    if(!v || !valid(v.time,deadline) || v.time<start || v.time>=deadline ||
+       !['energy','water','heat'].every(k=>valid(v[k],100) && v[k]>0) ||
+       !Array.isArray(v.bag) || v.bag.length!==3 || !v.bag.every(n=>count(n,9)) ||
+       !count(v.falls,999) || !count(v.sky,3) || !valid(v.skyTimer,30) || typeof v.dog!=='boolean') return null;
     const s=makeState();
+    s.active=true;
+    if(v.version===2 || v.version===undefined) {
+      if(!valid(v.safeX,13900) || !count(v.reached,3) || !count(v.eventIndex,4)) return null;
+      // Legacy distances cannot locate a point off the old rail. Resume at the last checkpoint.
+      for(const k of basics) s[k]=v[k];
+      s.order=[1,2,3].slice(0,v.reached);
+      s.meters=v.safeX/10;
+      if(v.version===2) {
+        if(!flags(v.collected,3) || !count(v.wood,9) || !valid(v.clear,15) || !count(v.camps,30)) return null;
+        for(const k of ['wood','clear','camps']) s[k]=v[k];
+        s.collected.splice(0,3,...v.collected);
+      }
+      const past=v.version===2?[0,4,5,6]:[0,5,6];
+      for(const i of past.slice(0,v.eventIndex)) s.visited[i]=true;
+      if(s.dog) s.visited[4]=true;
+      return Object.assign(s,position(stops[v.reached]),{migrated:true});
+    }
+    if(v.version!==3 || !valid(v.safeX,width) || !valid(v.safeY,height) ||
+       !Array.isArray(v.order) || new Set(v.order).size!==v.order.length || !v.order.every(i=>[1,2,3].includes(i)) ||
+       !valid(v.meters,100000) || !flags(v.bridges,bridges.length) || !flags(v.collected,wood.length) ||
+       !flags(v.visited,events.length) || !Array.isArray(v.deals) || v.deals.length!==events.length ||
+       !v.deals.every(k=>typeof k==='string' && Object.hasOwn(encounters,k)) ||
+       !count(v.wood,9) || !valid(v.clear,15) || !count(v.camps,30) ||
+       (v.ride!==null && (!v.ride || !count(v.ride.from,1) || !valid(v.ride.elapsed,4))) ||
+       (!v.ride && (solid(v.safeX,v.safeY) || gapAt(v,v.safeX,v.safeY)))) return null;
     for(const key of fields) s[key]=v[key];
-    return Object.assign(s,{active:true,x:s.safeX,y:elevation(s.safeX,s),grounded:!v.ride});
+    s.x=s.safeX; s.y=s.safeY;
+    if(s.ride) travel(s,0);
+    return s;
   }
   function check(s) {
     if (s.time >= deadline) {
@@ -233,10 +279,9 @@ const Trail = (() => {
     else if (s.energy <= 0) s.outcome = '体力耗尽';
     else if (s.heat <= 0) s.outcome = '寒冷侵袭';
     else if (s.water <= 0) s.outcome = '水分耗尽';
-    else if (s.reached === 4) s.outcome = s.dog ? '一起回家' : '平安抵达';
   }
   function eat(s,i) {
-    if (s.outcome || s.pending) return '';
+    if (s.outcome) return '';
     const item = items[i];
     if (!s.bag[i]) return item.name + '已用完';
     if (s[item.stat] >= 99.5) return item.label + '已满';
@@ -245,184 +290,149 @@ const Trail = (() => {
     s.bag[i]--;
     return item.label + ' +' + Math.round(gain);
   }
+  function target(s) {
+    const missing=stops.slice(1,4).filter((p,i)=>!s.order.includes(i+1));
+    return missing.sort((a,b)=>distance(s,a)-distance(s,b))[0] || stops[4];
+  }
+  function available(s,p) {
+    switch(p.type) {
+      case 'camp': return false;
+      case 'tower': return !s.order.includes(p.index);
+      case 'event': return !s.visited[p.index];
+      case 'wood': return !s.collected[p.index];
+      case 'bridge': return !s.bridges[p.index];
+      default: return true;
+    }
+  }
   function nearby(s) {
-    return s.grounded && Math.abs(stops[s.reached + 1]?.x - s.x) < 106;
+    if(!s.grounded || s.outcome || s.ride) return null;
+    let best=null,d=110;
+    for(const p of points) {
+      const n=distance(s,p);
+      if(n<d && available(s,p)) { best=p; d=n; }
+    }
+    return best;
   }
   function action(s) {
-    if(!s.grounded || s.ride || s.pending || s.outcome) return '';
-    if(nearby(s)) return s.reached===3?'进入山屋':'修复信标';
-    const i=legAt(s.x);
-    if(s.routes[i]!==0) return '';
-    if(i===3) return !s.arrived && s.x>=cable.from-130 ? '搭乘缆车 · 16 分钟' : '';
-    if(!s.bridges[i] && s.x>=forks[i].bridge-180) return '放下吊桥';
-    if(!s.collected[i] && Math.abs(forks[i].wood-s.x)<110) return '拾取柴火';
-    return '';
+    const p=nearby(s);
+    if(!p) return '';
+    return {hut:s.order.length===3?'进入山屋':'查看山屋',tower:'修复'+stops[p.index]?.name,
+      bridge:'放下木桥',lift:'乘缆车 · 6 分钟',wood:'拾取柴火',
+      event:p.index===4?'靠近小狗':'调查足迹'}[p.type];
+  }
+  function encounter(s,index) {
+    const id=s.dog && index===9?'parcel':s.deals[index];
+    return encounters[id];
+  }
+  function choose(s,index,choice) {
+    const p=nearby(s);
+    if(p?.type!=='event' || p.index!==index || ![0,1].includes(choice)) return '';
+    const [label,effect]=encounter(s,index)[choice+2];
+    if(blocked(s,effect)) return '';
+    const msg=Object.keys(effect).length?effectText(effect,s):label;
+    apply(s,effect);
+    s.visited[index]=true;
+    s.active=true;
+    return msg;
   }
   function interact(s) {
-    if(!action(s)) return '';
-    const i=legAt(s.x);
-    if(nearby(s)) {
-      s.reached++;
-      s.heat=Math.min(100,s.heat+10);
-      check(s);
-      return stops[s.reached].name+'已修复　'+s.reached+' / 3';
+    const p=nearby(s);
+    if(!p) return '';
+    const i=p.index;
+    s.active=true;
+    switch(p.type) {
+      case 'tower':
+        s.order.push(i);
+        return stops[i].name+'已点亮 · '+(s.order.length===3?'返回白塔山屋':s.order.length+' / 3');
+      case 'hut':
+        if(s.order.length!==3) return '山屋还没通电，还差 '+(3-s.order.length)+' 座信标';
+        s.outcome=s.dog?'一起回家':'平安抵达';
+        return s.outcome;
+      case 'wood':
+        if(s.wood===9) return '柴火已装满';
+        s.collected[i]=true; s.wood++;
+        return '拾到柴火 +1';
+      case 'bridge':
+        s.bridges[i]=true;
+        return '木桥已放下，可以双向通过';
+      case 'lift':
+        if(s.time+6>=deadline) return '天黑前来不及乘车';
+        s.time+=6;
+        s.ride={from:i,elapsed:0}; s.vx=s.vy=0;
+        travel(s,0);
+        return '缆车出发 · '+(i?'月牙冰湖':'白塔山谷');
+      default: return '';
     }
-    if(i===3) {
-      if(s.time+cable.minutes>=deadline) {
-        s.routes[3]=1;
-        s.y=elevation(s.x,s);
-        return '来不及等缆车了，改走落日雪坡';
-      }
-      s.ride=true; s.grounded=false; s.vx=s.vy=0; s.x=s.safeX=cable.from;
-      return '缆车出发，下一站白塔山谷';
-    }
-    if(!s.bridges[i]) {
-      s.bridges[i]=true;
-      return '吊桥已放下，沿木板通过';
-    }
-    s.collected[i]=true;
-    s.wood++;
-    return '柴火 +1 · 点帐篷扎营';
   }
-  function isFork(s) { return s.routes.length===s.eventIndex; }
-  function eventOptions(s) {
-    const choices=encounters[s.deals[s.eventIndex]].slice(2);
-    if(choices.every(([,cost])=>blocked(s,cost))) choices.push(['放弃绕行，沿路标缓慢通过',{}]);
-    return choices;
-  }
-  function choose(s, option, random=Math.random) {
-    if(!s.pending || s.outcome || !Number.isInteger(option)) return '';
-    const i=s.eventIndex;
-    let message;
-    if(isFork(s)) {
-      const path=forks[i].paths[option];
-      if(!path) return '';
-      const pool=pools[i][option].slice();
-      if(i===3 && s.dog) pool.push('parcel');
-      s.routes.push(option);
-      s.deals.push(pool[Math.floor(random()*pool.length)]);
-      s.y=elevation(s.x,s);
-      s.facing=1;
-      if(i===2 && option===0 && !s.clear) { s.sky=2; s.skyTimer=12; }
-      message=(path.reverse?'← 向左走 · ':'向右走 → · ')+path.name;
-    } else {
-      const choices=eventOptions(s);
-      if(!choices[option]) return '';
-      const [label,effect]=choices[option];
-      if(blocked(s,effect)) return '';
-      message=Object.keys(effect).length ? effectText(effect,s) : label;
-      apply(s,effect);
-      s.eventIndex++;
-    }
-    s.pending=false; s.vx=0; s.active=true;
-    check(s);
-    return message;
+  function travel(s,dt) {
+    const a=cable[s.ride.from],b=cable[1-s.ride.from];
+    const f=Math.min(1,(s.ride.elapsed+=dt)/4);
+    Object.assign(s,position({x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}));
+    s.meters+=dt*distance(a,b)/40;
+    if(f===1) s.ride=null;
   }
   function weather(s,dt) {
-    s.skyTimer-=dt;
     s.clear=Math.max(0,s.clear-dt);
+    s.skyTimer=Math.max(0,s.skyTimer-dt);
     if(s.clear>0) { s.sky=0; return; }
-    if (s.routes[2]===1 && s.x>6800 && s.x<8950) {
-      s.sky=3;
-      s.skyTimer=1;
-    } else if(s.skyTimer<=0) {
-      const count=s.x>6000 && !(s.routes[2]===0 && s.x<10100) ? 4 : 3;
-      s.sky=(s.sky+1+Math.floor(Math.random()*2))%count;
-      s.skyTimer=9+Math.random()*7;
+    if(s.y<850 && s.x<1800) { s.sky=3; s.skyTimer=1; }
+    else if(!s.skyTimer) {
+      s.sky=(s.sky+1+Math.floor(Math.random()*2))%3;
+      s.skyTimer=12+Math.random()*9;
     }
   }
-  function limit(s) {
-    const i=s.routes.length-1;
-    if(s.routes[i]===0) {
-      if(i===3 && !s.arrived) return cable.from;
-      if(i<3 && !s.bridges[i]) return forks[i].bridge-64;
-    }
-    return stops[s.reached+1].x+(s.reached===3?0:65);
+  function jump(s) {
+    if(!s.grounded || s.ride || s.outcome) return;
+    s.active=true; s.grounded=false; s.jump=.68;
   }
-  function travelByCable(s,dt) {
-    const dx=Math.min(cable.to-s.x,(cable.to-cable.from)*dt/cable.seconds);
-    s.x+=dx; s.safeX=s.x;
-    s.time+=dx*cable.minutes/(cable.to-cable.from);
-    s.y=elevation(s.x,s);
-    if(s.x>=cable.to) { s.ride=false; s.arrived=true; s.grounded=true; }
-    check(s);
-  }
-  // Called at a fixed 120 Hz. The clock stays still until the first movement.
-  function advance(s, input, dt) {
-    if (s.pending || s.outcome) return;
-    if(s.ride) return travelByCable(s,dt);
-    if (input.dir || s.jumpBuffer > 0) s.active = true;
-    if (!s.active) return;
-    s.time += dt * 1.32;
+  // Fixed substeps prevent tunnelling. Move axes separately to slide along rocks.
+  function advance(s,input,dt) {
+    if(s.outcome) return;
+    const len=Math.hypot(input.x,input.y);
+    if(!s.active && !len) return;
+    s.active=true;
+    if(s.ride) { travel(s,dt); return; }
     weather(s,dt);
-    const sprint = input.run && input.dir;
-    const path=pathAt(s);
-    const speed = (sprint ? 285 : 202)*(path?.speed || 1);
-    const target = input.dir * speed;
-    const accel = (s.grounded ? (path?.ice && !input.dir ? 460 : 1900) : 1150) * dt;
-    s.vx += clamp(target - s.vx, -accel, accel);
-    if (input.dir) s.facing = input.dir;
-    if (s.jumpBuffer > 0 && (s.grounded || s.grace > 0)) {
-      s.vy = -486;
-      s.grounded = false;
-      s.grace = s.jumpBuffer = 0;
-      s.energy -= 2.4;
+    s.time+=dt*.65;
+    const ground=terrain(s);
+    const speed=(!s.grounded?1:({'深雪':.7,'冰面':1.14,'松林':.82}[ground]||1))*
+      (input.run?244:164)/Math.max(1,len);
+    const blend=Math.min(1,dt*(ground==='冰面'?4.3:24));
+    s.vx+=(input.x*speed-s.vx)*blend;
+    s.vy+=(input.y*speed-s.vy)*blend;
+    if(!len && Math.hypot(s.vx,s.vy)<.1) s.vx=s.vy=0;
+    if(len) {
+      if(input.x) s.facing=Math.sign(input.x);
+      s.vertical=Math.abs(input.y)>Math.abs(input.x)?Math.sign(input.y):0;
     }
-    s.jumpBuffer = Math.max(0, s.jumpBuffer - dt);
-    const prevX = s.x;
-    const end=limit(s);
-    const begin=s.arrived ? cable.to : (forks[s.routes.length-1]?.x ?? 0);
-    s.x=clamp(s.x+s.vx*dt,begin,end);
-    if (s.x===end || s.x===begin) s.vx=0;
-    const gap = gapAt(s.x,s);
-    const floor = elevation(s.x,s);
-    if (s.grounded && gap) {
-      s.grounded = false;
-      s.grace = 0.11;
-    }
-    s.grace = Math.max(0, s.grace - dt);
-    let rescued = false;
-    if (!s.grounded) {
-      s.vy += 980 * dt;
-      s.y += s.vy * dt;
-      if (gap && s.y > floor + 14) s.falling = true;
-      if (!gap && !s.falling && s.y >= floor && s.vy >= 0) {
-        s.vy = 0;
-        s.grounded = true;
-      }
-      if (s.falling) {
-        s.x = prevX;
-        if (s.y > floor + 240) {
-          const [a,b] = gapAt(prevX);
-          s.x = s.safeX > a ? b + 92 : a - 92;
-          rescued = true;
-          s.falls++;
-          s.energy -= 16;
-          s.time += 7;
-          s.vx = s.vy = 0;
-          s.falling = false;
-          s.grounded = true;
-        }
+    const x=s.x,y=s.y;
+    if(!solid(x+s.vx*dt,y)) s.x+=s.vx*dt;
+    else s.vx=0;
+    if(!solid(s.x,y+s.vy*dt)) s.y+=s.vy*dt;
+    else s.vy=0;
+    const dist=Math.hypot(s.x-x,s.y-y);
+    s.meters+=dist/10;
+    s.jump=Math.max(0,s.jump-dt);
+    s.grounded=!s.jump;
+    if(s.grounded) {
+      s.step+=dist/10;
+      if(gapAt(s)) {
+        s.x=s.safeX; s.y=s.safeY; s.vx=s.vy=0;
+        s.falls++; s.energy-=13; s.time+=5;
+      } else if(s.x<1170 || s.x>2580 || Math.abs(s.y-rift(s.x))>55 || crossing(s.x,s.y)>=0) {
+        s.safeX=s.x; s.safeY=s.y;
       }
     }
-    const distance = rescued ? 0 : Math.abs(s.x - prevX);
-    if (s.grounded) {
-      s.y = elevation(s.x,s);
-      s.step += distance / 11;
-      s.safeX = s.x;
-    }
-    s.energy -= distance * (sprint ? 0.0087 : 0.0059);
-    s.water -= distance * 0.0066 + dt * 0.26;
-    s.heat -= skies[s.sky].cold * dt * (input.dir ? 1 : 1.35)*(path?.cold || 1);
-    const trigger=isFork(s) ? forks[s.eventIndex]?.x : stopsAt[s.eventIndex];
-    if (s.grounded && s.x>=trigger) s.pending=true;
+    s.energy-=dist*(input.run ? .009 : .0059);
+    s.water-=dist*.0066+dt*.17;
+    s.heat-=skies[s.sky].cold*dt*(ground==='松林' ? .55 : ground==='冰面' ? 1.45 : 1);
     check(s);
   }
   function clock(time) {
     return Math.floor(time/60) + ':' + String(Math.floor(time%60)).padStart(2,'0');
   }
-  return { stops, items, skies, gaps, finish, deadline, clamp, elevation, gapAt, forks, encounters, eventOptions,
-    campActions, stopsAt, cable, legAt, pathAt, direction, bridged, canCamp, camp, effectText,
-    blocked, isFork, action, create:makeState, save, load, eat, nearby, interact, choose, advance, clock };
+  return { width,height,stops,items,skies,deadline,clamp,terrain,zone,ellipse,onRoad,roads,rift,bridges,cable,
+    points,flags,scenery,solid,gapAt,distance,target,available,encounter,action,nearby,interact,choose,
+    campActions,canCamp,camp,effectText,blocked,create:makeState,save,load,eat,jump,advance,clock };
 })();
 if (typeof module !== 'undefined') module.exports = Trail;

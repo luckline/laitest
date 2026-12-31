@@ -1,250 +1,261 @@
 // Run with node --test scripts/test-snowline.mjs
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import trail from '../snowline/trail.js';
+import {test} from 'node:test';
+import T from '../snowline/trail.js';
 
-const dt = 1 / 120;
-const walk = { dir: 1, run: false };
-function step(s, input = walk, ticks = 1) {
-  for (let i = 0; i < ticks; i++) trail.advance(s, input, dt);
+const dt=1/120;
+const idle={x:0,y:0};
+const at=({x,y})=>Object.assign(T.create(),{x,y,safeX:x,safeY:y});
+const point=(type,index)=>T.points.find(p=>p.type===type && p.index===index);
+function step(s,input=idle,ticks=120) {
+  for(let i=0;i<ticks;i++) T.advance(s,input,dt);
 }
+const roundtrip=s=>T.load(T.save(s));
 
-test('opening panorama waits indefinitely and full supplies are not wasted', () => {
-  const s = trail.create();
-  step(s, { dir: 0 }, 24000);
-  for (let i = 0; i < 3; i++) trail.eat(s, i);
-  assert.deepEqual(s, trail.create());
+test('opening waits for input, full supplies stay in the bag',()=>{
+  const s=T.create(),copy=structuredClone(s);
+  step(s,idle,24000);
+  for(let i=0;i<3;i++) T.eat(s,i);
+  assert.deepEqual(s,copy);
 });
 
-function firstFork(option=1,random=()=>0) {
-  const s = trail.create();
-  step(s,walk,420);
-  assert.ok(s.pending && trail.isFork(s));
-  assert.ok(trail.choose(s,option,random));
-  return s;
-}
-
-test('walking off a ledge has one penalty and returns to firm ground on the same side', () => {
-  for (const dir of [1, -1]) {
-    const s = firstFork();
-    const {energy,time} = s;
-    const [a, b] = trail.gaps[0];
-    s.x = dir === 1 ? a - 45 : b + 45;
-    s.y = trail.elevation(s.x,s);
-    for (let i = 0; i < 200 && !s.falls; i++) step(s, { dir });
-    assert.equal(s.falls, 1);
-    assert.ok(s.grounded && (dir === 1 ? s.x < a : s.x > b));
-    assert.ok(energy-s.energy>16 && energy-s.energy<17);
-    assert.ok(s.time>time+7 && s.time<time+9);
-  }
-});
-
-test('a save during flight restarts on stable ground and between-event saves keep the choice', () => {
-  const s = firstFork();
-  s.x = trail.gaps[0][0] - 49;
-  step(s, walk, 17);
-  s.jumpBuffer = .14;
-  step(s, walk, 32);
-  assert.ok(trail.gapAt(s.x));
-  const restored = trail.load(trail.save(s));
-  assert.ok(restored.grounded && !trail.gapAt(restored.x));
-  assert.equal(restored.energy, s.energy);
-  assert.equal(trail.load('{}'), null);
-  const savedDeal = s.deals[0];
-  assert.equal(savedDeal,'cairn');
-  s.pending = true;
-  const paused = trail.load(trail.save(s));
-  step(paused, walk, 1000);
-  assert.equal(paused.time, s.time);
-  assert.equal(paused.deals[0],savedDeal);
-  assert.ok(trail.choose(paused, 0));
-  assert.equal(trail.choose(paused, 0),'');
-  assert.deepEqual(paused.bag, [1,2,2]);
-  assert.equal(paused.eventIndex, 1);
-  assert.equal(paused.wood,2);
-});
-
-test('cannot pass an unlit station or collect the same bonus twice', () => {
-  const s = firstFork();
-  s.pending=true;
-  trail.choose(s,1);
-  s.x = trail.stops[1].x - 170;
-  assert.ok(!trail.interact(s));
-  step(s, walk, 600);
-  assert.equal(s.reached, 0);
-  assert.ok(trail.nearby(s));
-  assert.ok(trail.interact(s));
-  assert.ok(!trail.interact(s));
-  assert.equal(s.reached, 1);
-});
-
-for (const [stat, ending] of [['energy','体力耗尽'], ['water','水分耗尽'], ['heat','寒冷侵袭'], ['time','暮色降临']]) {
-  test(ending + ' ends the run until restart', () => {
-    const s = trail.create();
-    s[stat] = stat === 'time' ? trail.deadline - .01 : .00001;
-    step(s);
-    assert.equal(s.outcome, ending);
-    const snapshot = structuredClone(s);
-    step(s, walk, 240);
-    trail.eat(s,0);
-    assert.deepEqual(s,snapshot);
-    assert.equal(trail.create().outcome, '');
+for(const [x,y] of [[1,0],[0,-1],[-1,0],[0,1],[1,-1],[-1,1],[-1,-1],[1,1]]) {
+  test('move '+x+','+y+' at normalized speed, then freely reverse',()=>{
+    const s=T.create(),start=T.stops[0];
+    step(s,{x,y},26);
+    assert.ok(Math.sign(s.x-start.x)===x && Math.sign(s.y-start.y)===y);
+    assert.ok(Math.abs(T.distance(s,start)-30)<1);
+    step(s,{x:-x,y:-y},26);
+    step(s,idle,45);
+    assert.ok(T.distance(s,start)<.1);
+    assert.equal(s.meters.toFixed(0),'6');
   });
 }
-
-test('camp spends time, firewood and supplies exactly once per action', () => {
-  const s=trail.create();
-  const start=s.time;
-  Object.assign(s,{energy:30,heat:24,sky:3});
-  assert.ok(trail.camp(s,0));
-  assert.deepEqual([s.energy,s.heat,s.wood,s.time],[58,36,1,start+8]);
-  assert.ok(trail.camp(s,1));
-  assert.deepEqual([s.energy,s.heat,s.wood,s.time,s.sky,s.clear],[72,88,0,start+20,0,14]);
-  assert.equal(trail.camp(s,2),false);
-  s.wood=1;
-  assert.ok(trail.camp(s,2));
-  assert.deepEqual([s.wood,s.bag[0],s.camps,s.time],[0,2,3,start+30]);
-  const saved=trail.load(trail.save(s));
-  assert.equal(saved.camps,3);
-  s.time=trail.deadline-6;
-  assert.equal(trail.camp(s,0),false);
-  assert.equal(s.time,trail.deadline-6);
+test('partial joystick deflection and sprint change speed',()=>{
+  const distance=(x,run)=>{
+    const s=T.create();
+    step(s,{x,y:0,run},50);
+    return T.distance(s,T.stops[0]);
+  };
+  assert.ok(Math.abs(distance(.5,false)*2-distance(1,false))<.01);
+  assert.ok(distance(1,true)>distance(1,false));
 });
-
-test('cannot camp in flight, on a bridge or at an open decision',()=>{
-  const s=firstFork(0);
-  s.x=trail.gaps[0][0];
-  assert.equal(trail.camp(s,1),false);
-  s.x=800;
-  s.grounded=false;
-  assert.equal(trail.camp(s,1),false);
-  s.grounded=true;
-  s.pending=true;
-  assert.equal(trail.camp(s,1),false);
-  assert.equal(s.wood,1);
+test('walking by the puppy never commits a decision, both ways stay open',()=>{
+  const s=T.create();
+  step(s,{x:0,y:-1},300);
+  assert.equal(T.nearby(s).index,4);
+  assert.equal(T.nearby(s).type,'event');
+  step(s,{x:0,y:1},300);
+  assert.ok(T.distance(s,T.stops[0])<10);
+  assert.ok(!s.visited.some(Boolean) && !s.dog);
+  assert.equal(T.choose(s,4,0),'');
 });
-
-test('lighting a fire clears the ridge blizzard temporarily',()=>{
-  const s=Object.assign(trail.create(),{x:6900,reached:2,routes:[1,1,1],eventIndex:2});
-  step(s);
-  assert.equal(s.sky,3);
-  trail.camp(s,1);
-  step(s,{dir:0},120*13);
-  assert.equal(s.sky,0);
-  step(s,{dir:0},120*2);
-  assert.equal(s.sky,3);
+test('rocks, tree trunks and basin boundaries stop travel',()=>{
+  for(const p of T.scenery) assert.ok(T.solid(p.x,p.y));
+  for(const p of T.points) assert.equal(T.solid(p.x,p.y),false);
+  for(const [x,y] of [[-1,100],[100,-1],[T.width+1,100],[100,T.height+1]]) assert.ok(T.solid(x,y));
+  const rock=T.scenery.find(p=>p.type==='rock' && p.x>400 && p.y>500 && p.x<3000 && p.y<2600);
+  const s=at({x:rock.x-rock.radius-12,y:rock.y});
+  step(s,{x:1,y:0},80);
+  assert.ok(s.x<=rock.x-rock.radius);
 });
-
-test('branch changes the terrain, event pool, bridge and available wood',()=>{
-  const a=firstFork(0), b=firstFork(1), c=firstFork(0,()=>.97);
-  assert.notEqual(trail.elevation(1000,a),trail.elevation(1000,b));
-  assert.notEqual(a.deals[0],c.deals[0]);
-  assert.notEqual(a.deals[0],b.deals[0]);
-  step(a,walk,520);
-  assert.equal(trail.action(a),'放下吊桥');
-  assert.ok(trail.gapAt(1160,a));
-  trail.interact(a);
-  assert.ok(!trail.gapAt(1160,a));
-  assert.ok(trail.gapAt(1160,b));
-  step(a,walk,530);
-  trail.choose(a,1);
-  step(a,walk,200);
-  assert.equal(trail.action(a),'拾取柴火');
-  trail.interact(a);
-  assert.equal(a.wood,2);
-  assert.equal(trail.action(trail.load(trail.save(a))),'');
-});
-
-test('v1 save keeps its current encounter, supplies and remaining forks',()=>{
-  const old={safeX:3522,time:978,energy:52,water:73,heat:81,bag:[2,2,1],
-    reached:1,falls:1,eventIndex:0,dog:false,sky:2,skyTimer:5,pending:true};
-  const s=trail.load(JSON.stringify(old));
-  assert.equal(s.deals[s.eventIndex],'dog');
-  assert.equal(s.x,3522);
-  assert.equal(s.energy,52);
-  assert.equal(s.time,978);
-  assert.deepEqual(s.routes,[1,1]);
-  trail.choose(s,0);
-  assert.ok(s.dog);
-  assert.equal(s.bag[1],1);
-  assert.ok(trail.isFork(s));
-  assert.equal(trail.load('{'),null);
-  assert.equal(trail.load(JSON.stringify({...s,version:2,deals:['undefined','dog']})),null);
-});
-
-test('trade cannot spend unavailable supplies or give a double reward',()=>{
-  const s=firstFork(0,()=>.99);
-  assert.equal(s.deals[0],'trader');
-  s.pending=true;
-  s.bag[0]=0;
-  assert.ok(!trail.choose(s,0));
-  assert.ok(s.pending);
-  assert.ok(trail.choose(s,1));
-  assert.equal(s.bag[1],2);
-});
-
-for (let mask=0;mask<16;mask++) {
-  test('route '+mask.toString(2).padStart(4,'0')+' reaches the hut with real collisions and save restores',()=>{
-    let s=trail.create(), jumps=0, rideSaved=false, sawStorm=false;
-    const choices=[0,1,2,3].map(i=>mask>>i&1);
-    for(let n=0;n<16000&&!s.outcome;n++) {
-      if(s.pending){
-        const i=s.eventIndex;
-        const fork=trail.isFork(s);
-        assert.ok(trail.choose(s,fork?choices[i]:i===1?0:1,()=>0));
-        if(fork) assert.equal(trail.direction(s),i===1 && !choices[i]?-1:1);
-        s=trail.load(trail.save(s));
-      }
-      if(trail.action(s)){
-        trail.interact(s);
-        if(s.outcome) break;
-        s=trail.load(trail.save(s));
-      }
-      if(s.ride && s.x>11840 && !rideSaved) {
-        s=trail.load(trail.save(s));
-        assert.ok(s.ride && !s.grounded);
-        rideSaved=true;
-      }
-      if(s.grounded && trail.gaps.some(([x])=>s.x<x && s.x>=x-29 && !trail.bridged(s,x))){
-        s.jumpBuffer=.14;
-        jumps++;
-      }
-      trail.items.forEach((item,i)=>{ if (s[item.stat]<32) trail.eat(s,i); });
-      step(s);
-      if(s.sky===3) sawStorm=true;
+test('every marked track is unobstructed except the two bridge crossings',()=>{
+  for(const road of T.roads) for(let i=1;i<road.length;i++) {
+    const [a,b]=road[i-1], [u,v]=road[i];
+    for(let j=0;j<=100;j++) {
+      const x=a+(u-a)*j/100,y=b+(v-b)*j/100;
+      assert.equal(T.solid(x,y),false,[x,y].toString());
+      assert.equal(T.gapAt({bridges:[true,true]},x,y),false);
     }
-    assert.equal(s.outcome,'一起回家');
+  }
+});
+test('open both bridges from either side, then walk back and forth',()=>{
+  for(const [i,x] of T.bridges.entries()) for(const side of [1,-1]) {
+    const y=T.rift(x);
+    const s=at({x,y:y+side*105});
+    assert.match(T.interact(s),/木桥/);
+    assert.equal(roundtrip(s).bridges[i],true);
+    step(s,{x:0,y:-side},160);
+    assert.ok((s.y-y)*side<-95);
+    step(s,{x:0,y:side},160);
     assert.equal(s.falls,0);
-    assert.equal(jumps,choices[0]+choices.slice(1).reduce((a,b)=>a+3*b,0));
-    assert.equal(s.reached,4);
-    assert.equal(s.eventIndex,4);
-    if(choices[2]) assert.ok(sawStorm);
-    assert.equal(rideSaved,!choices[3]);
+    assert.ok((s.y-y)*side>95);
+  }
+});
+test('a slip returns to the last safe shore, a running leap crosses the crack',()=>{
+  const x=1800,y=T.rift(x),north={x:0,y:-1,run:true};
+  const s=at({x,y:y+94});
+  for(let i=0;i<60 && !s.falls;i++) step(s,north,1);
+  assert.ok(s.falls===1 && s.energy<88 && s.time>935 && s.y>y);
+  assert.equal(T.gapAt(roundtrip(s)),false);
+  T.jump(s);
+  step(s,north,86);
+  assert.equal(s.falls,1);
+  assert.ok(s.grounded && s.y<y-40);
+});
+test('ice carries momentum, shelter is restricted to snow',()=>{
+  const s=at({x:2290,y:1780});
+  assert.equal(T.terrain(s),'冰面');
+  assert.ok(T.canCamp(s));
+  step(s,{x:1,y:0},72);
+  const x=s.x;
+  step(s,idle,48);
+  assert.ok(s.x>x+20);
+  T.jump(s);
+  assert.equal(T.camp(s,1),false);
+});
+test('cable works in both directions and resumes mid-ride',()=>{
+  for(const [i,seat] of T.cable.entries()) {
+    const s=at(seat);
+    T.interact(s);
+    assert.equal(s.time,936);
+    assert.ok(T.canCamp(s));
+    step(s,idle,160);
+    const saved=roundtrip(s);
+    assert.ok(T.distance(saved,s)<.1);
+    step(saved,idle,322);
+    assert.equal(saved.ride,null);
+    assert.ok(T.distance(saved,T.cable[1-i])<.1);
+    assert.ok(roundtrip(saved));
+  }
+});
+test('use firewood only once, weather clears, inventory persists',()=>{
+  const s=at(point('wood',0));
+  T.interact(s);
+  T.interact(s);
+  assert.equal(s.wood,2);
+  s.heat=35;s.sky=3;
+  assert.ok(T.camp(s,1));
+  assert.equal(s.heat,87);
+  assert.equal(s.wood,1);
+  assert.equal(s.sky,0);
+  assert.equal(s.time,942);
+  assert.ok(T.camp(s,2));
+  assert.deepEqual(roundtrip(s).bag,[2,2,1]);
+  assert.equal(T.camp(s,1),false);
+  s.time=1079;s.energy=19;
+  assert.equal(T.camp(s,0),false);
+});
+test('shelter restores limited resources and a clear-weather window delays ridge wind',()=>{
+  const s=at(T.stops[3]);
+  s.energy=10;s.heat=45;
+  assert.ok(T.camp(s,0));
+  assert.equal(s.energy,38);
+  assert.ok(T.camp(s,1));
+  step(s,idle,1200); assert.equal(s.sky,0);
+  step(s,idle,600); assert.equal(s.sky,3);
+});
+test('encounters are dealt once, with a separate dog and parcel',()=>{
+  const s=at(point('event',4));
+  assert.deepEqual(roundtrip(s).deals,s.deals);
+  assert.equal(new Set(s.deals).size,s.deals.length);
+  assert.ok(T.choose(s,4,0));
+  assert.equal(T.choose(s,4,0),'');
+  assert.equal(s.bag[1],1);
+  assert.ok(roundtrip(s).dog);
+  assert.match(T.encounter(s,9)[0],/包裹/);
+});
+test('each random effect has a preview, costs cannot overdraft',()=>{
+  const s=T.create();
+  for(let i=0;i<s.deals.length;i++) {
+    for(const [,effect] of T.encounter(s,i).slice(2)) assert.ok(T.effectText(effect,s));
+  }
+  assert.ok(T.blocked(s,{food:-3}));
+  assert.ok(T.blocked(s,{heat:-100}));
+  assert.ok(T.blocked(s,{minutes:151}));
+  assert.equal(T.blocked(s,{wood:-1}),'');
+});
+test('compass follows nearest unlit beacon; cabin waits for three unique repairs',()=>{
+  const s=at(T.stops[4]);
+  assert.match(T.interact(s),/还差/);
+  assert.equal(s.outcome,'');
+  for(const i of [2,3,1]) {
+    Object.assign(s,T.stops[i]);
+    assert.equal(T.target(s),T.stops[i]);
+    assert.ok(T.interact(s));
+    T.interact(s);
+    assert.ok(T.target(s)!==T.stops[i]);
+  }
+  assert.deepEqual(s.order,[2,3,1]);
+  assert.equal(T.target(s),T.stops[4]);
+  Object.assign(s,T.stops[4]);
+  assert.equal(T.interact(s),'平安抵达');
+});
+for(const [field,outcome] of [['time','暮色降临'],['water','水分耗尽'],['energy','体力耗尽'],['heat','寒冷侵袭']]) {
+  test('ending on '+field,()=>{
+    const s=T.create();s[field]=field==='time'?1079.999:.0001;
+    step(s,{x:1,y:0},2);
+    assert.equal(s.outcome,outcome);
   });
 }
-
-test('running the old ten-gap challenge alone remains possible with one bottle',()=>{
-  const s=trail.create();
-  let jumps=0;
-  for(let i=0;i<12000 && !s.outcome;i++){
-    if(s.pending) trail.choose(s,1,()=>0);
-    if(trail.action(s)) trail.interact(s);
-    if(s.grounded && trail.gaps.some(([x])=>s.x<x && s.x>=x-38)) {
-      s.jumpBuffer=.14; jumps++;
-    }
-    trail.items.forEach(({stat},n)=>{ if(s[stat]<30) trail.eat(s,n); });
-    step(s,{dir:1,run:true});
+test('save keeps both coordinates, progress, equipment and decisions',()=>{
+  const s=T.create();
+  step(s,{x:-1,y:-1},85);
+  s.order=[3,1];s.bridges[1]=true;s.collected[4]=true;
+  const copy=roundtrip(s);
+  assert.equal(T.save(copy),T.save(s));
+  assert.equal(s.x,copy.x);assert.equal(s.y,copy.y);
+});
+test('legacy runs retain supplies, checkpoints, dog and resolved events',()=>{
+  const base={safeX:7800,time:997,energy:56,heat:45,water:68,bag:[2,0,1],reached:2,falls:1,
+    eventIndex:2,dog:true,sky:1,skyTimer:6,pending:false};
+  for(const data of [base,{...base,version:2,wood:2,camps:1,clear:0,collected:[false,true,false]}]) {
+    const s=T.load(JSON.stringify(data));
+    assert.ok(s.migrated && s.dog && s.visited[4]);
+    assert.ok(T.distance(s,T.stops[2])===0);
+    assert.deepEqual(s.order,[1,2]);
+    assert.deepEqual(s.bag,base.bag);
+    assert.equal(s.heat,base.heat);
+    assert.equal(roundtrip(s).wood,data.wood??1);
   }
-  assert.equal(s.outcome,'平安抵达');
-  assert.equal(jumps,10);
-  assert.equal(s.falls,0);
+});
+test('ignore invalid save, unknown event, duplicate beacon, unsafe position or lift',()=>{
+  const base=JSON.parse(T.save(T.create()));
+  for(const patch of [{safeY:-2},{safeX:Infinity},{order:[1,1,1]},{version:4},{bag:[1,-1,2]},
+    {deals:base.deals.map(()=>'toString')},{ride:{from:2,elapsed:1}},{safeX:1950,safeY:T.rift(1950)}]) {
+    assert.equal(T.load(JSON.stringify({...base,...patch})),null);
+  }
+  assert.equal(T.load('broken'),null);
 });
 
-test('a rider who missed the departure can still take the snow slope',()=>{
-  const s=Object.assign(trail.create(),{x:trail.cable.from,routes:[1,1,1,0],deals:['cairn','dog','radio','chest'],
-    time:trail.deadline-15,eventIndex:3,reached:3});
-  assert.match(trail.interact(s),/落日雪坡/);
-  assert.equal(s.routes[3],1);
-  assert.equal(s.ride,false);
-  assert.ok(trail.gapAt(10950,s));
+// Walk the rendered routes instead of teleporting between checkpoints.
+function follow(s,waypoints) {
+  for(const [x,y] of waypoints) {
+    for(let i=0;i<900 && T.distance(s,{x,y})>10;i++) {
+      const d=T.distance(s,{x,y});
+      if(T.nearby(s)?.type==='bridge') T.interact(s);
+      if(s.water<30) T.eat(s,0);
+      if(s.energy<30) T.eat(s,1);
+      if(s.heat<30) T.eat(s,2);
+      step(s,{x:(x-s.x)/d,y:(y-s.y)/d},1);
+      assert.equal(s.outcome,'');
+    }
+    assert.ok(T.distance(s,{x,y})<=10,'cannot reach '+[x,y]+' from '+[s.x,s.y]);
+  }
+}
+const reverse=path=>path.slice().reverse();
+const [south,middle,west,lake,east]=T.roads;
+test('complete the outer forest route from west to east without any events',()=>{
+  const s=T.create();
+  follow(s,reverse(south.slice(0,6)));T.interact(s);
+  follow(s,west.slice(0,6));T.interact(s);
+  follow(s,west.slice(5));follow(s,reverse(east));T.interact(s);
+  follow(s,east);T.interact(s);
+  assert.deepEqual(s.order,[1,3,2]);
+  assert.equal(s.outcome,'平安抵达');
+  assert.equal(s.falls,0);
+  assert.equal(s.visited.some(Boolean),false);
+});
+test('cross east to west via ice, adopt dog, use bridge, reach hut with companion',()=>{
+  const s=T.create();
+  follow(s,south.slice(5));T.interact(s);
+  follow(s,reverse(lake));T.interact(s);
+  follow(s,south.slice(0,6));follow(s,middle.slice(0,3));
+  follow(s,[[1780,2070]]);
+  assert.ok(T.choose(s,4,0));
+  follow(s,middle.slice(2));T.interact(s);
+  follow(s,west.slice(5));T.interact(s);
+  assert.deepEqual(s.order,[2,1,3]);
+  assert.equal(s.falls,0);
+  assert.equal(s.outcome,'一起回家');
 });
