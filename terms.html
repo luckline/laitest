@@ -6,28 +6,40 @@
     <title>Terms of Service | 铭测 MingTest</title>
     <meta name="description" content="铭测 MingTest 服务条款与使用边界" />
     <link rel="canonical" href="https://laitest.tech/terms.html" />
-    <link rel="stylesheet" href="/css/marketing.css" />
+    <link rel="icon" href="/img/favicon.svg?v=2" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/product-nav.css?v=6">
+    <link rel="stylesheet" href="/css/legal.css?v=1">
+    <link rel="stylesheet" href="/css/foundation.css?v=1">
   </head>
   <body>
-    <header class="nav">
-      <a class="brand" href="/"><span class="mark">铭</span><span class="word">铭测 MingTest</span></a>
-      <div class="nav-actions">
-        <a class="btn ghost" href="/">返回首页</a>
-        <a class="btn solid" href="/app">进入工作台</a>
-      </div>
+    <header class="nav unified-nav" data-product="lingtest">
+      <a class="brand" href="/"><span class="mark">铭</span><span><b>铭测 MingTest</b><small>AI QUALITY WORKSPACE</small></span></a>
+      <nav class="links" aria-label="使用与安全"><a href="/privacy.html">隐私政策</a><a href="/terms.html" aria-current="page">服务条款</a><a href="/security.html">安全说明</a></nav>
+      <div class="nav-actions"><a class="btn solid" href="/app">进入工作台</a></div>
     </header>
 
     <main>
-      <section class="section">
-        <p class="eyebrow">Legal</p>
+      <header class="legal-hero">
+        <p class="eyebrow">TERMS OF SERVICE</p>
+        <div class="legal-emblem" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4"/></svg></div>
         <h1>服务条款</h1>
         <p class="section-lead">
           本条款用于说明铭测 MingTest 的基础服务边界、用户责任与通用约束。实际商业合作、私有化部署或定制交付可在双方书面协议中进一步明确。
         </p>
-
-        <div class="cards two">
-          <article class="card">
-            <h3>服务范围</h3>
+      </header>
+      <div class="legal-layout">
+        <nav class="legal-index" aria-label="服务条款目录">
+          <b>本页目录</b>
+          <div>
+            <a href="#part-1"><span>01</span>服务范围</a>
+            <a href="#part-2"><span>02</span>用户责任</a>
+            <a href="#part-3"><span>03</span>知识产权与内容边界</a>
+            <a href="#part-4"><span>04</span>责任限制</a>
+          </div>
+        </nav>
+        <div class="legal-text">
+          <article id="part-1">
+            <h2>服务范围</h2>
             <ul class="legal-list">
               <li>铭测 MingTest 提供测试用例生成、执行汇总、接口调用与相关辅助能力。</li>
               <li>不同部署方式、模型提供商或环境配置可能影响可用能力与响应表现。</li>
@@ -35,8 +47,8 @@
             </ul>
           </article>
 
-          <article class="card">
-            <h3>用户责任</h3>
+          <article id="part-2">
+            <h2>用户责任</h2>
             <ul class="legal-list">
               <li>用户应确保其上传或提交的数据、脚本、配置和业务文本具备合法来源与使用权。</li>
               <li>用户不得利用本服务从事违法、侵权、破坏系统稳定性或绕过权限控制的行为。</li>
@@ -44,8 +56,8 @@
             </ul>
           </article>
 
-          <article class="card">
-            <h3>知识产权与内容边界</h3>
+          <article id="part-3">
+            <h2>知识产权与内容边界</h2>
             <ul class="legal-list">
               <li>用户提交的业务内容、测试数据和内部资料仍归用户或其合法权利人所有。</li>
               <li>产品代码、页面设计与平台能力的相关知识产权归铭测 MingTest 或其许可方所有。</li>
@@ -53,30 +65,28 @@
             </ul>
           </article>
 
-          <article class="card">
-            <h3>责任限制</h3>
+          <article id="part-4">
+            <h2>责任限制</h2>
             <ul class="legal-list">
               <li>本服务按当前可用状态提供，模型输出或自动分析结果不构成绝对正确的业务结论。</li>
               <li>对于因第三方模型、网络环境、用户输入质量或外部依赖造成的问题，团队会尽力协助排查，但不承诺无限责任。</li>
               <li>如有更高等级的 SLA、支持时效或合规要求，应通过额外协议明确。</li>
             </ul>
           </article>
+          <div class="legal-note">最后更新：2026-05-25。商务与法务联系：<a href="mailto:legal@laitest.tech">legal@laitest.tech</a>。</div>
         </div>
-
-        <div class="legal-note">
-          最后更新：2026-05-25。商务与法务联系：legal@laitest.tech。
-        </div>
-      </section>
+      </div>
     </main>
 
     <footer class="foot">
       <div>© 2026 laitest.tech</div>
       <div class="foot-links">
-        <a href="/privacy.html">Privacy</a>
-        <a href="/terms.html">Terms</a>
-        <a href="/security.html">Security</a>
+        <a href="/privacy.html">隐私政策</a>
+        <a href="/terms.html">服务条款</a>
+        <a href="/security.html">安全说明</a>
         <a href="mailto:legal@laitest.tech">legal@laitest.tech</a>
       </div>
     </footer>
+    <script src="/product-nav.js?v=10"></script>
   </body>
 </html>

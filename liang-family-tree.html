@@ -13,7 +13,8 @@
   <meta property="og:title" content="梁氏家族树 · 梁集">
   <meta property="og:description" content="梁氏家族关系拓扑，支持按姓名检索、展开与成员维护。">
   <meta property="og:url" content="https://laitest.tech/liang-family-tree">
-  <link rel="stylesheet" href="/css/liang-family-tree.css?v=10">
+  <link rel="stylesheet" href="/css/liang-family-tree.css?v=11">
+  <link rel="stylesheet" href="/css/foundation.css?v=1">
 </head>
 <body>
   <header class="hero">
@@ -21,12 +22,12 @@
       <p class="hero-eyebrow">梁氏族谱 · 梁集</p>
       <h1>梁氏家族树</h1>
       <p class="hero-description">以世系为脉络，查阅、检索并维护梁氏家族关系</p>
-      <div class="hero-tags"><span>只读口令分享</span><span>关系拓扑</span><span>逐层统计</span></div>
+      <nav class="hero-tags" aria-label="族谱章节"><a href="#village">村落沿革</a><a href="#heritage">字辈传承</a><a href="#tools">关系查询</a><a href="#lineage">世系总览</a></nav>
     </div>
-    <div class="hero-actions"><button id="addButton" class="primary" type="button">＋ 新增成员</button></div>
+    <div class="hero-actions"><button id="addButton" hidden class="primary" type="button">＋ 新增成员</button></div>
   </header>
   <main>
-    <section class="village-history" aria-labelledby="villageHistoryTitle">
+    <section id="village" class="village-history" aria-labelledby="villageHistoryTitle">
       <div class="history-heading"><p class="kicker">村落沿革</p><h2 id="villageHistoryTitle">从葛庄、梁庄<br>到梁集</h2><span class="history-rule"></span></div>
       <div class="history-copy">
         <p class="history-lead">梁集村位于山东省济宁市嘉祥县，距县城东北约 7.5 公里。循谱牒与村志所载，梁氏迁徙、聚族而居，村名亦随人烟与集市兴盛几经变迁。</p>
@@ -38,7 +39,7 @@
         <p class="source-note">据《梁氏族谱》及嘉祥县地名资料整理</p>
       </div>
     </section>
-    <section class="heritage-panel" aria-labelledby="heritageTitle">
+    <section id="heritage" class="heritage-panel" aria-labelledby="heritageTitle">
       <div class="generation-section">
         <div class="section-heading"><p class="kicker">字辈传承</p><h2 id="heritageTitle">一字一辈，序脉相承</h2><p>依族谱所录字辈排列，承前启后，辨世系、明长幼。</p></div>
         <div class="generation-lines" aria-label="梁氏字辈谱">
@@ -54,7 +55,7 @@
         <p>同出一脉，守序守格，世代相承。</p>
       </div>
     </section>
-    <section class="control-panel">
+    <section id="tools" class="control-panel">
       <div class="control-panel-header"><div><p class="kicker">族谱工具</p><h2>检索与关系分析</h2></div></div>
       <div class="toolbar">
         <label><span>姓名检索</span><input id="search" type="search" list="names" placeholder="输入姓名"><datalist id="names"></datalist></label>
@@ -67,7 +68,7 @@
       </div>
     </section>
     <section class="stats"><span class="stat-item"><b id="count">0</b> 位成员</span><span class="stat-item"><b id="generations">0</b> 代世系</span><span id="storage" class="stat-item stat-storage">正在连接数据…</span></section>
-    <section class="workspace">
+    <section id="lineage" class="workspace">
       <div class="stage"><div class="stage-header"><h2>世系总览</h2><p class="tip"><span class="tip-desktop">点击查看档案 · 拖动调整父辈 · ＋ / − 展开收起</span><span class="tip-mobile">轻触查看档案 · 点击 ＋ / − 展开收起</span></p></div><div id="tree"></div><p id="empty" hidden>没有找到匹配成员</p></div>
       <aside>
         <p class="kicker">人物档案</p><h2 id="profileName">请选择成员</h2><p id="profileMeta">点击树中的人物查看亲属关系。</p>

@@ -390,3 +390,31 @@ header button, .bag button { pointer-events:auto }
 @media (max-width:360px) {
   #moveTip { font-size:12px }
 }
+
+/* Keep the field of play clear. Use the same high-contrast surfaces over snow and forest. */
+:root { --gold:#ffc16a; --screen:#081d33d9 }
+#route { border-color:#ffdc91; box-shadow:0 0 0 3px #102338e8,0 0 0 4px #c5e1ec66,0 7px 22px #041d3675 }
+.tools button,#touch button:first-child,.bag button,#moveTip { background:linear-gradient(135deg,#294861eb,var(--screen)); border-color:#c4ddeb73; box-shadow:inset 0 1px #fff2,0 4px 12px #04152747 }
+#touch button:last-child,#action { background:linear-gradient(#ffce82,#ed9b3c); color:#14233b; box-shadow:0 4px 14px #34190147,inset 0 1px #fff9 }
+#touch button.down,.tools button:active,.bag button:active { background:#a95b23; color:#fff }
+#moveTip { border:1px solid #f9dd9c66; color:#ffefce }
+.rail { height:7px; border-radius:3px; background:#ffffff3d }
+.rail>div { background:linear-gradient(180deg,color-mix(in srgb,var(--tone),white 27%),var(--tone) 75%) }
+#track i.done { box-shadow:0 0 9px #ffb44ea3 }
+#panel { background:linear-gradient(150deg,#233f5b,#0b2035 80%); border-color:#c8e3ff57; border-radius:22px }
+#panel::backdrop { background:#07172991; backdrop-filter:blur(7px) }
+#eyebrow { display:flex;align-items:center;gap:10px }
+#eyebrow:before { content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 0 3px #ffce7333 }
+#options button { border-radius:13px }
+#options button:not(:first-child) { background-color:#ffffff0c }
+#options button:first-child:not(:disabled) { box-shadow:inset 0 1px 2px #fff6,0 3px 9px #11223566 }
+@media(min-width:641px) and (max-width:760px) and (min-height:541px) {
+ #heading { top:calc(max(env(safe-area-inset-top),4.2vh) + 53px) }
+}
+@media(min-width:761px) and (min-height:600px) {
+ #heading { top:calc(max(env(safe-area-inset-top),4.2vh) + 78px) }
+ #heading:not([hidden])+#notice { top:max(21%,calc(4.2vh + 122px)) }
+ .progress { padding:11px 14px;border:1px solid #bedfff4d;border-radius:16px;background:#10253bbf;box-shadow:0 6px 21px #041c3121 }
+ .meters { background:#0c243acc;padding:13px 17px;border:1px solid #ffffff33;border-radius:16px;gap:7px }
+}
+@media(prefers-reduced-motion:reduce){.low{animation:none}}

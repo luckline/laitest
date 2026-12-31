@@ -1,0 +1,433 @@
+/* MingTest: shared surfaces and controls across the five work areas. */
+body {
+  --ink: #101933;
+  --line: #dee4f0;
+  --muted: #596781;
+  --blue: #315cf4;
+  --green: var(--blue);
+  --pale: #eff4ff;
+  --paper: #f5f7fc;
+  --shadow: 0 3px 5px #27397104, 0 9px 30px #27397106;
+  --ms-navy: #142245;
+  --ms-focus: #315cf430;
+  --ms-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family: var(--ms-font);
+  color: var(--ink);
+  accent-color: var(--blue);
+  -webkit-font-smoothing: antialiased;
+}
+body:is(.app-page,.tools-page,.pricing-page,.ms-admin,.ms-login) {
+  background: radial-gradient(ellipse 780px 400px at 72% 0, #eaf0ff, transparent), var(--paper);
+}
+.ms-icon{flex:none;width:18px;height:18px;vertical-align:middle}
+body :is(textarea,select,input:not([type=checkbox],[type=radio])):focus {
+  outline:2px solid transparent;border-color:var(--blue);box-shadow:0 0 0 3px var(--ms-focus);
+}
+body dialog {color:var(--ink);box-shadow:0 22px 120px #10245142}
+body dialog::backdrop{background:#111e3e73;backdrop-filter:blur(6px)}
+body button, body a{touch-action:manipulation}
+body button:not(:disabled),.pricing-button{transition:background-color .16s,border-color .16s,color .16s}
+body .btn.ghost,body .btn.text{color:var(--muted)}
+body .btn.ghost:hover,body .btn.text:hover{color:var(--blue);background:var(--pale)}
+body .btn.solid, .ms-login .submit,.ms-admin .login-panel button,.pricing-page .pricing-button.primary:not(:disabled) {
+  background:var(--blue);border-color:var(--blue);color:white;text-decoration:none;
+  box-shadow:0 4px 12px #315cf422,inset 0 1px #ffffff36;
+}
+body .btn.solid:not(:disabled):hover,.ms-login .submit:hover,.ms-admin .login-panel button:hover,.pricing-page .pricing-button.primary:not(:disabled):hover {
+  background:#244bd9;border-color:#244bd9
+}
+
+.pricing-page .unified-nav>nav .site-home-link:not(:hover),.tools-page .unified-nav>nav .site-home-link:not(:hover){color:var(--muted)}
+.app-page .workspace-nav .workspace-main-menu button.active{background:var(--pale);box-shadow:none;color:#264ccc}
+.app-page .workspace-nav.unified-nav{border-color:var(--line)}
+.app-page .ai-main .btn.generate{box-shadow:0 5px 14px #315cf429}
+/* Compose first. Keep the quota and completed work full width. */
+.app-page:not(.guides-page) .app-shell .ai-main{
+  grid-template-columns:minmax(0,1fr) clamp(295px,26vw,332px);
+  gap:20px;align-items:start;padding:20px 0 44px
+}
+.app-page .ai-main > *{grid-column:1/-1}
+.app-page .ai-main .composer-card{grid-column:1}
+.app-page .ai-main .ms-rail{grid-column:2;display:grid;gap:16px}
+.app-page .ai-main.workspace-core-active .ms-rail{order:1;grid-column:1/-1;grid-template-columns:1fr 1fr;align-items:start}
+.app-page .ai-main.workspace-core-active .ms-rail .skill-download{background-size:110px auto,cover}
+.app-page .step-number,.app-page #planLabel,.ms-kicker,.app-page .api-section-title small{
+  font:700 11px/1.5 var(--ms-font);color:var(--blue);letter-spacing:1.1px
+}
+.app-page .usage-strip{scroll-margin-top:90px;min-height:0;border-color:var(--line);padding:10px 18px;background:#ffffffd9;gap:10px}
+.app-page .usage-strip>div:first-child{gap:1px 12px;align-items:center}
+.app-page .usage-strip>div:first-child small{color:var(--muted);font-size:11px}
+.app-page .usage-actions{flex-wrap:wrap}
+.app-page .usage-actions>*{font-size:12px;color:#455675}
+.app-page .usage-actions span{background:#f3f6fc;font-variant-numeric:tabular-nums}
+.app-page .usage-actions button{border-color:var(--line);border-radius:8px}
+.app-page .usage-actions a,.app-page .usage-actions button:hover{color:#2a50d2}
+.app-page #accountLoginPrompt {color:#254ac7;background:var(--pale);box-shadow:none;border-radius:8px}
+.app-page .ai-main :is(.composer-card,.result-card,.execution-workspace,.tools-workspace,.api-testing-layout,.cloud-history),
+.app-page .ms-rail > *{
+  border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow);margin:0
+}
+.app-page:not(.guides-page) .ai-main :is(.composer-card,.result-card){padding:26px 28px}
+.app-page .composer-card::before{display:none}
+.app-page .composer-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.app-page .composer-head .step-number{display:inline-flex;gap:7px;align-items:center;font-size:13px;letter-spacing:0}
+.app-page .composer-head h1{font-size:clamp(24px,2.25vw,30px);color:var(--ink);margin:6px 0 7px}
+.app-page .composer-head p{font-size:14px;color:var(--muted);margin:0}
+.app-page .model-field{min-width:150px}
+.app-page .model-field label{font-size:12px;color:var(--muted)}
+.app-page .ai-select{font-size:14px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;cursor:pointer}
+.app-page .generation-mode{grid-template-columns:1fr 1fr;margin:22px 0 12px;gap:12px;padding:0;background:none;border:0}
+.app-page .generation-mode span{
+  display:grid;position:relative;grid-template-columns:22px 1fr;align-items:center;gap:4px 8px;
+  padding:14px 12px;min-height:74px;border-color:var(--line);border-radius:12px;color:var(--muted)
+}
+.app-page .generation-mode b{font-size:14px;color:var(--ink)}
+.app-page .generation-mode small{grid-column:2;font-size:12px;color:var(--muted)}
+.app-page .generation-mode span::after{
+  position:absolute;top:16px;right:14px;width:14px;height:14px;
+  border:1px solid #c0cbe0;border-radius:50%;content:""
+}
+.app-page .generation-mode input:checked+span{color:var(--blue);border-color:#7191fe;background:#f1f5ff;box-shadow:inset 0 0 0 .5px #7191fe}
+.app-page .generation-mode input:checked+span b{color:#274ece}
+.app-page .generation-mode input:checked+span::after{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 3px #fff}
+.app-page .generation-mode input:focus-visible+span{outline:3px solid var(--ms-focus);outline-offset:2px}
+.ms-input-head,.ms-input-head > div{display:flex;justify-content:space-between;align-items:center}
+.ms-input-head {font-size:14px;font-weight:650;margin:0 0 5px}
+.composer-card:has(#aiPrompt[hidden]) .ms-input-head{display:none}
+.app-page .ms-input-head .btn{padding:6px 9px;font-weight:550;font-size:13px;min-height:34px;border:0}
+.app-page #fillSample{color:var(--blue)}
+.app-page:not(.guides-page) .ai-main .composer-card #aiPrompt{
+  min-height:174px;color:var(--ink);font:15px/1.7 var(--ms-font);padding:15px 17px;
+  background:#fcfdff;border-color:#ccd6e9;resize:vertical;display:block
+}
+.app-page .ai-main .composer-card #aiPrompt::placeholder{color:#8290a9}
+.app-page:not(.guides-page) .ai-main .composer-card #aiPrompt:focus{border-color:var(--blue);background:white}
+.app-page .composer-card details{margin:0;padding:0;background:none;border:0;border-radius:0;border-bottom:1px solid #e8edf6}
+.app-page .diff-context textarea{border-color:var(--line);margin:0 0 12px}
+.app-page .ai-main details>summary{
+  list-style:none;display:flex;align-items:center;justify-content:start;gap:10px;
+  min-height:45px;cursor:pointer;padding:8px 2px;color:#384661;font-size:13px;font-weight:650
+}
+.app-page .ai-main details>summary::-webkit-details-marker{display:none}
+.app-page .ai-main summary span{display:flex;align-items:center;gap:10px}
+.app-page .ai-main summary b{color:inherit}
+.app-page .ai-main summary small{color:var(--muted);font-size:12px;font-weight:400}
+.app-page .ai-main summary .ms-icon:last-child{margin-left:auto;color:var(--muted);width:16px}
+.app-page .ai-main details[open] summary .ms-icon:last-child{transform:rotate(180deg)}
+.app-page .ai-main summary:hover{color:var(--blue)}
+.app-page .pipeline-advanced-body{padding:0 0 14px}
+.app-page .document-upload>label{padding-block:10px;border-color:var(--line)}
+.app-page .document-upload>label b{color:var(--blue)}
+.app-page .document-upload>label small{color:var(--muted)}
+.app-page .document-upload input:focus-visible+label{outline:3px solid var(--ms-focus)}
+.app-page .document-upload button{color:#3154cf;background:white}
+.app-page .pipeline-steps,.app-page .pipeline-skill-output{background:#f4f7ff}
+.app-page .pipeline-steps button{min-width:96px}
+.app-page .pipeline-steps button.active{border-color:#98acff;color:var(--blue)}
+.app-page .pipeline-steps button:not(.completed) b,.app-page .pipeline-debug-bar small{color:var(--blue)}
+.app-page .pipeline-steps i{display:none}
+.app-page .pipeline-debug-bar,.app-page .pipeline-skill-panel,.app-page .document-upload{border-color:var(--line)}
+.app-page .pipeline-debug-bar button{background:var(--blue);white-space:nowrap}
+.app-page .document-upload{background:#f5f8ff;margin:16px 0 4px}
+.app-page .document-field-head{align-items:center;flex-wrap:wrap;gap:6px;margin:19px 0 0;color:var(--ink)}
+.app-page .document-field-head small{color:var(--muted)}
+.app-page .ms-run{margin:16px 0 0;display:flex;gap:14px;justify-content:space-between;align-items:center}
+.app-page .ms-run .btn.generate{display:flex;align-items:center;justify-content:center;gap:9px;height:46px;min-width:197px;font-size:15px}
+.app-page .ms-run .ai-status{border:0;padding:0;margin:0;font-size:13px;overflow-wrap:anywhere}
+.app-page .ms-run .status-dot{background:#10a579;box-shadow:0 0 0 4px #e6f9f1;margin:0 4px}
+.app-page .ms-rail > *{padding:22px}
+.app-page .demo-scenarios{display:grid;gap:8px}
+.app-page .ms-rail h2{display:flex;align-items:center;gap:9px;margin:0;font-size:18px}
+.app-page .demo-scenarios h2 .ms-icon{color:var(--blue);width:21px;height:21px}
+.app-page .ms-rail p{font-size:13px;line-height:1.65;color:var(--muted);margin:0 0 6px}
+.app-page .demo-scenarios button{
+  font-size:14px;display:flex;align-items:center;color:var(--ink);padding:10px 12px;
+  background:#f7f9fe;border:1px solid transparent;gap:10px;border-radius:10px;min-height:45px
+}
+.app-page .demo-scenarios button .ms-icon:first-child{color:var(--blue)}
+.app-page .demo-scenarios button:nth-of-type(2) .ms-icon:first-child{color:#7541d7}
+.app-page .demo-scenarios button:nth-of-type(3) .ms-icon:first-child{color:#08887c}
+.app-page .demo-scenarios button .ms-icon:last-child{color:#8493ae;margin-left:auto;width:16px}
+.app-page .demo-scenarios button:hover{background:#eff4ff;color:#264ed9;border-color:#c9d6ff}
+.app-page .ms-rail .skill-download{
+  display:grid;gap:16px;background:url('/img/ming-layers.svg') right -4px bottom 2px / 110px auto no-repeat,
+    linear-gradient(125deg,#172852 4%,#2142ab 60%,#365fff);
+  border-color:#203e9f;color:white;isolation:isolate
+}
+.ms-rail .ms-kicker{font-size:10px;color:#c3d6ff;letter-spacing:1.6px}
+.app-page .ms-rail .skill-download h2{color:white;margin:6px 0}
+.app-page .ms-rail .skill-download p{color:#dce7ff;max-width:73%}
+.app-page .skill-download .btn.solid{font-size:13px;min-height:40px;display:inline-flex;align-items:center;gap:8px;background:white;color:#183994;justify-self:start;padding:9px 10px 9px 15px}
+.app-page .skill-download .btn.solid:hover{background:var(--pale)}
+.app-page .ms-rail .skill-source{padding:6px 18px}
+.ms-rail ol{padding:0 0 0 19px;color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 15px}
+.ms-rail li+li{margin-top:10px}
+.ms-rail li strong{color:var(--ink)}
+
+/* Results, web, API and embedded tools */
+.app-page .ai-out-head{align-items:center;flex-wrap:wrap;gap:12px}
+.app-page .ai-out-head .ai-toolbar{margin:0;flex-wrap:wrap}
+.app-page .result-card .ai-summary,.app-page .execution-bar,.app-page .workspace-empty,.app-page .tools-workspace-head>span{
+  border-color:var(--line);background:#f6f9ff;color:var(--muted)
+}
+.app-page .workspace-empty>span{background:#e7edff;color:var(--blue)}
+.app-page .execution-bar label,.app-page .execution-bar>div{min-width:0}
+.app-page .execution-bar input{border-color:#cfd9eb}
+.app-page .execution-bar label span,.app-page .api-toolbar-row span{color:var(--muted)}
+.app-page .execution-summary,.app-page .api-tabs{background:#eef3ff;color:var(--muted)}
+.app-page .execution-summary>span{border-color:#d4def3}
+.app-page .execution-summary>span:not(.passed,.failed) b,.app-page .execution-case-main b,.app-page .api-toolbar-row b,.app-page .api-project-head h3{color:var(--ink)}
+.app-page .execution-case-main>span{color:#2446b8}
+.app-page .api-tabs button{color:var(--muted)}
+.app-page .api-testing-layout:has(#apiProjectPanel[hidden]){min-height:330px;align-items:stretch}
+.app-page .api-list-empty b,.app-page .api-project-list b,.app-page .api-section-title b{color:var(--ink)}
+.app-page .api-project-list>button>span{color:var(--blue);background:#e2ebff}
+.app-page .api-project-list>button:is(.active,:hover){border-color:#bfcbff}
+.app-page .api-projects{background:#f7f9fe;border-color:var(--line)}
+.app-page .api-section-title button,.app-page .api-tabs button.active,.app-page .case-run-btn,.app-page #runCurrentSkill{background:var(--blue);color:#fff}
+.app-page .api-testing-workspace,.app-page .tools-workspace{margin:0}
+.app-page .tools-workspace-head{color:var(--muted);border-color:var(--line);gap:10px}
+.app-page .tools-workspace-head h2{color:var(--ink)}
+.app-page .tools-workspace-head p{color:var(--muted)}
+.app-page .tools-workspace iframe{background:var(--paper)}
+
+
+@media(max-width:1050px) {
+  .app-page .usage-strip{flex-wrap:wrap}
+  .app-page .usage-strip>div:first-child{display:flex;align-items:center;flex-wrap:wrap}
+  .app-page .ai-main .composer-head h1{font-size:23px}
+  .app-page .composer-head{align-items:start}
+  .app-page .composer-head p{font-size:13px}
+  .app-page .model-field{width:auto}
+  .app-page .generation-mode span{padding:12px 10px;gap:3px}
+  .app-page .generation-mode small{grid-column:1/-1}
+  .app-page .pipeline-debug-bar>div{grid-template-columns:1fr}
+}
+@media(max-width:950px){
+  .app-page:not(.guides-page) .app-shell .ai-main{grid-template-columns:minmax(0,1fr);gap:15px}
+  .app-page .ai-main .ms-rail{grid-column:1;grid-template-columns:1fr 1fr;align-items:start}
+  .app-page .ms-rail .demo-scenarios{grid-row:span 2}
+  .app-page .ai-main .composer-card .composer-head{flex-wrap:nowrap}
+}
+@media(max-width:760px){
+  .app-page .execution-bar{grid-template-columns:minmax(0,1fr);align-items:stretch;gap:12px}
+  .app-page .execution-bar input{font-size:16px}
+  .app-page .execution-bar .btn{white-space:normal;width:100%;min-height:44px}
+  .app-page .execution-case-actions button{min-height:38px}
+}
+@media(max-width:680px) {
+  .app-page:not(.guides-page) .app-shell .ai-main{padding:12px 2px 24px;gap:12px}
+  .app-page .usage-strip {padding:7px 12px;gap:5px}
+  .app-page .usage-actions>span,.app-page .usage-actions>a{padding:4px;font-size:11px}
+  .app-page .usage-actions{gap:3px;align-items:center;justify-content:space-between}
+  .app-page .usage-strip>div:first-child{gap:8px}
+  .app-page .usage-strip>div:first-child small{display:none}
+  .app-page:not(.guides-page) .ai-main :is(.composer-card,.result-card){padding:18px 16px;border-radius:16px}
+  .app-page .ai-main .composer-card .composer-head{display:block}
+  .app-page .ai-main .composer-head h1{font-size:clamp(20px,5.4vw,24px);letter-spacing:-.5px}
+  .app-page .model-field{display:flex;align-items:center;gap:12px;margin:12px 0 0}
+  .app-page .model-field label{white-space:nowrap}
+  .app-page .ai-select{flex:1;font-size:16px}
+  .app-page .generation-mode{gap:8px;margin:12px 0 8px}
+  .app-page .generation-mode span{min-height:46px;padding:10px;grid-template-columns:18px 1fr;gap:5px}
+  .app-page .generation-mode span::after{top:14px;right:10px}
+  .app-page .generation-mode small{display:none}
+  .app-page .generation-mode b{font-size:13px}
+  .app-page:not(.guides-page) .ai-main .composer-card #aiPrompt{font-size:16px;min-height:134px;padding:12px}
+  .app-page .ms-run{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0 0}
+  .app-page .ms-run .ai-status{font-size:12px}
+  .app-page .ai-main .ms-rail,.app-page .ai-main.workspace-core-active .ms-rail{grid-template-columns:minmax(0,1fr);gap:12px}
+  .app-page .ms-rail>section{padding:18px}
+  .app-page .ms-rail .demo-scenarios{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .app-page .demo-scenarios :is(h2,p){grid-column:1/-1}
+  .app-page .demo-scenarios button{flex-direction:column;justify-content:center;gap:6px;padding:10px 2px;font-size:12px}
+  .app-page .demo-scenarios button .ms-icon:last-child{display:none}
+  .app-page .ms-rail .skill-download p{max-width:75%}
+  .app-page .ai-out-head .ai-toolbar{display:flex}
+  .app-page .ai-out-head .ai-toolbar .btn{flex:auto;min-height:42px}
+  .app-page .ai-main .tools-workspace-head{gap:6px;padding:14px}
+  .app-page .tools-workspace-head h2{font-size:22px}
+  .app-page .ms-input-head .btn{padding:6px}
+  .app-page .document-upload{grid-template-columns:minmax(0,1fr)}
+  .app-page .document-field-head{align-items:start}
+  .app-page .document-file-meta{overflow-wrap:anywhere}
+}
+@media(max-width:365px){
+  .app-page .usage-actions>span{font-size:10px;padding-inline:0;background:transparent}
+  .app-page .usage-actions>a{font-size:10px;padding-inline:0}
+  .app-page .usage-actions>a{margin:0}
+  .app-page .generation-mode .ms-icon{display:none}
+  .app-page .generation-mode b{grid-column:1/-1}
+  .app-page .ai-main summary span{gap:5px}
+  .app-page .ai-main summary small{font-size:11px}
+}
+
+
+/* Toolbox: preserve the code area and the embedded workspace at small widths. */
+body.tools-page.tools-embedded{background:var(--paper)}
+.tools-page .tools-hero{min-height:auto;padding:36px 4px 26px}
+.tools-page .tools-hero h1,.pricing-page .pricing-hero h1{
+  font:730 clamp(32px,3.5vw,44px)/1.16 var(--ms-font);letter-spacing:-1px;margin:9px 0;color:var(--ink)
+}
+.tools-page .tools-hero>div>p:last-child{margin-top:10px}
+.tools-page .tools-hero aside .ms-icon{float:left;width:28px;height:28px;margin:6px 12px 10px 0;color:var(--blue)}
+.tools-page .eyebrow{color:var(--blue);font-size:11px;letter-spacing:1.2px}
+.tools-page .sidebar-title span{color:var(--blue)}
+.tool-tabs a{grid-template-columns:20px 1fr;column-gap:10px}
+.tool-tabs a span{display:grid;place-items:center}
+.tool-tabs a b{font-size:14px}
+.tool-tabs a small{font-size:10px;color:var(--muted)}
+.tool-tabs a:hover,
+.tools-layout:not(:has(.tool-card:target)) a[href="#json"],
+.tools-layout:has(#json:target) a[href="#json"],
+.tools-layout:has(#diff:target) a[href="#diff"],
+.tools-layout:has(#regex:target) a[href="#regex"],
+.tools-layout:has(#timestamp:target) a[href="#timestamp"],
+.tools-layout:has(#base64:target) a[href="#base64"]{background:var(--pale);color:#2447ca}
+.tools-page .sidebar-privacy{background:#f5f7fc}
+.tools-page .sidebar-privacy :is(b,small){color:var(--muted)}
+.tools-page .tool-head{border-color:var(--line);margin-bottom:18px}
+.tools-page .tool-head h2{font:700 24px/1.3 var(--ms-font);color:var(--ink)}
+.tools-page .tool-head >div>p:last-child{font-size:13px}
+.tools-page .tool-card label:not(.regex-flags label){font-size:13px;min-width:0}
+.tools-page .tool-card :is(textarea,input:not([type=checkbox],[type=radio])){border-color:#cfd8eb;background:#fcfdff;font-size:14px}
+.tools-page .tool-card button:not([data-copy-target]){font-size:13px;border-radius:9px;font-weight:650;min-height:40px}
+.tools-page .tool-card :is(.tool-actions,.base64-actions,.regex-builder,.input-action,form)>button:not(.secondary,.text-button){background:var(--blue)}
+.tools-page .tool-card button.secondary{background:var(--pale);color:#2248c7}
+.tools-page .tool-card :is(button.secondary,button.text-button):hover{color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);filter:none}
+.tools-page .safe-badge{display:inline-block;color:#254ac7;font-size:11px;border-radius:7px}
+.tools-page .code-output-wrap>div{align-items:center;font-size:13px;background:#f7f9ff}
+.tools-page .code-output-wrap button,.tools-page [data-copy-target]{font-size:12px;color:var(--blue);min-height:26px}
+.tools-page :is(.code-output,.regex-highlight){font-size:13px;line-height:1.75;background:#142040;color:#f0f3ff;overflow-wrap:anywhere}
+.tools-page .tool-panel,.tools-page .regex-results>*,.tools-page .regex-flags label{background:#f7f9fd;min-width:0}
+.tools-page .tools-next{background:var(--ms-navy)}
+.tools-page .tools-next .eyebrow{color:#adc1ff}
+.tools-page .tools-next p:last-child{color:#d7e1fb;font-size:13px}
+.tools-page .tools-next a{font-size:14px}
+.tools-embedded .tools-layout{padding:14px;gap:14px}
+.tools-embedded .tool-card{scroll-margin-top:14px}
+@media(max-width:900px){
+  .tools-page .tools-main .tool-sidebar{position:sticky;top:84px;z-index:5}
+  .tools-embedded .tools-main .tool-sidebar{top:6px}
+  .tools-page .tool-card{scroll-margin-top:168px}
+  .tools-embedded .tool-card{scroll-margin-top:88px}
+  .tool-tabs a{min-width:max-content;padding-inline:12px}
+}
+@media(max-width:680px){
+  .tools-page .tools-hero{padding:24px 6px 20px}
+  .tools-page .tool-head h2{font-size:21px}
+  .tools-page .tool-head{padding-bottom:12px;margin-bottom:12px}
+  .tools-page .tool-card :is(textarea,input:not([type=checkbox],[type=radio])){font-size:16px;min-width:0}
+  .tools-embedded .tools-layout{padding:7px}
+  .tools-embedded .tool-card{scroll-margin-top:75px}
+  .tools-page .tool-tabs a{display:flex;gap:7px;align-items:center;padding-inline:9px}
+  .tools-page .tool-tabs small{display:none}
+  .tools-page .tool-card .tool-actions{gap:6px}
+  .tools-page .tool-card button{padding-inline:9px}
+  .tools-page .tool-card button:not([data-copy-target]){font-size:12px}
+  .tools-page .tool-sidebar{padding:6px;border-radius:12px}
+  .tools-page .safe-badge{margin-top:7px;padding:4px 7px}
+}
+
+
+/* Pricing */
+.pricing-page .pricing-hero{text-align:center;margin:auto;padding:54px 0 36px}
+.pricing-page .pricing-hero p:last-child{margin:14px auto 0}
+.pricing-page .eyebrow{color:var(--blue);font-size:11px}
+.pricing-page .pricing-grid{gap:20px}
+.pricing-page .pricing-grid article{background:white;box-shadow:var(--shadow)}
+.pricing-page .pricing-grid article>span{display:flex;align-items:center;gap:10px;font:700 11px var(--ms-font);color:var(--muted);letter-spacing:1px}
+.pricing-grid .ms-icon{width:36px;height:36px;padding:8px;border-radius:11px;background:var(--pale);color:var(--blue)}
+.pricing-page .pricing-grid .recommended{
+  background:radial-gradient(ellipse 250px 145px at top right,#587fff,transparent),linear-gradient(155deg,#315cf4,#1a398f 87%);
+  color:#fff;box-shadow:0 15px 35px #1746ce24;border-color:transparent
+}
+.pricing-page .pricing-grid article.is-current{box-shadow:0 0 0 2px #617ffc}
+.pricing-page .pricing-grid .recommended :is(h2,.price b){color:white}
+.pricing-page .pricing-grid .recommended :is(span,small,p:not(.price)),
+.pricing-page.has-pro-plan .recommended>span::after{color:#e1eaff}
+.pricing-page .pricing-grid .recommended .ms-icon{color:white;background:#ffffff2b}
+.pricing-page .price{line-height:1.25;margin:15px 0 0}
+.pricing-page .price b{font:740 42px/1.1 var(--ms-font);letter-spacing:-1.4px}
+.pricing-page .price small{font-size:13px}
+.pricing-page .pricing-grid h2{font-size:22px;margin-top:20px}
+.pricing-page .pricing-grid ul{padding-left:0;list-style:none}
+.pricing-page .recommended ul{border-color:#ffffff38}
+.pricing-page .pricing-grid li{position:relative;padding-left:24px}
+.pricing-page .pricing-grid li:before{
+  position:absolute;left:2px;top:.43em;width:10px;height:5px;content:"";
+  transform:rotate(-45deg);border:solid var(--blue);border-width:0 0 2px 2px
+}
+.pricing-page .recommended li:before{border-color:#bcdeff}
+.pricing-page .pricing-button.secondary:hover{background:var(--pale);color:#2245bd;border-color:#9ab2ff}
+.pricing-page .recommended .pricing-button.primary:not(:disabled) {color:#2348c8;background:#fff;border-color:white}
+.pricing-page .recommended .pricing-button.primary:not(:disabled):hover {color:#143293;background:#eaf1ff}
+.pricing-page .pricing-proof{background:var(--ms-navy)}
+.pricing-page .pricing-proof h2{font:700 clamp(24px,3vw,34px)/1.35 var(--ms-font)}
+.pricing-page .pricing-proof :is(.eyebrow,b){color:#a5baff}
+.pricing-page .proof-list span{color:#e4e9fc}
+@media(min-width:821px) and (max-width:980px){
+  .pricing-page .pricing-grid{gap:11px}
+  .pricing-page .pricing-grid article{padding:22px 16px}
+}
+@media(max-width:680px){
+  .pricing-page .pricing-hero{padding:30px 6px 26px}
+  .pricing-page .pricing-hero p:last-child{font-size:14px}
+  .pricing-page .pricing-grid article{padding:21px}
+  .pricing-page .price b{font-size:36px}
+  .pricing-page .pricing-grid h2{margin-top:12px}
+  .pricing-page .pricing-grid article>p:not(.price){min-height:0}
+  .pricing-page .pricing-grid ul{margin:4px 0 18px;padding-top:15px}
+  .pricing-page .pricing-proof{padding:22px;gap:15px;margin:24px 0}
+}
+
+/* Member and administrator entry */
+.ms-login .login-shell{
+  position:relative;display:grid;grid-template-columns:.91fr 1.09fr;max-width:940px;
+  width:calc(100% - 48px);padding:0;margin:46px auto 78px;box-shadow:0 20px 70px #23346513;border-radius:24px
+}
+.ms-intro{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;
+  gap:16px;border-radius:24px 0 0 24px;color:white;padding:38px 36px;
+  background:radial-gradient(ellipse 380px 340px at 110% 30%,#526fff,transparent),linear-gradient(150deg,#121f44 0%,#2244ab 60%,#315cf4 100%)
+}
+.ms-intro .login-brand{margin:0;color:#fff}
+.ms-intro .login-brand span{background:#ffffff24;font:750 20px var(--ms-font);border:1px solid #ffffff42}
+.ms-intro .login-brand small{color:#d4deff;font-size:10px;margin-top:4px}
+.ms-intro img{width:100%;height:auto;align-self:center;max-width:365px}
+.ms-intro h2{font-size:27px;line-height:1.3;margin:0 0 7px}
+.ms-intro p{color:#e8edff;margin:0}
+.ms-login .login-card{background:white;border:0;box-shadow:none;border-radius:0 24px 24px 0;padding:44px 48px}
+.ms-login .login-card h1,.ms-admin :is(.login-panel,.admin-head) h1{font:720 30px/1.3 var(--ms-font)}
+.ms-login :is(input,button){font-size:15px}
+.ms-login input{font-weight:450}
+.ms-login .mode-switch{background:#f2f5fc}
+.ms-login .mode-switch button{color:var(--muted)}
+.ms-login .mode-switch .active{color:#2448cf}
+.ms-login :is(.privacy-note,.register-note){font-size:12px}
+.ms-login .back{position:absolute;top:100%;right:0;font-size:13px}
+.ms-login #loginMessage:empty{display:none}
+.ms-login .submit{margin-top:6px}
+.ms-admin{min-height:100vh}
+.ms-admin>header i{background:var(--blue)}
+.ms-admin>header i svg{width:24px;height:24px}
+.ms-admin>header {box-shadow:var(--shadow)}
+.ms-admin .login-panel{margin:clamp(56px,12vh,138px) auto;box-shadow:0 16px 56px #24387510;max-width:500px}
+.ms-admin .login-panel :is(input,button){min-width:0;min-height:45px}
+.ms-admin .login-panel p,.ms-login .eyebrow{font-size:11px}
+.ms-admin .login-panel span{display:block;margin-top:12px}
+.ms-admin .login-panel h1{margin-top:10px}
+.ms-admin .admin-tabs button.active,.ms-admin .approve{background:var(--blue);border-color:var(--blue)}
+.ms-admin .metric-card strong{font:700 36px var(--ms-font)}
+.ms-admin .data-status:not(.error){background:#e6edff;color:#263d92}
+.ms-admin .dashboard-panel,.ms-admin .metric-card{box-shadow:var(--shadow)}
+.ms-admin #loginMessage:empty{display:none}
+@media(max-width:790px){
+  .ms-login .login-shell{grid-template-columns:minmax(0,1fr);max-width:480px;width:calc(100% - 28px);margin:26px auto 62px}
+  .ms-intro{padding:18px 22px;border-radius:20px 20px 0 0}
+  .ms-intro>div,.ms-intro>img{display:none}
+  .ms-login .login-card{padding:26px 22px;border-radius:0 0 20px 20px}
+  .ms-login .login-card h1,.ms-admin .login-panel h1{font-size:26px}
+  .ms-admin .login-panel{padding:24px}
+  .ms-admin .login-panel input,.ms-login input{font-size:16px}
+}

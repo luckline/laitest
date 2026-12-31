@@ -1,3 +1,61 @@
+(() => {
+  const filters=document.querySelector('.filter');
+  const products=[...document.querySelectorAll('.product')];
+  if(!filters)return;
+  function filterBy(kind){
+    filters.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
+    products.forEach(card=>card.hidden=Boolean(kind)&&card.dataset.kind!==kind);
+  }
+  filters.hidden=false;
+  filters.addEventListener('click',event=>{
+    const control=event.target.closest('button');
+    if(control)filterBy(control.dataset.kind);
+  });
+
+  const preview=document.querySelector('#preview');
+  function showPreview(name){
+    const screen=[...preview.querySelectorAll('figure')].find(f=>f.dataset.screen===name);
+    if(!screen)return;
+    preview.querySelectorAll('figure').forEach(f=>f.hidden=f!==screen);
+    document.querySelector('#preview-title').textContent=screen.querySelector('img').alt;
+    preview.showModal();
+  }
+  preview.addEventListener('click',e=>{if(e.target===preview)preview.close()});
+  document.querySelectorAll('[data-preview],a[href="#sanxing-qr"]').forEach(button=>{
+    button.addEventListener('click',event=>{
+      event.preventDefault();
+      showPreview(button.dataset.preview||'sanxing-qr');
+    });
+  });
+  const sections=[...document.querySelectorAll('.unified-nav nav a')].map(a=>({
+    a,section:document.getElementById(a.hash.slice(1))
+  }));
+  function fromHash(){
+    const name=location.hash.slice(1);
+    if(name==='sanxing-qr')showPreview(name);
+    const product=products.find(p=>p.id===name);
+    if(product?.hidden){
+      filterBy('');
+      product.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
+  let activeSection;
+  function markSection(){
+    let current=sections[0].a;
+    for(const {a,section} of sections)if(section&&section.getBoundingClientRect().top<=125) current=a;
+    if(current===activeSection)return;
+    activeSection=current;
+    for(const {a} of sections){
+      if(a===current)a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    }
+  }
+  window.addEventListener('scroll',markSection,{passive:true});
+  markSection();
+})();
+
 (()=>{
   const root=document.getElementById('homeLatestPosts');
   if(!root)return;

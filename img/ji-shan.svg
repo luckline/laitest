@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" fill="none">
+  <defs>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#91b5b0"/><stop offset=".85" stop-color="#eef0dc"/>
+    </linearGradient>
+    <linearGradient id="hill" x2=".16" y2="1">
+      <stop stop-color="#376b67"/><stop offset="1" stop-color="#c0d8c3"/>
+    </linearGradient>
+    <linearGradient id="bank" x2="0" y2="1">
+      <stop stop-color="#326260"/><stop offset=".9" stop-color="#1b4444"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#e4ebdc"/><stop offset="1" stop-color="#bed6cc"/>
+    </linearGradient>
+    <linearGradient id="sun" x2=".2" y2="1">
+      <stop stop-color="#e17553"/><stop offset="1" stop-color="#ffd495"/>
+    </linearGradient>
+    <g id="house">
+      <path fill="#fef3d6" d="M0 0h38v23H0z"/>
+      <path fill="#c2cdb2" d="M37 0h18v23H37z"/>
+      <path fill="#244f4a" d="M-7-3q10 1 13-8h38q3 7 18 9L52 3H-3zM7 9h6v6H7zm15-1h8v15h-8zm19 2h6v6h-6z"/>
+      <path fill="#e5af60" d="M8 10h4v4H8zm34 1h4v4h-4z"/>
+      <path d="M1 0h34m-29-9h37" stroke="#91af98"/>
+    </g>
+    <g id="hall">
+      <path fill="#98462e" d="M-47-35h94V0h-94z"/>
+      <path fill="#794232" d="M-46-35h92v15h-92z"/>
+      <path d="M-40-27v27m8 0v-27m13 0V0m10 0v-27m18 0V0m10 0v-27m13 0V0m8 0v-27" stroke="#f0c47b" stroke-width="2"/>
+      <path d="M-58-35q20 5 31-18h54q11 23 31 18l-9 8h-98Z" fill="#1b4948"/>
+      <path d="M-49-34Q-36-35-27-48h54q9 13 22 14m-99 5H50" stroke="#729888" stroke-width="2"/>
+      <path fill="#213e3f" d="M-7-20H7V0H-7z"/>
+      <path d="M-28-54h56M0-68v14" stroke="#1b4948" stroke-width="2.5"/>
+      <path d="M-23-54q16-5 23-11 7 6 23 11" fill="#1b4948"/>
+    </g>
+    <g id="pine">
+      <path d="M0 0q-6-26 0-50V0" fill="#223f39"/>
+      <path d="M-4-22-14-30m12 3 12-10m-12 1-7-6" stroke="#223f39" stroke-width="1.8"/>
+      <path d="M-19-29q-4-7 8-9-7-5 6-8-2-8 4-9 10-1 8 12 10 0 11 8l-8 1q10 4 7 9H7q7 3 8 7H0l-14-2q-2-4 8-7Z" fill="currentColor"/>
+    </g>
+    <g id="wood">
+      <use href="#pine" x="0"/><use href="#pine" transform="translate(19) scale(.75)"/>
+      <use href="#pine" transform="translate(42) scale(1.16)"/><use href="#pine" transform="translate(57) scale(.61)"/>
+      <use href="#pine" transform="translate(78) scale(.86)"/>
+    </g>
+    <g id="birds" stroke="#345f54" stroke-width="2" stroke-linecap="round">
+      <path d="M0 2q9-2 14 5Q17-2 27-1m12-13q7-1 11 5 1-7 8-9M29 22q7 0 9 4 3-6 11-6"/>
+    </g>
+  </defs>
+  <circle cx="574" cy="105" r="53" fill="url(#sun)"/>
+  <use href="#birds" x="386" y="89"/>
+  <use href="#birds" transform="translate(684 76) scale(.6)"/>
+  <path fill="url(#mist)" d="M0 244 122 168l56 11 39-22 18 2 42-22 52 33 30-9 37 15 43-43 30-8 28-25 19 16 23 7 23 25 18-9 18 14 54-18 42-19 18 2 60-32 19 4 53-55 38 19 38 15 42 41 98 52v110H0z"/>
+  <path fill="#f4edd6" opacity=".35" d="M424 185l74-85-16 28-26 12-3 15Zm276-42 66-55 6 6 52-59-24 46-21 5-32 36Z"/>
+  <path fill="url(#hill)" d="M0 208 99 112l57-20 29 35 42 57 16-2 49 29 38-6 69-28 29 8 22-6 101 44 74 11-79 34H0zM476 256q65-34 116-38l40-43 24 3 42-50 31 7 35-15 32 8 48-35 52-2 32-47 59-30 13-12v274z"/>
+  <path d="M441 197h169m-48-32h175m-607-10h162m-59 31h109" stroke="#fbf6df" stroke-width="4" opacity=".5"/>
+  <path fill="url(#water)" d="M0 251h1000v89H0z"/>
+  <path d="M303 261h337m-55 6h200m-428 11h87m-76 8h132m-225 20h320m60 19h167m-395-4h42" stroke="#fff9e2" stroke-width="2"/>
+  <g color="#49736a">
+    <use href="#wood" transform="translate(627 248) scale(.67)"/>
+    <use href="#wood" transform="translate(738 239) scale(1.18)"/>
+    <use href="#wood" transform="translate(361 247) scale(.55)"/>
+  </g>
+  <path d="M271 248q98-12 190 6H65l-42-54 155 3Z" fill="#7c9f88"/>
+  <path d="M560 256q24-21 83-22l102-14q90-36 255-63v109Z" fill="#618770"/>
+  <use href="#house" transform="translate(646 219) scale(.87)"/>
+  <use href="#house" transform="translate(603 233) scale(.72)"/>
+  <use href="#hall" transform="translate(731 227) scale(.93)"/>
+  <use href="#house" transform="translate(764 229) scale(1.14)"/>
+  <use href="#house" transform="translate(692 236) scale(.89)"/>
+  <use href="#wood" color="#24524c" transform="translate(806 260) scale(1.45)"/>
+  <path d="M604 267q47-14 138-16l130-28q68-6 128-80v168q-112-36-168-25l-134-7Z" fill="url(#bank)"/>
+  <path d="M407 275c47-21 106-21 145 0h-15a69 33 0 0 0-116 0z" fill="#486157"/>
+  <path d="M408 269q76-34 146 0m-126-7v6m28-13v4m50-4v5m24 1v5" stroke="#486157" stroke-width="2"/>
+  <path fill="#3e7168" d="M0 212q106-5 191 16t118 53q102-13 130 0l-126 12H0Z"/>
+  <use href="#wood" color="#325d54" transform="translate(164 258) scale(.86)"/>
+  <use href="#wood" color="#365d51" transform="translate(275 280) scale(.91)"/>
+  <use href="#wood" color="#254e47" transform="translate(854 290) scale(1.72)"/>
+  <path fill="#243f38" d="M528 306h58l-11 5h-33zM541 306q15-19 27 0Z"/>
+  <path d="M581 299l15 12M535 316h43" stroke="#345f54" stroke-width="1.6"/>
+  <path d="M0 268c157 0 234 33 280 52l120 20H0ZM650 340q80-23 171-21c57-25 84-15 179-41v62Z" fill="#34655c"/>
+</svg>

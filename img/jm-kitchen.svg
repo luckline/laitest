@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 125">
+  <defs>
+    <linearGradient id="lantern"><stop stop-color="#bf3e20"/><stop offset=".5" stop-color="#ff7750"/><stop offset="1" stop-color="#e34e29"/></linearGradient>
+    <pattern id="plank" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#75412e"/><path d="M0 0V10" stroke="#572a21" stroke-width="3"/></pattern>
+    <pattern id="awning" width="92" height="60" patternUnits="userSpaceOnUse"><rect width="92" height="44" fill="#ffdfb2"/><rect width="46" height="44" fill="#ec582e"/><path d="M0 44q23 30 46 0" fill="#c9401a"/><path d="M46 44q23 30 46 0" fill="#efbe94"/></pattern>
+    <pattern id="window" width="86" height="75" patternUnits="userSpaceOnUse"><path d="M0 0h86v75H0Z" fill="#ffc073"/><path d="M0 0h20L2 75H0ZM40 0h28L50 75H22Z" fill="#ffe5a8"/><path d="M0 0h86v75H0ZM43 0v75M0 21h86" fill="none" stroke-width="5" stroke="#75412e"/></pattern>
+    <g id="light">
+      <path d="M0 30v40m0 29v13" stroke="#b43319" stroke-width="2"/>
+      <rect width="16" height="42" x="-8" y="61" rx="3" fill="#51271c"/>
+      <rect x="-16" width="32" y="65" height="34" rx="12" fill="url(#lantern)"/>
+      <path d="M-13 69h26M-16 76h32M-16 84h32M-15 91h30M-12 96h24" fill="none" stroke="#bb371b" opacity=".69"/>
+      <path d="M-4 76h8m-8 6h8m-8 6h8" stroke="#fff1be" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="green">
+      <path d="M24 122C-7 94 9 84 24 114c-9-23-9-48 2-46 10 2 5 33 2 43 16-33 24-17-1 10Z" fill="#2c7759"/>
+      <path d="M0 99q6-6 15 15c-9-57 19-29 4 8Q2 113 0 99" fill="#8eb65d"/>
+      <path d="M10 113h23l-3 12H13Z" fill="#e2854b"/>
+    </g>
+  </defs>
+  <path fill="url(#plank)" d="M0 20h460v105H0Z"/><path d="M47 36h359v89H47Z" fill="url(#window)"/>
+  <path d="M0 28h460v43H0Z" fill="#702200" opacity=".16"/>
+  <use href="#light" x="27"/><use href="#light" x="432"/>
+  <path d="M0 0h460v60H0Z" fill="url(#awning)"/>
+  <path d="M0 42h460" stroke="#972604" opacity=".24" stroke-width="4"/>
+  <use href="#green" x="48"/><use href="#green" transform="translate(410 0) scale(-1 1)"/>
+</svg>

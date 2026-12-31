@@ -2,6 +2,9 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const paths = {
+    school:'M2 8 12 3l10 5-10 5L2 8Zm4 2v6q6 5 12 0v-6m4-2v8',
+    code:'M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+    globe:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM2 12h20M12 2q-9 10 0 20 9-10 0-20Z',
     home:'M3 11 12 3l9 8v10h-6v-7H9v7H3Z',
     search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6',
     pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
@@ -142,6 +145,10 @@
       return Number(b.city.includes('北京'))-Number(a.city.includes('北京'));
     });
   }
+  function roleMark(j) {
+    const symbol=teaching?'school':j.type==='外企'?'globe':j.lead?'building':'code';
+    return '<span class="role-mark" data-icon-type="'+symbol+'">'+icon(symbol)+'</span>';
+  }
   function jobtop(j) {
     return '<span class="jobtop">'+esc(j.company)+'<span class="orgtype" data-type="'+esc(j.type)+'">'+esc(j.type)+'</span></span>';
   }
@@ -156,14 +163,14 @@
   }
   function card(j) {
     return '<article class="job'+(selected===j.id?' selected':'')+'"><button class="jobmain" data-id="'+j.id+'" aria-pressed="'+(selected===j.id)+'">'+
-      '<strong>'+esc(j.title)+'</strong>'+jobtop(j)+meta(j)+teacherInfo(j)+
+      roleMark(j)+'<strong>'+esc(j.title)+'</strong>'+jobtop(j)+meta(j)+teacherInfo(j)+
       '<span class="row"><span class="domain">'+esc(areas(j).join(' · '))+'</span>'+(isApplied(j.id)?'<span class="done">已投递</span>':'')+
       '<span>'+status(j)+'</span></span></button>'+saveButton(j)+'</article>';
   }
   function detail(j) {
     const sent=isApplied(j.id), closed=bucket(j)!=='live';
     const date=j.date&&!teaching?' · '+j.date+(j.platform?' 平台收录':' 发布'):'';
-    return '<div class="inside">'+jobtop(j)+'<h2>'+esc(j.title)+'</h2>'+
+    return '<div class="inside"><div class="company-row">'+roleMark(j)+jobtop(j)+'</div>'+'<h2>'+esc(j.title)+'</h2>'+
       (j.original?'<p class="original">'+esc(j.original)+'</p>':'')+meta(j)+teacherInfo(j)+
       '<div class="tags">'+[...areas(j),...j.skills].map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>'+
       (closed||teaching?'<p class="warning">'+status(j)+(closed?' · '+esc(j.note):'')+'</p>':'')+

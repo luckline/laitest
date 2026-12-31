@@ -1,0 +1,89 @@
+/* Shared storefront cues carry through to the merchant order desk. */
+:root {
+  --ink:#24232b;
+  --muted:#6e6662;
+  --orange:#c6451d;
+  --line:#e8e3dd;
+  --paper:#faf9f7;
+  --shadow:0 5px 16px #6e3a1f05;
+}
+body {font-family:var(--ll-type);background:var(--paper)}
+body:has(.login-panel:not([hidden])) {min-height:100vh;background:radial-gradient(ellipse at 50% 18%,#fff2df,transparent 71%),#fffaf6}
+.site-header {background:#fffe;margin:14px auto;padding-inline:18px;box-shadow:var(--shadow)}
+.site-header .brand {min-width:0}
+.site-header .brand span {min-width:0;gap:3px}
+.site-header .brand i {color:white;font:750 19px var(--ll-type);width:38px;height:38px;flex:none;background:linear-gradient(145deg,#e7744b,var(--orange));border-radius:12px}
+.site-header .brand b {font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-header .brand small {color:var(--muted);font-size:9px;letter-spacing:1px}
+.back-link {display:inline-flex;gap:6px;align-items:center;color:#6c5d52;text-decoration:none;padding:9px 7px;font-weight:600}
+.back-link:hover {color:var(--orange)}
+.back-link svg,.merchant-field svg,.login-panel svg {width:18px;height:18px;flex:none}
+.site-header:has(#logout:not([hidden])) .back-link {display:none}
+.login-panel {position:relative;isolation:isolate;overflow:hidden;width:min(460px,100%);padding:116px 40px 28px;margin:clamp(32px,7vh,90px) auto 50px;border-color:#eadfd5;box-shadow:0 20px 62px -17px #84522c30}
+.login-panel:before {content:"";position:absolute;inset:0 0 auto;z-index:-2;height:125px;background:#ffe4c3 url(../img/jm-kitchen.svg) center top/100% auto no-repeat}
+.login-panel:after {content:"";position:absolute;inset:88px 0 0;z-index:-1;background:#fff;border-radius:21px 21px 0 0}
+.login-panel>p,.page-head p {font-size:11px;letter-spacing:1.65px}
+.login-panel h1,.page-head h1 {font:720 clamp(27px,3vw,32px)/1.3 var(--ll-type);letter-spacing:-.6px}
+.login-panel form {margin-top:22px;gap:8px}
+.login-panel label {font-size:14px;font-weight:600;color:#493a31}
+.merchant-field {position:relative;margin-bottom:8px}
+.merchant-field svg {position:absolute;inset:0 auto 0 14px;margin:auto;color:var(--muted);pointer-events:none}
+.login-panel input {height:48px;padding:11px 12px 11px 42px;background:#fdfcfb;color:var(--ink);border-color:#dfd8d0;font-size:16px}
+.login-panel input::placeholder {font-size:14px}
+.login-panel form button,.primary-action,.order-action {color:white;background:var(--orange)}
+.login-panel form button {display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;font-size:15px}
+#loginMessage:empty {display:none}
+.login-panel aside {font-size:13px;align-items:flex-start;color:#655b54;margin-top:21px;gap:9px;padding:12px}
+.login-panel aside svg {margin-top:2px;color:#78665b}
+button:enabled:hover {filter:brightness(.96)}
+.ghost-button:enabled:hover {border-color:#cfb9ad}
+.workspace-tabs {gap:5px;margin:26px 0 0;padding:0;border:none;background:none;max-width:100%}
+.workspace-tabs button,.status-tabs button {min-height:43px;font-size:14px;font-weight:600}
+.workspace-tabs button.active {background:var(--ink);color:white}
+.status-tabs {margin:20px 0 14px;padding:4px}
+.status-tabs button.active {background:var(--orange-soft);color:#a83212}
+.page-head {padding:28px 0 20px;gap:15px}
+.page-head .head-actions {flex-wrap:wrap}
+.head-actions span,.date-filter,.order-state {font-size:12px}
+.date-filter select {padding:8px;border:1px solid var(--line);border-radius:9px;background:white}
+.date-filter select,.date-filter input {min-height:42px;color:var(--ink);font-size:14px}
+.summary {grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+.summary article,.order-card,.account-create-card,.platform-list-card,.registered-tables,.menu-category {box-shadow:var(--shadow);border-radius:16px}
+.summary article {min-height:132px}
+.summary article:after {content:none}
+.summary article:first-child {background:#fff1e4;border-color:#f2d6c2}
+.summary strong,.order-card footer strong {font:680 30px var(--ll-type);font-variant-numeric:tabular-nums;letter-spacing:-.5px;overflow-wrap:anywhere}
+.order-card footer strong {font-size:24px}
+.order-card footer small,.order-card>header small,.registered-tables>header span {color:var(--muted);font-size:12px}
+.account-create-card aside,.table-code-guide {line-height:1.75}
+.order-list,.table-code-workspace,.platform-grid,.merchant-store-grid {min-width:0}
+.dish-admin-actions,.menu-actions,.table-code-actions {flex-wrap:wrap}
+@media(max-width:920px){
+  .summary {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .platform-record,.platform-grid {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  .site-header {height:auto;min-height:64px;gap:10px;flex-wrap:wrap;padding:10px 12px;margin:10px auto}
+  .site-header .head-actions {width:auto}
+  .site-header:has(#logout:not([hidden])) .head-actions {width:100%;justify-content:space-between;flex-wrap:wrap}
+  .head-actions :is(input,select) {max-width:48vw}
+  .date-filter {flex-wrap:wrap}
+  .login-panel {padding:104px 24px 24px}
+  .login-panel:after {top:76px}
+  .workspace-tabs button,.status-tabs button {padding:9px 10px;font-size:13px}
+  .workspace-tabs button {flex:auto}
+  .page-head .head-actions {justify-content:flex-start}
+  .summary article {padding:14px;min-height:113px}
+  .summary strong {font-size:clamp(20px,5.4vw,26px)}
+  .table-code-form,.account-create-card,.platform-list-card {padding:17px}
+  .merchant-store-access {grid-template-columns:18px minmax(60px,1fr) minmax(0,90px)}
+  .order-card>footer,.order-card>header {flex-wrap:wrap}
+}
+@media(max-width:380px){
+  .site-header .brand small {display:none}
+  .login-panel {padding:88px 18px 18px;margin:22px auto}
+  .login-panel:after {top:62px}
+  .workspace-tabs button,.status-tabs button {padding:8px 4px;font-size:12px}
+  .status-tabs {gap:1px}
+  .table-code-form,.account-create-card,.platform-list-card {padding:13px}
+}

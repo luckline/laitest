@@ -6,6 +6,7 @@ const routeId = "seed-trip-2026-north-xinjiang-0925";
 const skillPackagePath = "/downloads/mingtest-test-design.zip";
 const isLocal = /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(baseUrl);
 const localHtmlRoutes = new Map([
+  ["/jobs", "/jobs.html"], ["/jmfood", "/jmfood.html"], ["/jmfood-admin", "/jmfood-admin.html"], ["/snowline", "/snowline.html"],
   ["/app", "/app.html"], ["/mingtest", "/app.html"],
   ["/mingtest-pricing", "/lingtest-pricing.html"], ["/mingtest-login", "/lingtest-login.html"],
   ["/mingtest-admin", "/lingtest-admin.html"],
@@ -17,12 +18,42 @@ const checks = [
   {
     name: "个人主页",
     path: "/",
-    contains: ["Luckline", 'href="/mingtest"', 'href="/timelens"', "product-nav.js?v=9", "home-v6.css?v=4", "用真实产品证明能力", "AI QUALITY WORKSPACE", "AI TRAVEL WORKSPACE", "lingtest-workspace-preview.png", "timelens-workspace-preview.png", "img/og-cover.png", "家庭方法库"],
+    contains: ["Luckline", 'href="/mingtest"', 'href="/timelens"', "product-nav.js?v=10", "studio.css?v=1", "foundation.css?v=1", "产品与工具", "img/luckline-desk.webp", 'href="/jobs?category=teacher"', "AI QUALITY WORKSPACE", "AI TRAVEL WORKSPACE", "lingtest-workspace-preview.webp", "timelens-workspace-preview.webp", "img/og-cover.png", "家庭方法库"],
+  },
+  {
+    name: "新版首页交互",
+    path: "/home-content.js?v=3",
+    contains: ["showPreview", "filterBy", "homeLatestPosts"],
+  },
+  {
+    name: "全站导航与焦点",
+    path: "/css/foundation.css?v=1",
+    contains: ["--ll-brand", ".nav-mobile-open", ":focus-visible"],
+  },
+  {
+    name: "求职分类",
+    path: "/jobs?category=teacher",
+    contains: ["天津职校教师", "/jobs/style.css?v=3", "/jobs/board.js?v=3"],
+  },
+  {
+    name: "扫码点餐",
+    path: "/jmfood",
+    contains: ["锦食铭味", "jm-storefront", "/jmfood-admin"],
+  },
+  {
+    name: "商家后台",
+    path: "/jmfood-admin",
+    contains: ['id="loginForm"', 'id="workspaceTabs"', 'jmfood-console.css'],
+  },
+  {
+    name: "雪岭归途独立入口",
+    path: "/snowline",
+    contains: ["noindex", 'id="scene"', 'id="minimap"', 'snowline/style.css?v=7'],
   },
   {
     name: "铭测产品页",
     path: "/mingtest",
-    contains: ["铭测 MingTest", "从需求分析到测试资产交付", "product-nav.js?v=9", "lingtest-account.js?v=5", "AI 用例设计", "自动化执行", "API 自动化", 'data-workspace-mode="tools"', 'id="toolsWorkspace"', "/mingtest-tools?embed=1"],
+    contains: ["铭测 MingTest", "从需求分析到测试资产交付", "product-nav.js?v=10", "lingtest-account.js?v=5", "AI 用例设计", "自动化执行", "API 自动化", 'data-workspace-mode="tools"', 'id="toolsWorkspace"', "/mingtest-tools?embed=1"],
   },
   {
     name: "Skill 下载入口",
@@ -37,7 +68,7 @@ const checks = [
   {
     name: "铭测工作台",
     path: "/app",
-    contains: ["AI QUALITY WORKSPACE", "product-nav.js?v=9", "lingtest-account.js?v=5", "app-shell-fix.css?v=5", "system-density.css?v=2", "workspace-polish.css?v=2", "api-testing-v2.css?v=2", "api-testing.js?v=5", "app.js?v=workspace-menu-2", "lingtest-execution.css?v=2", "lingtest-pipeline.css?v=4", "从需求分析到测试资产交付", "测试体系与验收方法", "/vendor/xlsx/xlsx.full.min.js?v=0.20.3", "AI 用例设计", "自动化执行", "executionWorkspace", "快速生成", "文档驱动", "高级模式", "分步调试", "运行当前技能", "一键运行完整流程", "导入 OpenAPI / cURL", "apiImportDialog", "sddSpecFile", "Case Home JSON", "我的生成记录", "登录后次数翻倍", "PRO ACTIVATION", 'id="aiPrompt"'],
+    contains: ["AI QUALITY WORKSPACE", "product-nav.js?v=10", "lingtest-account.js?v=5", "app-shell-fix.css?v=5", "system-density.css?v=2", "workspace-polish.css?v=2", "api-testing-v2.css?v=2", "api-testing.js?v=5", "app.js?v=workspace-menu-2", "lingtest-execution.css?v=2", "lingtest-pipeline.css?v=4", "从需求分析到测试资产交付", "测试体系与验收方法", "/vendor/xlsx/xlsx.full.min.js?v=0.20.3", "AI 用例设计", "自动化执行", "executionWorkspace", "快速生成", "文档驱动", "高级模式", "分步调试", "运行当前技能", "一键运行完整流程", "导入 OpenAPI / cURL", "apiImportDialog", "sddSpecFile", "Case Home JSON", "我的生成记录", "登录后次数翻倍", "PRO ACTIVATION", 'id="aiPrompt"'],
   },
   {
     name: "Excel 本站依赖",
@@ -113,7 +144,7 @@ const checks = [
   },
   {
     name: "时光智行注册",
-    path: "/timelens.js?v=profile-favorites",
+    path: "/timelens.js?v=profile-favorites-studio",
     contains: ["注册新账户", "/api/auth/mobile/register", "travel_plan", "ai-plans/latest", "savePlanRecord", "DEFAULT_CHECKLIST", "创口贴", "/api/trips/liked", "我收藏的路线"],
   },
   {
@@ -128,7 +159,7 @@ const checks = [
   },
   {
     name: "产品导航脚本",
-    path: "/product-nav.js?v=9",
+    path: "/product-nav.js?v=10",
     contains: ["product!=='luckline'", "site-home-link", "返回 Luckline 个人主页", "home.textContent='主页'"],
   },
   {
@@ -158,7 +189,8 @@ async function request(path, download = false) {
       headers: { "user-agent": "laitest-production-smoke/1.0" },
       signal: controller.signal,
     });
-    if (isLocal && response.status === 404) {
+    // Static previews can redirect a clean URL to its same-named asset directory.
+    if (isLocal && (response.status === 404 || (response.redirected && new URL(response.url).pathname.endsWith("/")))) {
       const url = new URL(path, baseUrl);
       const localFile = localHtmlRoutes.get(url.pathname);
       if (localFile) response = await fetch(`${baseUrl}${localFile}${url.search}`, { signal: controller.signal });

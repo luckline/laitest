@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 110">
+  <defs>
+    <radialGradient id="plate"><stop stop-color="#fff2db"/><stop offset=".74" stop-color="#fff"/><stop offset=".81" stop-color="#e8d0a7"/><stop offset=".94" stop-color="#fffefa"/><stop offset="1" stop-color="#f7f0e5"/></radialGradient>
+    <linearGradient id="meat" x2=".2" y2="1"><stop stop-color="#ec7642"/><stop offset=".45" stop-color="#ce4e1b"/><stop offset="1" stop-color="#893016"/></linearGradient>
+    <g id="pork">
+      <rect x="-10" y="-8" width="23" height="23" rx="6" fill="#5b1c0d"/>
+      <rect x="-12" y="-13" width="23" height="25" rx="6" fill="#da6836"/>
+      <path d="M-12 2v5q12 5 23-1V2Z" fill="#ffa968"/>
+      <rect x="-12" y="-14" width="23" height="20" rx="6" fill="url(#meat)"/>
+      <path d="M-8-7q1-4 9-4" stroke="#ffbe7f" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="pepper">
+      <path d="M0 1q7 8 35-1l-5 11q-32 5-30-10Z" fill="#498125"/>
+      <path d="M2 0q15 7 31 0l-5 4Q8 10 2 0" fill="#a9d033"/>
+      <path d="M14 7l2 2m4-2h2M26 6l1 1" stroke="#e7d363" stroke-width="2"/>
+    </g>
+    <g id="slice">
+      <path d="M0 0q8-5 17 0t19-1l-4 14Q13 5 0 10Z" fill="#ab5019"/>
+      <path d="M0 0q8-5 17 0t19-1l-3 7Q12 2 1 6Z" fill="#eb9853"/>
+      <path d="M1 1q5-4 12-1m5 2q8 4 15 0" stroke="#ffce8c" stroke-width="2" fill="none"/>
+    </g>
+    <g id="dish"><rect width="110" height="110" fill="#f8dcc1"/><circle cx="56" cy="59" r="48" fill="#bb7b52" opacity=".38"/><circle cx="55" cy="55" r="48" fill="url(#plate)"/><circle cx="55" cy="55" r="36" fill="#823516"/></g>
+  </defs>
+  <use href="#dish"/>
+  <path d="M28 61Q20 27 39 24T79 36L84 80Q56 100 28 61" fill="#498321"/>
+  <use href="#pork" transform="translate(51 33) rotate(22)"/><use href="#pork" transform="translate(32 47) rotate(-23)"/><use href="#pork" transform="translate(71 39) rotate(34)"/>
+  <use href="#pork" transform="translate(41 72) rotate(7)"/><use href="#pork" transform="translate(68 71) rotate(-13)"/><use href="#pork" transform="translate(79 53) rotate(15)"/><use href="#pork" transform="translate(53 52) rotate(-27)"/>
+  <path d="M27 33l7 2m22 4 5 3m-4 17 7-2m7-24 5 2m-9 36 3 6m-22-2 2-5M28 62l4-4m46-6-2-5M49 43l-7 6" stroke="#76b73b" stroke-width="5"/>
+  <path d="M36 51l2 2m7 8-2-2m11-27-3 3m13 15h3m7 12 3 4M36 74l-3-1" stroke="#ffdd8c" stroke-width="2"/>
+  <g transform="translate(110 0)">
+    <use href="#dish"/>
+    <use href="#pepper" transform="translate(22 44) rotate(-31)"/><use href="#slice" transform="translate(32 33) rotate(6)"/>
+    <use href="#pepper" transform="translate(62 21) rotate(37)"/><use href="#slice" transform="translate(46 26) rotate(32)"/>
+    <use href="#pepper" transform="translate(84 38) rotate(81)"/><use href="#slice" transform="translate(29 51) rotate(17)"/>
+    <use href="#pepper" transform="translate(26 43) rotate(50)"/><use href="#pepper" transform="translate(32 56) rotate(-29)"/>
+    <use href="#slice" transform="translate(43 75) rotate(-51)"/><use href="#slice" transform="translate(47 64) rotate(12)"/>
+    <use href="#pepper" transform="translate(48 52) rotate(-15)"/><use href="#pepper" transform="translate(40 72) rotate(6)"/>
+    <use href="#slice" transform="translate(56 48) rotate(21) scale(.8)"/><use href="#pepper" transform="translate(80 59) rotate(130) scale(.8)"/>
+    <path d="M23 54l11 9m16 6-11 2m32-30 5-7m-39 3 6-4m27 28-3-9" stroke="#f33114" stroke-width="5"/>
+  </g>
+</svg>

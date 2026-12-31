@@ -205,16 +205,19 @@ def _shell(*, title: str, description: str, canonical: str, body: str, image: st
 <meta property="og:type" content="article"><meta property="og:title" content="{html.escape(title, quote=True)}">
 <meta property="og:description" content="{html.escape(description, quote=True)}">
 <meta property="og:image" content="{html.escape(image, quote=True)}"><meta property="og:url" content="{html.escape(canonical, quote=True)}">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#173f38">
-{structured}<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/css/content-articles.css?v=5"><link rel="stylesheet" href="/css/product-nav.css?v=6"><link rel="stylesheet" href="/css/site-density.css?v=2">
-</head><body>{body}<script src="/product-nav.js?v=9"></script><script defer src="/site-analytics.js"></script></body></html>"""
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#ffffff">
+{structured}<link rel="icon" href="/img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/css/content-articles.css?v=6"><link rel="stylesheet" href="/css/product-nav.css?v=6"><link rel="stylesheet" href="/css/foundation.css?v=1">
+</head><body>{body}<script src="/product-nav.js?v=10"></script><script defer src="/site-analytics.js"></script></body></html>"""
 
 
 def _header() -> str:
     return """<header class="content-nav unified-nav" data-product="luckline">
-    <a class="content-brand" href="/"><span>L</span><div><b>Luckline</b><small>laitest.tech</small></div></a>
-    <nav><a href="/">首页</a><a href="/#projects">作品</a><a href="/#content">内容</a><a href="/#about">关于</a></nav>
+    <a class="brand" href="/" aria-label="Luckline 首页"><span class="mark">L</span><b>Luckline</b></a>
+    <nav class="links" aria-label="主导航">
+      <a href="/">首页</a><a href="/#projects">产品</a><a href="/#case-study">案例</a><a href="/content" aria-current="page">文章</a><a href="/jobs">求职</a><a href="/#about">关于我</a>
+    </nav>
+    <div class="nav-actions"><a class="nav-primary" href="/#contact">联系我<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
     </header>"""
 
 
@@ -243,7 +246,7 @@ def article_index() -> Response:
     if featured:
         featured_account = ACCOUNT_NAMES.get(str(featured.get("accountKey")), str(featured.get("accountKey") or "Luckline"))
         featured_html = f"""<article class="journal-feature"><a href="/articles/{quote(str(featured.get('slug')))}">
-        <div class="journal-feature-number">01</div><div class="journal-feature-copy">
+        <div class="journal-feature-art" aria-hidden="true"><img src="/img/studio/{'timelens' if featured.get('contentType')=='travel-note' else 'liangdian'}.svg" alt="" width="150" height="138"></div><div class="journal-feature-copy">
         <div class="journal-meta"><span>FEATURED · {html.escape(featured_account)}</span><time>{_date(featured.get('publishedAt'))}</time></div>
         <h2>{html.escape(str(featured.get('title') or '未命名文章'))}</h2>
         <p>{html.escape(str(featured.get('summary') or '打开查看完整内容。'))}</p><b>阅读这篇文章 <i>↗</i></b></div></a></article>"""
@@ -270,7 +273,7 @@ def article_index() -> Response:
     body = (
         _header()
         + '<main class="content-index journal-index"><section class="journal-masthead"><div><span>LUCKLINE JOURNAL</span>'
-        '<h1>在产品之外，<br>记录真实世界。</h1><p>旅行见闻、产品实践与数字生活。独立写作，也由内容系统持续归档。</p></div>'
+        '<h1>实践与随笔</h1><p>写下做产品时的发现，也记下旅途中的人和地方。</p></div>'
         f'<aside><small>ARCHIVE</small><strong>{len(posts):02d}</strong><span>篇原创</span><p>小梁游记 × 铭锦数智</p></aside></section>'
         f'{topics_html}{featured_html}'
         f'<section class="journal-section-head journal-archive-head"><div><span>THE ARCHIVE</span><h2>{CONTENT_TOPICS[topic]}</h2></div><p>按发布时间倒序 · 共 {len(filtered)} 篇</p></section>'
@@ -337,7 +340,7 @@ def article_detail(slug: str) -> Response:
     body = (
         _header()
         + f"""<main class="article-page"><article>
-        <header class="article-head"><span>{html.escape(account)} · {_date(post.get('publishedAt'))}</span>
+        <a class="journal-back" href="/content">← 全部文章</a><header class="article-head"><span>{html.escape(account)} · {_date(post.get('publishedAt'))}</span>
         <h1>{html.escape(title)}</h1><p>{html.escape(description)}</p></header>
         <div class="article-meta"><span>原创文章</span><span>约 {reading_minutes} 分钟阅读</span></div>
         {f'<img class="article-cover" src="{html.escape(cover_image, quote=True)}" alt="{html.escape(title, quote=True)}">' if cover_image else ''}

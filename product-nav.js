@@ -16,26 +16,39 @@
     links.insertBefore(home,links.firstChild);
   }
 
+  if(!links)return;
   const toggle=document.createElement('button');
   toggle.type='button';
   toggle.className='nav-mobile-toggle';
-  if(links){
-    if(!links.id)links.id='site-navigation';
-    toggle.setAttribute('aria-controls',links.id);
-  }
-  const setOpen=open=>{
+  if(!links.id)links.id='site-navigation';
+  toggle.setAttribute('aria-controls',links.id);
+  function setOpen(open){
     nav.classList.toggle('nav-mobile-open',open);
-    toggle.textContent=open?'×':'☰';
-    toggle.setAttribute('aria-label',open?'关闭导航菜单':'打开导航菜单');
     toggle.setAttribute('aria-expanded',String(open));
-  };
+    toggle.setAttribute('aria-label',open?'关闭导航菜单':'打开导航菜单');
+    const path=open?'M5 5l14 14M5 19 19 5':'M3 6h18M3 12h18M3 18h18';
+    toggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+  }
   setOpen(false);
-  toggle.onclick=()=>setOpen(!nav.classList.contains('nav-mobile-open'));
   actions.insertBefore(toggle,actions.firstChild);
-  links?.addEventListener('click',e=>{if(e.target.closest('a,button'))setOpen(false)});
-  document.addEventListener('click',e=>{if(!nav.contains(e.target))setOpen(false)});
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&nav.classList.contains('nav-mobile-open')){setOpen(false);toggle.focus()}
+  toggle.addEventListener('click',()=>{
+    const open=!nav.classList.contains('nav-mobile-open');
+    setOpen(open);
+    if(open)links.querySelector('a,button')?.focus({preventScroll:true});
   });
-  window.matchMedia('(max-width:760px)').addEventListener('change',()=>setOpen(false));
+  document.addEventListener('click',event=>{
+    if(!event.composedPath().includes(toggle)&&nav.classList.contains('nav-mobile-open'))setOpen(false);
+  });
+  document.addEventListener('focusin',event=>{
+    if(!nav.contains(event.target)&&nav.classList.contains('nav-mobile-open'))setOpen(false);
+  });
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&nav.classList.contains('nav-mobile-open')){
+      setOpen(false);
+      toggle.focus({preventScroll:true});
+    }
+  });
+  window.addEventListener('resize',()=>{
+    if(!toggle.offsetWidth&&nav.classList.contains('nav-mobile-open'))setOpen(false);
+  });
 })();

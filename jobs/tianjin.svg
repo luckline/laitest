@@ -12,12 +12,12 @@
       <stop offset="1" stop-color="#ffdfa2" stop-opacity=".52"/>
     </linearGradient>
     <linearGradient id="river" x2=".04" y2="1">
-      <stop stop-color="#bce5d6"/>
-      <stop offset="1" stop-color="#5cac9d"/>
+      <stop stop-color="#c5d7ef"/>
+      <stop offset="1" stop-color="#6e90e8"/>
     </linearGradient>
     <linearGradient id="glass" x2=".24" y2="1">
-      <stop stop-color="#9ccdbf"/>
-      <stop offset="1" stop-color="#418c82"/>
+      <stop stop-color="#a7bce3"/>
+      <stop offset="1" stop-color="#5272da"/>
     </linearGradient>
     <linearGradient id="brick" x2="0" y2="1">
       <stop stop-color="#ffe0a6"/>
@@ -28,9 +28,9 @@
       <stop offset="1" stop-color="#b95743"/>
     </linearGradient>
     <pattern id="grid" width="5" height="6" patternUnits="userSpaceOnUse">
-      <path stroke="#d9f0df" stroke-width=".8" opacity=".65" d="M0 6V0H5"/>
+      <path stroke="#dee8f3" stroke-width=".8" opacity=".65" d="M0 6V0H5"/>
     </pattern>
-    <g id="birds" stroke="#448678" stroke-linecap="round">
+    <g id="birds" stroke="#536fcf" stroke-linecap="round">
       <path d="M0 0q4-.8 6.5 2.6Q8-1.4 12-2M16-7q3-.6 5 2 1-3 4-3.5M15 6q2.5-.5 4.2 1.6Q20.6 5 23 5"/>
     </g>
     <g id="grove">
@@ -40,14 +40,14 @@
     <g id="block">
       <path fill="url(#glass)" d="M0 0l17-4 7 3v68H0z"/>
       <path fill="url(#grid)" d="M0 0l17-4v71H0z"/>
-      <path fill="#43887e" d="M17-4l7 3v68h-7z"/>
+      <path fill="#5270d3" d="M17-4l7 3v68h-7z"/>
       <path stroke="#e1efda" d="M0 0l17-4 7 3"/>
     </g>
     <g id="sector">
-      <path d="M0 0l-7-55L0-60l7 5zM0-60V0" stroke="#478e85" stroke-width=".8"/>
-      <path d="M-7.8-59.5L0-54l7.8-5.5" stroke="#237668" stroke-width="1.2"/>
-      <rect x="-4" y="-65" width="8" height="6" rx="2.7" fill="#115c56"/>
-      <rect x="-2.7" y="-64" width="5.4" height="2.5" rx="1" fill="#cceadb"/>
+      <path d="M0 0l-7-55L0-60l7 5zM0-60V0" stroke="#5775d7" stroke-width=".8"/>
+      <path d="M-7.8-59.5L0-54l7.8-5.5" stroke="#3559dd" stroke-width="1.2"/>
+      <rect x="-4" y="-65" width="8" height="6" rx="2.7" fill="#2242cb"/>
+      <rect x="-2.7" y="-64" width="5.4" height="2.5" rx="1" fill="#d3e0f0"/>
       <path d="M-2.2-60h4.4" stroke="#eba373" stroke-width="1.6"/>
     </g>
     <g id="quarter">
@@ -59,7 +59,7 @@
       <use href="#sector" transform="rotate(75)"/>
     </g>
     <g id="bay">
-      <path fill="#276961" d="M0 0v-8a3 3 0 0 1 6 0v8zM0 16v-8a3 3 0 0 1 6 0v8z"/>
+      <path fill="#3652c3" d="M0 0v-8a3 3 0 0 1 6 0v8zM0 16v-8a3 3 0 0 1 6 0v8z"/>
       <path stroke="#ffe5ad" d="M3-10V0M0-6h6M3 6v10M0 10h6M-1 0h8M-1 16h8"/>
     </g>
     <g id="wing">
@@ -74,7 +74,7 @@
       <use href="#bay" x="54" y="16"/>
       <use href="#bay" x="66" y="16"/>
       <path fill="#f9d49c" d="M16 0v-7l5-4 5 4v7zm24 0v-7l5-4 5 4v7z"/>
-      <path fill="#215d57" d="M19-6h4v5h-4zM43-6h4v5h-4z"/>
+      <path fill="#2e48b5" d="M19-6h4v5h-4zM43-6h4v5h-4z"/>
     </g>
   </defs>
   <g mask="url(#fade)">
@@ -87,7 +87,7 @@
     <use href="#birds" transform="translate(242 30)"/>
     <use href="#birds" transform="translate(457 33) scale(.77)"/>
     <!-- Haihe skyline -->
-    <path fill="#b3d8cd" d="M46 142v-37h67V94h19v8h16V88h9V75h14v7h8v26h10V93h13v17h6V80h12v20h14V81h17V67h12v29h26V74h9v10h9v15h18V88h12v7h17v11h27V96h12v13h11V85h9v-8h9v7h17v18h12V86h23V73h8v-6h16v32h21V83h16v9h12V80h18V66h11v12h14V58h23v38h24V71h16v-8h15v79z"/>
+    <path fill="#bbcbe5" d="M46 142v-37h67V94h19v8h16V88h9V75h14v7h8v26h10V93h13v17h6V80h12v20h14V81h17V67h12v29h26V74h9v10h9v15h18V88h12v7h17v11h27V96h12v13h11V85h9v-8h9v7h17v18h12V86h23V73h8v-6h16v32h21V83h16v9h12V80h18V66h11v12h14V58h23v38h24V71h16v-8h15v79z"/>
     <use href="#block" x="180" y="101"/>
     <use href="#block" x="225" y="96"/>
     <use href="#block" x="251" y="86"/>
@@ -97,31 +97,31 @@
     <use href="#block" x="575" y="76"/>
     <use href="#block" x="612" y="67"/>
     <path fill="url(#glass)" d="M264 129V70l6-7 4-16 11 4 6 17v62z"/>
-    <path fill="#367e75" d="M279 52l6-1 6 17v62h-8V69z"/>
-    <path stroke="#cbe6d4" d="M264 70h19l8-2M269 126V71l7-20M274 126V70l3-19M279 126V70l-1-19M274 46V29"/>
-    <g color="#579d8d">
+    <path fill="#4665d2" d="M279 52l6-1 6 17v62h-8V69z"/>
+    <path stroke="#d1ddec" d="M264 70h19l8-2M269 126V71l7-20M274 126V70l3-19M279 126V70l-1-19M274 46V29"/>
+    <g color="#6685db">
       <use href="#grove" x="100" y="125"/><use href="#grove" x="164" y="119"/>
       <use href="#grove" x="227" y="123"/><use href="#grove" x="291" y="120"/>
       <use href="#grove" x="356" y="122"/><use href="#grove" x="420" y="122"/>
     </g>
     <path fill="url(#river)" d="M0 129h640v51H0z"/>
     <path fill="#fff2be" opacity=".66" d="M168 130h105l-39 8 24 3-52 5 55 6-59 6 27 6-45-5 43-7-38-5 43-7z"/>
-    <path fill="#378f81" opacity=".5" d="M314 130h124l-22 16 20 2-35 7 17 5-26 3-19-12-27 14-17-5 10-9-32-1 17-6zM460 147h180v33H538l23-4-78-2 18-5-49-11 19-4z"/>
+    <path fill="#4a70e9" opacity=".5" d="M314 130h124l-22 16 20 2-35 7 17 5-26 3-19-12-27 14-17-5 10-9-32-1 17-6zM460 147h180v33H538l23-4-78-2 18-5-49-11 19-4z"/>
     <!-- Tianjin Eye, on Yongle Bridge -->
     <g transform="translate(372 76)">
-      <circle r="54" fill="#d7f0e6" fill-opacity=".61" stroke="#196f67" stroke-width="2"/>
-      <circle r="59" stroke="#12675d" stroke-width="3"/>
+      <circle r="54" fill="#dde7f3" fill-opacity=".61" stroke="#2c51e0" stroke-width="2"/>
+      <circle r="59" stroke="#2549dc" stroke-width="3"/>
       <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
       <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
-      <path d="M-40 61 0 0l40 61M-26 64 0 0l26 64" stroke="#155e57" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M-40 61 0 0l40 61M-26 64 0 0l26 64" stroke="#2544c9" stroke-width="6" stroke-linejoin="round"/>
       <path d="M-40 61 0 0l40 61M-26 64 0 0l26 64" stroke="#ebd79c" stroke-width="2"/>
-      <circle r="9" fill="#16685d" stroke="#f6dcac" stroke-width="2"/>
+      <circle r="9" fill="#284bd9" stroke="#f6dcac" stroke-width="2"/>
       <circle r="4" fill="#f7bc82"/>
     </g>
-    <path fill="#135f56" d="M108 132h370v19h-24q-2-11-27-11t-28 11h-10q-2-11-19-11t-20 11h-10q-3-11-29-11t-29 11h-9q-4-11-29-11t-29 11h-10q-1-11-35-11t-38 11h-14z"/>
+    <path fill="#2444ce" d="M108 132h370v19h-24q-2-11-27-11t-28 11h-10q-2-11-19-11t-20 11h-10q-3-11-29-11t-29 11h-9q-4-11-29-11t-29 11h-10q-1-11-35-11t-38 11h-14z"/>
     <path stroke="#f4d89f" stroke-width="2" d="M110 134h358"/>
-    <path stroke="#266f64" stroke-width="4" stroke-dasharray="1.4 5" d="M110 130h368"/>
-    <path stroke="#285f58" d="M110 128h368"/>
+    <path stroke="#3655cf" stroke-width="4" stroke-dasharray="1.4 5" d="M110 130h368"/>
+    <path stroke="#344caf" d="M110 128h368"/>
     <!-- Tiled roofs and clock tower -->
     <use href="#wing" x="457" y="103"/>
     <use href="#wing" transform="translate(631 103) scale(-1 1)"/>
@@ -134,24 +134,24 @@
       <circle cy="18" r="3" fill="#ecaa62"/>
       <path fill="#8a473a" d="M-25 64h51v4h-51zM-22 95h44v4h-44z"/>
       <path stroke="#ffebc0" stroke-width="2" d="M-22 69h44M-22 95h44M-16 70v24m32-24v24M-16 100v39m32-39v39"/>
-      <circle cy="82" r="11" fill="#fff2cf" stroke="#28625a" stroke-width="2.7"/>
-      <path stroke="#194d48" stroke-width="2.2" stroke-linecap="round" d="M-5 78l5 4 6-5"/>
-      <path fill="#205c56" d="M-10 141v-15a10 10 0 0 1 20 0v15zM-10 102h5v9h-5zm8 0h4v9h-4zm7 0h5v9H5z"/>
+      <circle cy="82" r="11" fill="#fff2cf" stroke="#354eb5" stroke-width="2.7"/>
+      <path stroke="#243ba1" stroke-width="2.2" stroke-linecap="round" d="M-5 78l5 4 6-5"/>
+      <path fill="#2d47b5" d="M-10 141v-15a10 10 0 0 1 20 0v15zM-10 102h5v9h-5zm8 0h4v9h-4zm7 0h5v9H5z"/>
       <path stroke="#fbe8b5" stroke-width="2" d="M-11 140v-14a11 11 0 0 1 22 0v14M0 117v22"/>
     </g>
-    <g color="#197863">
+    <g color="#2e57e8">
       <use href="#grove" x="430" y="138"/>
       <use href="#grove" x="576" y="134"/>
     </g>
-    <path d="M424 149l61-11h155v15H486l-43 4z" fill="#0c665b"/>
+    <path d="M424 149l61-11h155v15H486l-43 4z" fill="#2047e3"/>
     <path d="M428 148l58-10h154" stroke="#f5d18f" stroke-width="2"/>
-    <path stroke="#c5ecd9" stroke-width="2" stroke-linecap="round" d="M134 153h43m-52 10h56m23 7h69m22-17h42m-8 18h38m-17-14h27m10 8h37m4-6h60m-29 10h67m41 3h37m-10-11h52m-320 16h74"/>
-    <path stroke="#378879" stroke-width="2" stroke-linecap="round" d="M118 174h83m11-12h28m28 4h36m82 6h75m-17-10h34m37 12h64"/>
+    <path stroke="#cedef3" stroke-width="2" stroke-linecap="round" d="M134 153h43m-52 10h56m23 7h69m22-17h42m-8 18h38m-17-14h27m10 8h37m4-6h60m-29 10h67m41 3h37m-10-11h52m-320 16h74"/>
+    <path stroke="#496ce0" stroke-width="2" stroke-linecap="round" d="M118 174h83m11-12h28m28 4h36m82 6h75m-17-10h34m37 12h64"/>
     <path stroke="#f4cf92" stroke-width="2" stroke-linecap="round" d="M507 158h42m-32 5h57m-35 5h17m-218-17h25m-6 12h15"/>
-    <path fill="#126c61" d="M230 156h52l-8 6h-37z"/>
+    <path fill="#264de4" d="M230 156h52l-8 6h-37z"/>
     <path fill="#fff3c8" d="M236 156l5-8h24l8 8z"/>
     <path stroke="#a44e37" stroke-width="3" d="M239 148h28"/>
-    <path stroke="#22675d" stroke-width="4" stroke-dasharray="5 2" d="M242 153h24"/>
-    <path d="M522 180q26-8 55-8 23-1 63-13v21z" fill="#0c665b"/>
+    <path stroke="#314fc6" stroke-width="4" stroke-dasharray="5 2" d="M242 153h24"/>
+    <path d="M522 180q26-8 55-8 23-1 63-13v21z" fill="#2047e3"/>
   </g>
 </svg>

@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="300" viewBox="0 0 600 300">
+  <title>时光智行 · 旅行明信片</title>
+  <style>.postcard {display:none} .postcard:target {display:inline} .postcard:target ~ .standard {display:none}</style>
+  <defs>
+    <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#668acf"/><stop offset=".45" stop-color="#ffba9b"/><stop offset=".74" stop-color="#ffdc98"/><stop offset="1" stop-color="#be7185"/></linearGradient>
+    <linearGradient id="summer" x2="0" y2="1"><stop stop-color="#589dde"/><stop offset=".57" stop-color="#d1e6fd"/><stop offset="1" stop-color="#8de1d8"/></linearGradient>
+    <linearGradient id="teal" x2="0" y2="1"><stop stop-color="#3ca2ae"/><stop offset=".6" stop-color="#e0eecd"/><stop offset="1" stop-color="#d6edab"/></linearGradient>
+    <linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#236db3"/><stop offset="1" stop-color="#76e8e4"/></linearGradient>
+    <linearGradient id="pine" x2="1" y2="1"><stop stop-color="#557c67"/><stop offset=".55" stop-color="#22575e"/><stop offset="1" stop-color="#16404f"/></linearGradient>
+    <linearGradient id="night" x2="0" y2="1"><stop stop-color="#544b7d"/><stop offset="1" stop-color="#202c50"/></linearGradient>
+    <pattern id="windows" patternUnits="userSpaceOnUse" width="12" height="18"><path fill="#ffd1a2" d="M0 0h3v5H0zM6 8h3v5H6z"/><path fill="#d99291" d="M6 0h3v5H6zM0 8h3v5H0z"/></pattern>
+    <path id="cloud" fill="#fff" d="M0 23q7-7 19-6Q27 0 43 10q13-24 32 2 14-4 20 6 19-1 29 5Z"/>
+    <path id="birds" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M0 4q8-3 12 4 5-8 13-7M31 16q6-2 9 3 5-6 12-5m-23 13q3-1 6 3 2-4 7-4"/>
+    <path id="trees" fill="currentColor" d="M0 46Q1 34 16 34Q17 19 31 20Q42 8 56 23Q69 20 72 34Q99 28 97 47Z"/>
+    <path id="glints" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M0 1h39m6 2h16m-29 8h-9m22 2h28M8 25h21m25 1h6m24-15h30m-4 9h57m-37-14h44m6 1h8"/>
+    <path id="mount" d="M0 166Q57 159 120 130Q169 110 223 47L239 45Q293 111 350 131Q421 153 500 166Z"/>
+    <path id="snow" fill="#fff6ec" d="m155 111 68-64 16-2 58 57-23-11 9 15-34-27 6 17-23-24-11 17-5-11-22 20 12-25Z"/>
+    <g id="boat">
+      <path fill="#fff" d="M19 0 18 42H0ZM22 9v31h19Z"/>
+      <path fill="#4a4555" d="m0 44 45-2-8 9H7Z"/>
+      <path d="m4 54 33-1" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <g class="postcard" id="city">
+    <path fill="url(#dusk)" d="M0 0h600v300H0z"/>
+    <circle fill="#fff4cc" cx="179" cy="113" r="53"/>
+    <use xlink:href="#cloud" transform="translate(82 107) scale(1.2 .65)" opacity=".5"/>
+    <use xlink:href="#cloud" transform="translate(463 31) scale(1.6 .7)" opacity=".45"/>
+    <g transform="translate(69 53) scale(.95)">
+      <use xlink:href="#mount" fill="#937a9a"/>
+      <use xlink:href="#snow"/>
+      <path d="M239 46Q287 115 382 143L286 169Z" fill="#50507b" opacity=".33"/>
+    </g>
+    <use xlink:href="#birds" color="#594274" x="325" y="60"/>
+    <path fill="#996d89" d="M0 159h24v13h30v-25h33v28h13v-9h37v29h16v-9h79v8h62v-31h21v18h14v-10h13v-20h32v19h52v-12h26v11h29v-23h14v23h10v-40h28v49h27v-56h26v48h14v110H0Z"/>
+    <g transform="translate(401 10)" fill="none" stroke="#bd4654">
+      <path stroke-width="3" d="M12 0v64"/>
+      <path stroke-width="5" d="M9 64 6 115Q5 168-31 231M15 64l4 51q1 53 37 116M-14 196q26-53 51 0"/>
+      <path stroke-width="2" d="M8 84l10 16-15 18 19 16-23 17 30 17-37 11m41 5-38-15 29-18-22-17 15-16-10-18 10-16M-6 166h36"/>
+      <path d="M5 24h14M3 63h18M-5 117h35m-38 49h40" stroke="#ffeecb" stroke-width="5"/>
+      <path d="M2 67h20m-29 55h38" stroke="#713651" stroke-width="5"/>
+    </g>
+    <path fill="#61547c" d="M0 153h33v-31h23v89h16v-39h60v28h57v-10h41v10h19v-33h35v46h32v-34h24v40h26v-17h80v-40h22v41h39v-38h63v-55h30v190H0Z"/>
+    <path id="skyline" fill="url(#night)" d="M0 190h45v-35h36v71h26v-36h22v26h23v-16h25v37h31v-41h45v37h54v-40h31v25h20v-9h29v11h53v-46h35v66h30v-90h28v51h29v-76h38v175H0Z"/>
+    <use xlink:href="#skyline" fill="url(#windows)" style="fill:url(#windows)" opacity=".25" transform="translate(0 3)"/>
+    <path fill="url(#windows)" d="M49 168h23v72H49zM215 205h32v42h-32zM313 201h16v36h-16zM445 181h26v49h-26zM513 159h12v83h-12zM567 139h28v103h-28z"/>
+    <path fill="#232c4b" d="M0 233h61v12h78v12h48v12h83v-26h62v20h71v-21h65v10h96v-18h36v66H0Z"/>
+    <path d="M0 282Q312 316 600 253" stroke="#e9a66f" stroke-width="4" fill="none"/>
+    <path d="M0 290Q312 320 600 261" stroke="#e76b62" stroke-width="2" fill="none"/>
+  </g>
+
+  <g class="postcard" id="coast">
+    <path fill="url(#summer)" d="M0 0h600v300H0z"/>
+    <use xlink:href="#cloud" x="89" y="70" opacity=".8"/>
+    <use xlink:href="#cloud" transform="translate(403 22) scale(1.65)" opacity=".8"/>
+    <use xlink:href="#birds" color="#34759b" x="243" y="63"/>
+    <path fill="#8abacf" d="M0 157 67 143l24 6 52-20 68 27 139-8 99-45 151 41v43H0Z"/>
+    <path fill="url(#ocean)" d="M0 155h600v145H0z"/>
+    <use xlink:href="#glints" color="#adf4ff" x="30" y="159" opacity=".65"/>
+    <use xlink:href="#glints" color="#fff" x="250" y="185" opacity=".7"/>
+    <use xlink:href="#glints" color="#f9ffec" x="181" y="253" opacity=".83"/>
+    <use xlink:href="#boat" transform="translate(120 143) scale(1.27)"/>
+    <use xlink:href="#boat" transform="translate(224 141) scale(.54)"/>
+    <path fill="#f9dfb4" stroke="#f3fdff" stroke-width="6" d="M630 156Q431 164 488 187C579 210 513 220 391 237Q202 249 224 324H631Z"/>
+    <path fill="#e8c28f" d="M600 218Q231 275 272 300H600Z"/>
+    <path fill="url(#pine)" d="M317 161Q377 145 407 108T478 100Q564 77 600 57V186Q509 159 317 161Z"/>
+    <path fill="#fffbec" d="m395 134 7-55h20l8 55Zm40-12V96h30v26z"/>
+    <path fill="#ea664d" d="M399 96h25l2 12h-29ZM395 82h33v-7l-16-12-17 12Zm36 16h39l-8-11h-21Z"/>
+    <use xlink:href="#trees" color="#1e6d63" x="482" y="107"/>
+    <use xlink:href="#trees" transform="translate(384 217) scale(2)" color="#397755"/>
+    <use xlink:href="#trees" transform="translate(296 238) scale(2)" color="#1d5f57"/>
+  </g>
+
+  <g class="postcard" id="peak">
+    <path fill="url(#summer)" d="M0 0h600v300H0z"/>
+    <circle fill="#fffcdb" cx="447" cy="87" r="46"/>
+    <use xlink:href="#cloud" transform="translate(59 53) scale(2 .8)" opacity=".7"/>
+    <use xlink:href="#cloud" x="365" y="95" opacity=".75"/>
+    <path fill="#6e93b8" d="M0 140 63 81l110 48 55-19 30 7 65-61 79 78 63-30 31 15 104-39v131H0Z"/>
+    <path fill="#376595" d="M0 133 40 99l86 40 28-25 23 6 65-74 77 71 34-31 30 36 42-9 58 46 117-44v86H0Z"/>
+    <path fill="#f8fdff" d="m174 123 68-77 77 71-29-17 20 35-51-53-7 15-11-25-31 42 8-20Zm131-49 18-18 31 31-16-6-12-9-12 14 5-14Zm15 46 33-34 30 36-30-19-10 18 1-13Z"/>
+    <path fill="#153e6c" d="m242 46 10 50 8-13 50 52-20-35 29 17 62 62-75 6Z" opacity=".5"/>
+    <path fill="#228f9e" d="M0 140Q136 183 316 160T600 127V203H0Z"/>
+    <path fill="url(#ocean)" d="M0 173h600v127H0z"/>
+    <path fill="#c1f4f2" opacity=".26" d="m175 178 68 70 68-70Z"/>
+    <use xlink:href="#glints" color="#d2f4ff" x="203" y="197"/>
+    <use xlink:href="#glints" color="#c8eefe" x="116" y="227"/>
+    <path fill="#ffcf70" d="M600 145Q404 170 442 203T109 300h491Z"/>
+    <path fill="#c98753" d="M600 166Q415 189 496 227Q518 257 208 300h392Z"/>
+    <path fill="url(#pine)" d="M0 164 157 184 65 195l65 15L0 229Z"/>
+    <use xlink:href="#birds" color="#214968" x="399" y="38"/>
+    <use xlink:href="#trees" color="#214455" transform="translate(418 212) scale(2.6)"/>
+  </g>
+
+  <g class="postcard" id="valley">
+    <path fill="url(#teal)" d="M0 0h600v300H0z"/>
+    <circle cx="232" cy="85" r="51" fill="#fff4bc"/>
+    <use xlink:href="#cloud" color="white" x="355" y="43" opacity=".76"/>
+    <use xlink:href="#birds" color="#296e69" x="292" y="60"/>
+    <path fill="#7bb9a4" d="M0 125Q61 80 139 126C225 158 255 41 331 117C378 164 429 19 501 94L600 121v106H0Z"/>
+    <path fill="#408e81" d="M0 84Q74 108 166 149T348 130Q410 77 481 132L600 70v143H0Z"/>
+    <path fill="#206865" d="M0 116Q116 206 229 152Q286 130 349 158Q450 188 600 114V248H0Z"/>
+    <path fill="#aec965" d="M0 207Q149 145 265 179Q430 201 600 153V300H0Z"/>
+    <path fill="#569d56" d="M0 165Q75 172 207 223Q310 253 450 196L600 191V300H0Z"/>
+    <path fill="#ecd46f" d="M600 169Q423 155 206 260L0 292v8h600Z"/>
+    <path fill="#fffae6" d="M372 179H409V205H372zM431 155h23v25h-23Z"/>
+    <path fill="#954640" d="m367 180 21-16 27 16Zm60-25 15-16 17 16Z"/>
+    <path fill="#48844d" d="M600 193Q474 205 306 300h294Z"/>
+    <path fill="#fff4c0" d="M378 190C58 242 584 194 222 300H167C595 197 5 248 378 190Z"/>
+    <path fill="url(#pine)" d="M0 216Q138 206 236 300H0Z"/>
+    <use xlink:href="#trees" color="#14464b" transform="translate(461 214) scale(2)"/>
+  </g>
+
+  <g class="standard" id="lake">
+    <path fill="url(#teal)" d="M0 0h600v300H0z"/>
+    <circle fill="#fff7c6" cx="372" cy="83" r="43"/>
+    <use xlink:href="#cloud" color="white" x="110" y="49" opacity=".66"/>
+    <use xlink:href="#birds" color="#16576d" x="282" y="63"/>
+    <path fill="#80bab1" d="M0 101Q62 67 183 142T340 124Q388 90 445 131Q529 100 600 92V180H0Z"/>
+    <path fill="#398e8e" d="M0 98Q102 161 196 131T340 146Q471 155 600 112V193H0Z"/>
+    <path fill="#156065" d="M0 130Q103 152 299 165Q504 119 600 135V204H0Z"/>
+    <path fill="#76bec0" d="M0 173h600v127H0z"/>
+    <use xlink:href="#glints" color="#d7ebe4" x="88" y="213"/>
+    <use xlink:href="#glints" color="#eefce7" x="288" y="191"/>
+    <use xlink:href="#glints" color="#d7eff0" x="363" y="260"/>
+    <path fill="#faf4da" d="M141 147V90h24v57Z"/>
+    <path fill="#135157" d="M152 62h2v14l21 12h-44l21-12Zm-4 32h10l22 11h-54Zm-4 15h18l23 14h-64Zm-4 17h26l24 15h-74Z"/>
+    <path fill="#eff3d6" d="M600 203H409q7-57 107-57 56 0 84 17Zm-161 0h141q-8-43-69-43t-72 43Z"/>
+    <use xlink:href="#boat" transform="translate(259 172) scale(1.35)"/>
+    <use xlink:href="#trees" color="#2f7561" transform="translate(475 206) scale(2.4)"/>
+    <use xlink:href="#trees" color="#1f5450" transform="translate(-27 200) scale(2.7)"/>
+  </g>
+</svg>

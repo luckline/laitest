@@ -454,7 +454,8 @@ function switchWorkspace(mode, options = {}) {
     if (frame && !frame.getAttribute("src")) frame.src = frame.dataset.src;
   }
   if (options.updateHash !== false) history.replaceState(null, "", next === "tools" ? "#tools" : next === "api" ? "#api" : next === "execution" ? "#web" : location.pathname + location.search);
-  if (options.scroll !== false && next === "design") document.querySelector(".usage-strip:not(.account-managed)")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Examples and review actions can open another work area from far down the page.
+  if (options.scroll !== false) window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function getExecutionTarget() {

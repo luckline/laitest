@@ -29,7 +29,9 @@
     <link rel="stylesheet" href="/css/api-testing.css?v=3" />
     <link rel="stylesheet" href="/css/api-testing-v2.css?v=2" />
     <link rel="stylesheet" href="/css/workspace-polish.css?v=2" />
-  </head>
+    <link rel="stylesheet" href="/css/ming-studio.css?v=1">
+  <link rel="stylesheet" href="/css/foundation.css?v=1">
+</head>
   <body class="app-page">
     <div class="app-shell">
       <header class="workspace-nav unified-nav" data-product="lingtest">
@@ -52,41 +54,16 @@
       <main class="ai-main">
         <section class="usage-strip" aria-label="使用额度"><div><span id="planLabel">FREE PLAN</span><b id="quotaSummary">今日免费额度加载中…</b><small id="quotaNote">游客每天可生成 5 次、执行 3 次</small></div><div class="usage-actions"><span id="generationQuota">生成 0/5</span><span id="executionQuota">执行 0/3</span><a id="accountLoginPrompt" href="/mingtest-login?return=%2Fmingtest">登录后次数翻倍</a><button id="openActivation" type="button">输入激活码</button><a href="/mingtest-pricing">查看专业版 →</a></div></section>
 
-        <section id="skill-download" class="skill-download" aria-labelledby="skill-download-title">
-          <div>
-            <h2 id="skill-download-title">AI 测试设计与验收 Skill</h2>
-            <p>复用需求评审、风险覆盖和验收证据的方法。包内附用例模板和示例。</p>
-          </div>
-          <a class="btn solid" href="/downloads/mingtest-test-design.zip" download>下载 Skill（ZIP）</a>
-        </section>
-
         <section class="composer-card" data-workspace-panel="design">
           <div class="composer-head">
-            <div><span class="step-number">TEST ANALYSIS &amp; DESIGN</span><h1>从需求分析到测试资产交付</h1><p>先识别需求缺口与业务风险，再设计覆盖模型和可执行用例，避免直接生成低质量用例。</p></div>
+            <div><span class="step-number"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c0 5.5 3.5 9 9 9-5.5 0-9 3.5-9 9 0-5.5-3.5-9-9-9 5.5 0 9-3.5 9-9ZM19 2v4m-2-2h4M5 18v4m-2-2h4"/></svg> AI 测试设计</span><h1>从需求分析到测试资产交付</h1><p>描述功能需求，生成风险分析、覆盖方案与可执行用例。</p></div>
             <div class="model-field"><label for="aiModel">生成模型</label><select id="aiModel" class="ai-select"><option value="deepseek" selected>DeepSeek</option><option value="qianwen">Qianwen</option><option value="gemini">Gemini</option></select></div>
           </div>
           <div class="generation-mode" role="radiogroup" aria-label="用例生成模式">
-            <label><input type="radio" name="generationMode" value="sketch" checked><span><b>快速生成</b><small>直接输入需求，适合快速分析与补测</small></span></label>
-            <label><input type="radio" name="generationMode" value="standard"><span><b>文档驱动</b><small>上传需求文档，适合完整评审与正式交付</small></span></label>
+            <label><input type="radio" name="generationMode" value="sketch" checked><span><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.4 2 4 14h7l-.4 8L20 10h-7z"/></svg><b>快速生成</b><small>输入文字，快速分析与补测</small></span></label>
+            <label><input type="radio" name="generationMode" value="standard"><span><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v12c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1V4c0-.6.4-1 1-1Zm7 0v6h6M9 13h6m-6 4h4"/></svg><b>文档驱动</b><small>上传需求文档，完整评审</small></span></label>
           </div>
-          <details class="skill-source">
-            <summary>测试体系与验收方法</summary>
-            <ol>
-              <li><strong>需求与风险</strong>。核对预期、前置条件和变更范围，记录待澄清项，按风险安排优先级。</li>
-              <li><strong>覆盖与用例</strong>。覆盖主流程、异常和边界，写清步骤、可观察预期及适用断言。</li>
-              <li><strong>执行与证据</strong>。在 Web 或 API 工作区执行适用用例，依据断言、日志或人工记录确认结果。缺少环境、数据或权限时记录阻塞原因。</li>
-              <li><strong>回归与交付</strong>。把结果关联到用例，保留每次运行的证据。修复后重新验证受影响的场景。</li>
-            </ol>
-          </details>
-          <details class="pipeline-advanced" id="pipelineAdvanced">
-            <summary><span><b>高级模式</b><small>分步运行六项测试技能，适合精细调试与正式评审</small></span><i aria-hidden="true">⌄</i></summary>
-            <div class="pipeline-advanced-body">
-              <div id="pipelineSteps" class="pipeline-steps" aria-label="六步技能流水线"><button type="button" data-pipeline-stage="spec" class="active"><b>01</b>需求验证</button><i>→</i><button type="button" data-pipeline-stage="risk"><b>02</b>风险计划</button><i>→</i><button type="button" data-pipeline-stage="split"><b>03</b>需求拆分</button><i>→</i><button type="button" data-pipeline-stage="dimensions"><b>04</b>覆盖设计</button><i>→</i><button type="button" data-pipeline-stage="cases"><b>05</b>详细用例</button><i>→</i><button type="button" data-pipeline-stage="delivery"><b>06</b>交付闭环</button></div>
-              <div class="pipeline-debug-bar"><div><small>分步调试</small><b id="currentSkillName">01 · 需求验证</b><span id="currentSkillMethod">检查完整性、一致性、歧义性与可测试性</span></div><button id="runCurrentSkill" type="button">运行当前技能 →</button></div>
-              <section id="pipelineSkillPanel" class="pipeline-skill-panel" hidden></section>
-            </div>
-          </details>
-          <div class="demo-scenarios"><span>可运行示例</span><button type="button" data-demo="content">页面内容验证</button><button type="button" data-demo="search">站内搜索</button><button type="button" data-demo="login">登录流程</button><small>选择后会自动填入测试地址和用例</small></div>
+          <div class="ms-input-head"><label for="aiPrompt">需求描述</label><div><button id="fillSample" class="btn ghost" type="button">使用示例</button><button id="clearPrompt" class="btn text" type="button">清空输入</button></div></div>
           <textarea
             id="aiPrompt"
             aria-label="原始需求或轻量需求文档"
@@ -102,13 +79,46 @@
               <textarea id="sddSpec" hidden aria-hidden="true"></textarea>
             </div>
           </div>
-          <details class="diff-context"><summary>可选：加入代码 Diff 影响面</summary><textarea id="codeDiff" placeholder="粘贴关键代码 diff、改动文件或影响模块；铭测会将其纳入风险评估。"></textarea></details>
-          <div class="ai-toolbar">
-            <div><button id="fillSample" class="btn ghost" type="button">使用示例</button><button id="clearPrompt" class="btn text" type="button">清空输入</button></div>
-            <button id="aiGo" class="btn solid generate" type="button"><span>一键运行完整流程</span><i>→</i></button>
+          <details class="diff-context"><summary><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 8-5 4 5 4m10-8 5 4-5 4M14 5l-4 14"/></svg> 加入代码 Diff <small>可选</small><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><textarea id="codeDiff" placeholder="粘贴关键代码 diff、改动文件或影响模块；铭测会将其纳入风险评估。"></textarea></details>
+          <details class="pipeline-advanced" id="pipelineAdvanced">
+            <summary><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3m4 0h11M3 12h10m4 0h4M3 18h5m4 0h9M10 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m7 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m-5 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg><span><b>高级模式</b><small>分步调试六项测试技能</small></span><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="pipeline-advanced-body">
+              <div id="pipelineSteps" class="pipeline-steps" aria-label="六步技能流水线"><button type="button" data-pipeline-stage="spec" class="active"><b>01</b>需求验证</button><i>→</i><button type="button" data-pipeline-stage="risk"><b>02</b>风险计划</button><i>→</i><button type="button" data-pipeline-stage="split"><b>03</b>需求拆分</button><i>→</i><button type="button" data-pipeline-stage="dimensions"><b>04</b>覆盖设计</button><i>→</i><button type="button" data-pipeline-stage="cases"><b>05</b>详细用例</button><i>→</i><button type="button" data-pipeline-stage="delivery"><b>06</b>交付闭环</button></div>
+              <div class="pipeline-debug-bar"><div><small>分步调试</small><b id="currentSkillName">01 · 需求验证</b><span id="currentSkillMethod">检查完整性、一致性、歧义性与可测试性</span></div><button id="runCurrentSkill" type="button">运行当前技能 →</button></div>
+              <section id="pipelineSkillPanel" class="pipeline-skill-panel" hidden></section>
+            </div>
+          </details>
+          <div class="ai-toolbar ms-run">
+            <p id="aiStatus" class="ai-status" role="status"><span class="status-dot"></span>准备就绪</p>
+            <button id="aiGo" class="btn solid generate" type="button"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c0 5.5 3.5 9 9 9-5.5 0-9 3.5-9 9 0-5.5-3.5-9-9-9 5.5 0 9-3.5 9-9ZM19 2v4m-2-2h4M5 18v4m-2-2h4"/></svg><span>一键运行完整流程</span></button>
           </div>
-          <p id="aiStatus" class="ai-status"><span class="status-dot"></span>准备就绪</p>
         </section>
+
+        <aside class="ms-rail" aria-label="示例与资料">
+          <section class="demo-scenarios" data-workspace-panel="design">
+            <h2><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 7 7 5-7 5zM22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z"/></svg>可运行示例</h2>
+            <p>选择示例后，自动载入用例并进入 Web 自动化。</p>
+            <button type="button" data-demo="content"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1Zm-1 5h18M6 6.5h.1m3 0h.1M9 14l2 2 4-4"/></svg>页面内容验证<svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            <button type="button" data-demo="search"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM16 16l5 5"/></svg>站内搜索<svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            <button type="button" data-demo="login"><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14q1 0 1 1v9q0 1-1 1H5q-1 0-1-1v-9q0-1 1-1Zm7 4v3"/></svg>登录流程<svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          </section>
+          <section id="skill-download" class="skill-download" aria-labelledby="skill-download-title">
+          <div><span class="ms-kicker">MINGTEST SKILL</span>
+            <h2 id="skill-download-title">AI 测试设计与验收 Skill</h2>
+            <p>下载需求评审与风险覆盖方法，内含用例模板和示例。</p>
+          </div>
+          <a class="btn solid" href="/downloads/mingtest-test-design.zip" download><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5m-13 5v4c0 1 .8 2 2 2h12q2 0 2-2v-4"/></svg>下载 Skill（ZIP）</a>
+        </section>
+          <details class="skill-source">
+            <summary><svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>测试体系与验收方法<svg class="ms-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ol>
+              <li><strong>需求与风险</strong>。核对预期、前置条件和变更范围，记录待澄清项，按风险安排优先级。</li>
+              <li><strong>覆盖与用例</strong>。覆盖主流程、异常和边界，写清步骤、可观察预期及适用断言。</li>
+              <li><strong>执行与证据</strong>。在 Web 或 API 工作区执行适用用例，依据断言、日志或人工记录确认结果。缺少环境、数据或权限时记录阻塞原因。</li>
+              <li><strong>回归与交付</strong>。把结果关联到用例，保留每次运行的证据。修复后重新验证受影响的场景。</li>
+            </ol>
+          </details>
+        </aside>
 
         <section class="result-card" data-workspace-panel="design">
           <div class="ai-out-head">
@@ -145,7 +155,7 @@
           <div class="api-testing-layout">
             <aside class="api-projects"><div class="api-section-title"><div><small>PROJECTS</small><b>测试项目</b></div><button id="apiAddProject" type="button" aria-label="新建项目">＋</button></div><div id="apiProjectList" class="api-project-list"><p>登录后加载项目</p></div></aside>
             <div class="api-console">
-              <div id="apiProjectEmpty" class="workspace-empty"><span>⌘</span><b>请从左侧选择一个测试项目</b><p>还没有项目时，点击左侧“＋”创建；选中后即可管理环境、用例、套件和报告。</p></div>
+              <div id="apiProjectEmpty" class="workspace-empty"><span>⌘</span><b>请选择一个测试项目</b><p>点击“＋”新建项目，即可管理环境、用例、套件和报告。</p></div>
               <div id="apiProjectPanel" hidden>
                 <header class="api-project-head"><div><small>ACTIVE PROJECT</small><h3 id="apiProjectName">接口测试项目</h3><p id="apiProjectDescription"></p></div><div class="api-project-actions"><button id="apiRefresh" class="btn text" type="button">刷新</button><button id="apiEditProject" class="btn text" type="button">编辑项目</button></div></header>
                 <nav class="api-tabs" aria-label="接口测试功能"><button class="active" data-api-tab="environments" type="button">环境</button><button data-api-tab="cases" type="button">用例</button><button data-api-tab="suites" type="button">套件</button><button data-api-tab="runs" type="button">报告</button></nav>
@@ -177,9 +187,9 @@
     <dialog id="apiRunDialog" class="api-editor-dialog api-run-dialog"><div class="api-dialog-head"><div><span class="step-number">RUN REPORT</span><h3 id="apiRunTitle">执行报告</h3></div><button id="apiRunClose" type="button" aria-label="关闭">×</button></div><div id="apiRunContent"></div></dialog>
 
     <script src="/vendor/xlsx/xlsx.full.min.js?v=0.20.3"></script>
-    <script src="/product-nav.js?v=9"></script>
+    <script src="/product-nav.js?v=10"></script>
     <script src="/lingtest-account.js?v=5"></script>
-    <script src="/app.js?v=workspace-menu-2.1"></script>
+    <script src="/app.js?v=workspace-menu-2.2"></script>
     <script src="/api-testing.js?v=5"></script>
   <script defer src="/site-analytics.js"></script><script defer src="/_vercel/insights/script.js"></script>
 </body>

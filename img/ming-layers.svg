@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 350" fill="none">
+ <defs>
+  <linearGradient id="face" x1=".8" y1=".1" x2=".3" y2="1">
+   <stop stop-color="#fff"/><stop offset=".45" stop-color="#dbe8ff"/><stop offset="1" stop-color="#92adff"/>
+  </linearGradient>
+  <linearGradient id="side">
+   <stop stop-color="#f0f7ff"/><stop offset=".47" stop-color="#81a4ff"/><stop offset=".51" stop-color="#f3fcff"/><stop offset=".67" stop-color="#6887f2"/><stop offset="1" stop-color="#aecaff"/>
+  </linearGradient>
+  <linearGradient id="blue" x1=".28" x2=".55" y2="1">
+   <stop stop-color="#829dff"/><stop offset=".65" stop-color="#315cf4"/><stop offset="1" stop-color="#1634c3"/>
+  </linearGradient>
+  <linearGradient id="edge">
+   <stop stop-color="#678cff"/><stop offset=".46" stop-color="#1938c4"/><stop offset=".5" stop-color="#547afc"/><stop offset=".61" stop-color="#162caa"/><stop offset="1" stop-color="#3457f4"/>
+  </linearGradient>
+  <path id="top" d="M181 30q19-10 38 0l125 64q20 11 0 22l-125 67q-19 10-38 0L56 116q-20-11 0-22z"/>
+  <path id="wall" d="M46 105v17q0 6 10 11l125 67q19 10 38 0l125-67q10-5 10-11v-17"/>
+  <g id="plate">
+   <use href="#wall" fill="url(#side)" stroke="#c0d7ff"/>
+   <use href="#top" fill="url(#face)" stroke="#fff" stroke-width="2"/>
+   <path d="m264 166 24-13m7-4 10-5" stroke="white" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+  <g id="shine" fill="white"><path d="M0-16Q1 -1 14 0 1 1 0 16-1 1-14 0-1-1 0-16"/></g>
+ </defs>
+ <path d="M19 167 193 77a16 16 0 0 1 14 0l174 90q14 7 0 14L207 275a16 16 0 0 1-14 0L19 181q-14-7 0-14Z" stroke="#ccdcff" stroke-dasharray="4 5" opacity=".75" transform="translate(0 64)"/>
+ <use href="#plate" y="108" opacity=".86"/>
+ <use href="#plate" y="54"/>
+ <g transform="translate(0 4)">
+  <use href="#wall" fill="url(#edge)" stroke="#547cff"/>
+  <use href="#top" fill="url(#blue)" stroke="#bad3ff" stroke-width="2"/>
+  <use href="#top" transform="translate(18 9) scale(.91)" stroke="#fff" stroke-opacity=".3"/>
+  <g transform="matrix(1 .52 -1 .52 200 105)">
+   <rect x="-56" y="-56" height="112" width="112" rx="30" fill="#1d39be" opacity=".52" transform="translate(6 6)"/>
+   <rect x="-56" y="-56" height="112" width="112" rx="30" fill="url(#face)" stroke="white" stroke-width="2"/>
+   <path d="M-19 18 7 21 0-33" stroke="#2149dd" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+ </g>
+ <use href="#shine" x="70" y="51"/><use href="#shine" x="347" y="243"/>
+ <circle cx="322" cy="46" r="10" fill="url(#face)"/><circle cx="50" cy="264" r="13" fill="url(#blue)" stroke="#a6cbff"/>
+</svg>
