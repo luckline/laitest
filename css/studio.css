@@ -41,7 +41,8 @@ h2{font-size:clamp(28px,2.55vw,38px);letter-spacing:-.045em}
 .filter button[aria-pressed=true]{background:var(--ll-ink);color:white}
 .product-grid,.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:21px}
 .product{--dye:#3353f2;--wash:#e7edff;position:relative;display:flex;flex-direction:column;border:1px solid #e1e6f1;border-radius:22px;background:linear-gradient(153deg,var(--wash),transparent 65%),white;padding:24px 28px 23px;box-shadow:0 4px 12px #1f3a7004;transition:box-shadow .24s,transform .24s,border-color .24s}
-#timelens{--dye:#00745f;--wash:#dff6f2}
+#timelens{--dye:#005442;--wash:#e1f4e9}
+#timelens .product-art{border-radius:21px;margin:1px 0 19px;box-shadow:0 5px 12px #00544218}
 #jmfood{--dye:#bd490e;--wash:#ffeedf}
 #liangdian{--dye:#7641d4;--wash:#f0e9ff}
 #sanxing{--dye:#a96000;--wash:#fff5d5}
@@ -64,14 +65,14 @@ h2{font-size:clamp(28px,2.55vw,38px);letter-spacing:-.045em}
 }
 dialog{width:min(950px,94vw);border:0;border-radius:20px;padding:0;color:inherit;overscroll-behavior:contain}
 body:has(dialog[open]){overflow:hidden}
-dialog:has(#sanxing-qr:not([hidden])){width:min(390px,94vw)}
+dialog:has(.miniapp-preview:not([hidden])){width:min(390px,94vw)}
 dialog::backdrop{background:#0b16377a;backdrop-filter:blur(5px)}
 .dialog-head,figcaption{padding:12px 20px;background:white;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .dialog-head{position:sticky;top:0;border-bottom:1px solid var(--ll-line)}
 .dialog-head button{display:grid;place-items:center;width:40px;height:40px;background:#f5f7fc;border-radius:12px}
 figure img{display:block;max-width:100%;height:auto;margin:auto}
 figcaption{font-size:13px;color:var(--ll-muted)}
-#sanxing-qr figcaption{justify-content:center;padding:8px 12px 24px}
+.miniapp-preview figcaption{justify-content:center;padding:8px 12px 24px}
 .showcase,.profile,.contact-area{display:grid;grid-template-columns:4fr 5fr;gap:10%;align-items:center}
 .showcase,.posts{border-bottom:1px solid var(--ll-line)}
 .case-intro h2,.contact-intro h2,.profile h2{margin-bottom:16px}
@@ -152,6 +153,7 @@ details[open] summary:after{content:"−";color:var(--ll-brand)}
  .filter button{font-size:13px;padding:7px 13px}
  .product{padding:21px 22px}
  .product-art{width:70px;height:65px;margin-bottom:10px}
+ #timelens .product-art{width:60px;height:60px;margin:0 0 11px;border-radius:17px}
  .product h3{font-size:22px}
  .product-actions{gap:17px;font-size:14px;padding-top:15px}
  .product-actions>:not(.product-entry){min-height:40px;display:flex;align-items:center}

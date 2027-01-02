@@ -93,7 +93,7 @@ def _server_content(trip: dict, records: list[dict]) -> str:
     return (
         f'<article class="route-seo-article">'
         f'<section class="route-hero" style="--cover:url(\'{cover}\')"><div>'
-        f'<span class="route-kicker">时光智行目的地路线</span><h1>{title}</h1><p>{destination} · {date}</p></div></section>'
+        f'<span class="route-kicker">圈圈足迹 · 旅行路线</span><h1>{title}</h1><p>{destination} · {date}</p></div></section>'
         f'<section class="route-summary"><span class="eyebrow">ROUTE STORY</span><h2>{destination}旅行路线亮点</h2>'
         f'<p>{summary}</p><div class="route-summary-footer"><span class="route-budget">{budget}</span></div></section>'
         f'<div class="route-section-head"><div><span class="eyebrow">DAY BY DAY</span><h2>{destination}逐日行程</h2></div>'
@@ -133,8 +133,8 @@ def _structured_data(trip: dict, records: list[dict], url: str, image: str, summ
                 "image": [image],
                 "datePublished": str(trip.get("created_at") or trip.get("createdAt") or "")[:10] or None,
                 "dateModified": str(trip.get("updated_at") or trip.get("updatedAt") or "")[:10] or None,
-                "author": {"@type": "Organization", "name": "时光智行 TimeLens"},
-                "publisher": {"@type": "Organization", "name": "时光智行 TimeLens", "url": SITE_BASE},
+                "author": {"@type": "Organization", "name": "圈圈足迹"},
+                "publisher": {"@type": "Organization", "name": "圈圈足迹", "url": SITE_BASE},
                 "mainEntityOfPage": url,
                 "about": {"@type": "Place", "name": destination},
                 "hasPart": {"@type": "ItemList", "name": f"{destination}逐日行程", "itemListElement": itinerary},
@@ -142,7 +142,7 @@ def _structured_data(trip: dict, records: list[dict], url: str, image: str, summ
             {
                 "@type": "BreadcrumbList",
                 "itemListElement": [
-                    {"@type": "ListItem", "position": 1, "name": "时光智行", "item": f"{SITE_BASE}/timelens"},
+                    {"@type": "ListItem", "position": 1, "name": "圈圈足迹", "item": f"{SITE_BASE}/timelens"},
                     {"@type": "ListItem", "position": 2, "name": f"{destination}旅行路线", "item": url},
                 ],
             },
@@ -165,7 +165,7 @@ def share_page(route_id: str = "") -> Response:
     if not route_id or not trip:
         return Response(
             '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
-            '<title>路线不存在 · 时光智行</title></head><body><h1>路线不存在</h1><p><a href="/timelens">返回路线广场</a></p></body></html>',
+            '<title>路线不存在 · 圈圈足迹</title></head><body><h1>路线不存在</h1><p><a href="/timelens">返回路线广场</a></p></body></html>',
             status=404,
             content_type="text/html; charset=utf-8",
         )
@@ -179,16 +179,16 @@ def share_page(route_id: str = "") -> Response:
     path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "timelens-route.html")
     with open(path, "r", encoding="utf-8") as f:
         page = f.read()
-    page_title = f"{title}｜{destination}旅游攻略与逐日路线 · 时光智行"
-    page = page.replace("<title>路线详情 · 时光智行</title>", f"<title>{html.escape(page_title)}</title>")
-    page = page.replace('<meta name="description" content="查看并分享时光智行旅行路线合集。">', _meta("description", summary))
-    page = page.replace('<meta property="og:title" content="路线详情 · 时光智行">', _meta("og:title", page_title, prop=True))
-    page = page.replace('<meta property="og:description" content="查看完整逐日路线，扫码收藏并继续规划旅程。">', _meta("og:description", summary, prop=True))
+    page_title = f"{title}｜{destination}旅游攻略与逐日路线 · 圈圈足迹"
+    page = page.replace("<title>路线详情 · 圈圈足迹</title>", f"<title>{html.escape(page_title)}</title>")
+    page = page.replace('<meta name="description" content="查看并分享圈圈足迹旅行路线合集。">', _meta("description", summary))
+    page = page.replace('<meta property="og:title" content="路线详情 · 圈圈足迹">', _meta("og:title", page_title, prop=True))
+    page = page.replace('<meta property="og:description" content="查看逐日路线，打开圈圈足迹小程序记录沿途轨迹。">', _meta("og:description", summary, prop=True))
     page = page.replace('<meta property="og:image" content="https://laitest.tech/img/timelens-route-fallback.jpg">', _meta("og:image", image, prop=True))
     extras = "".join([
         _meta("robots", "index,follow,max-image-preview:large"),
         _meta("og:type", "article", prop=True), _meta("og:url", url, prop=True),
-        _meta("og:site_name", "时光智行 TimeLens", prop=True), _meta("twitter:title", page_title),
+        _meta("og:site_name", "圈圈足迹", prop=True), _meta("twitter:title", page_title),
         _meta("twitter:description", summary), _meta("twitter:image", image),
         f'<link rel="canonical" href="{html.escape(url, quote=True)}">',
         f'<script type="application/ld+json">{_structured_data(trip, records, url, image, summary)}</script>',

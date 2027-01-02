@@ -16,13 +16,21 @@ class TimeLensSeoTest(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("<h1>西湖城市漫游周末线</h1>", page)
+        self.assertIn('property="og:site_name" content="圈圈足迹"', page)
+        self.assertIn('property="og:title" content="西湖城市漫游周末线｜杭州旅游攻略与逐日路线 · 圈圈足迹"', page)
+        self.assertIn('property="og:description" content="杭州旅游攻略', page)
+        self.assertIn('alt="圈圈足迹微信小程序码"', page)
         self.assertIn('rel="canonical" href="https://laitest.tech/travel/hangzhou"', page)
         self.assertIn('name="robots" content="index,follow,max-image-preview:large"', page)
         self.assertNotIn("正在加载路线", page)
 
         match = re.search(r'<script type="application/ld\+json">(.*?)</script>', page)
         self.assertIsNotNone(match)
-        self.assertEqual(json.loads(match.group(1))["@context"], "https://schema.org")
+        schema = json.loads(match.group(1))
+        self.assertEqual(schema["@context"], "https://schema.org")
+        article, breadcrumb = schema["@graph"]
+        self.assertEqual(article["publisher"]["name"], "圈圈足迹")
+        self.assertEqual(breadcrumb["itemListElement"][0]["name"], "圈圈足迹")
 
     def test_missing_route_is_a_real_404(self):
         response = self.client.get("/travel/does-not-exist")

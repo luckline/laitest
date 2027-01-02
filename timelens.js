@@ -67,9 +67,110 @@ function card(x) {
 content.addEventListener('error',event=>{
   if (event.target.matches?.('.cover > img')) event.target.remove();
 }, true);
-async function renderExplore(){const filter=state.destinationFilter;content.innerHTML=`<div class="hero"><div><span class="eyebrow">TIMELENS &nbsp; / &nbsp; EXPLORE</span><h1>下一站，想去哪儿？</h1><p>发现旅行路线，让 AI 按你的时间和预算安排行程。</p><button id="heroCreate">开始规划旅程 <svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></div></div><div class="section-head"><div id="routeHeading"><h2>${filter?esc(filter.name)+'旅行路线':'精选旅行路线'}</h2><p>${filter?'包含该目的地下所有地区的公开路线':'从城市漫步到长途自驾，找找下一次出发的灵感。'}</p></div><div class="route-filter-actions"><button class="ghost" id="destinationFilterBtn"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M4 8h3m4 0h9M4 16h9m4 0h3M11 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm6 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg><span>${filter?esc(filter.name):'按目的地筛选'}</span></button>${filter?'<button class="text-button" id="clearDestinationFilter">清除</button>':''}</div></div><div class="cards" id="routeCards">${filter?'<div class="empty">正在加载目的地路线…</div>':guides.map(card).join('')}</div>`;$('#heroCreate').onclick=openTripModal;$('#destinationFilterBtn').onclick=openRouteDestinationFilter;$('#clearDestinationFilter')?.addEventListener('click',()=>{state.destinationFilter=null;renderExplore()});try{const query=filter?`?destinationCode=${encodeURIComponent(filter.code)}`:'';const d=await api('/api/trips/public'+query);state.publicTrips=arrayOf(d,['trips','publicTrips','routeCollections','list','items']);if(state.publicTrips.length)$('#routeCards').innerHTML=state.publicTrips.map(card).join('');else if(filter)$('#routeCards').innerHTML=`<div class="empty"><h2>${esc(filter.name)}暂时没有公开路线</h2><p>可以先创建一条计划，旅行后分享给更多人。</p><button class="primary" id="emptyFilterCreate">创建计划</button></div>`;$('#emptyFilterCreate')?.addEventListener('click',()=>openTripModal({city:filter?.name||'',destinationCode:filter?.code||''}))}catch(e){console.info('使用内置精选路线：',e.message);const heading=$('#routeHeading');if(heading)heading.insertAdjacentHTML('beforeend',`<p class="inline-warning">云端路线暂时不可用，当前展示时光智行内置精选路线。</p>`);if(filter)$('#routeCards').innerHTML='<div class="empty">目的地路线加载失败，请稍后重试。</div>'}}
-async function searchPublicRoutes(keyword){const q=String(keyword||'').trim();if(!q)return;const cards=$('#routeCards'),heading=$('#routeHeading');cards.innerHTML='<div class="empty">正在搜索值得出发的路线…</div>';heading.innerHTML=`<h2>“${esc(q)}”的路线</h2><p>正在查询公开路线合集</p>`;try{const d=await api('/api/trips/public?keyword='+encodeURIComponent(q));const results=arrayOf(d,['trips','publicTrips','routeCollections','list','items']);state.publicTrips=results;if(results.length){cards.innerHTML=results.map(card).join('');heading.innerHTML=`<h2>“${esc(q)}”的路线</h2><p>找到 ${results.length} 条公开路线 · <button class="text-button" id="clearSearch">查看全部</button></p>`}else{cards.innerHTML=`<div class="empty"><h2>还没有找到“${esc(q)}”</h2><p>换一个城市、景点或路线关键词试试。</p><button class="primary" id="searchAgain">重新搜索</button></div>`;heading.innerHTML='<h2>搜索结果</h2><p>没有匹配的公开路线</p>'}$('#clearSearch')?.addEventListener('click',()=>renderExplore());$('#searchAgain')?.addEventListener('click',openSearchModal)}catch(e){const fallback=guides.filter(x=>`${x.city} ${x.title} ${x.summary} ${(x.tags||[]).join(' ')}`.includes(q));cards.innerHTML=fallback.length?fallback.map(card).join(''):`<div class="empty"><h2>搜索暂时不可用</h2><p>${esc(e.message)}</p></div>`;heading.innerHTML=`<h2>“${esc(q)}”的路线</h2><p>当前展示本地匹配结果</p>`}}
-function openSearchModal(){showModal(`<h2>搜索目的地</h2><p>输入城市、景点或路线关键词，查找公开旅行路线。</p><div class="field"><label>目的地或关键词</label><input name="keyword" required autofocus placeholder="例如：新疆、杭州、西湖"></div><div class="modal-actions"><button type="button" id="searchCancel">取消</button><button class="primary">搜索路线</button></div>`,(f,m)=>{const q=String(f.get('keyword')||'').trim();if(!q)return;m.close();searchPublicRoutes(q)});$('#searchCancel').onclick=()=>$('#modal').close()}
+// Selected stops from the mini program’s classic routes. These are trip ideas, not navigation tracks.
+const classicLoops = [
+  {title:'青甘大环线', area:'青海 · 甘肃', mode:'自驾', art:'peak', featured:true,
+    stops:['西宁','青海湖','茶卡镇','德令哈','大柴旦','敦煌','嘉峪关','张掖','祁连','门源']},
+  {title:'西湖环湖徒步环线', area:'浙江 · 杭州', mode:'徒步', art:'lake', featured:true,
+    stops:['断桥','白堤','西泠桥','苏堤','雷峰塔附近','柳浪闻莺附近','湖滨一公园']},
+  {title:'呼伦贝尔草原环线', area:'内蒙古', mode:'自驾', art:'valley', featured:true,
+    stops:['海拉尔','莫尔格勒河','额尔古纳','恩和','室韦','黑山头','满洲里','呼伦湖']},
+  {title:'洱海环线', area:'云南 · 大理', mode:'自驾', art:'coast',
+    stops:['大理古城南门','喜洲古镇','上关镇','双廊古镇','挖色镇','海东镇','下关街道']},
+  {title:'野鸭湖西南湿地小环', area:'北京 · 延庆', mode:'徒步', art:'valley',
+    stops:['湿地步道东侧岔口','西南侧步道岔口','西侧步道转弯处','北侧步道交汇处']},
+  {title:'玄武湖环湖徒步环线', area:'江苏 · 南京', mode:'徒步', art:'coast',
+    stops:['玄武门','明城墙沿线','太平门附近','十里桥','翠洲门附近','南京站南广场附近','和平桥']}
+];
+const exploreIntro = $('#exploreIntro');
+function loopCard(loop) {
+  return `<button type="button" class="loop-card" data-loop="${classicLoops.indexOf(loop)}" aria-haspopup="dialog">
+    <img class="loop-art" src="/img/timelens-postcards.svg#${loop.art}" alt="">
+    <span class="loop-mode"><img src="/img/timelens/mode-${loop.mode==='自驾'?'drive':'walk'}.svg" width="16" height="16" alt="">${loop.mode}</span>
+    <span class="loop-caption"><small>${loop.area}</small><b>${loop.title}</b></span>
+    <svg class="tl-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+  </button>`;
+}
+function showLoops(mode) {
+  const loops=classicLoops.filter(loop=>mode==='精选'?loop.featured:loop.mode===mode);
+  exploreIntro.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
+  const cards=exploreIntro.querySelector('#loopCards');
+  cards.innerHTML=loops.map(loopCard).join('');
+  cards.scrollLeft=0;
+}
+exploreIntro.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>showLoops(button.dataset.mode));
+showLoops('精选');
+content.addEventListener('click', event=>{
+  const button=event.target.closest('[data-loop]');
+  if(!button)return;
+  const loop=classicLoops[button.dataset.loop];
+  const itinerary=[...loop.stops,loop.stops[0]].join(' → ');
+  showModal(`<span class="eyebrow">${loop.mode} · ${loop.area}</span><h2>${loop.title}</h2>
+    <b>主要站点</b><p class="loop-stops">${itinerary}</p>
+    <p>在圈圈足迹小程序里选择这条环线，点「出发」记录自己的轨迹。</p>
+    <div class="modal-actions">
+      <button value="cancel">关闭</button>
+      <button type="button" id="planLoop">创建计划</button>
+      <button class="primary" data-event="scan_miniapp">查看小程序码</button>
+    </div>`,(_,dialog)=>{
+      dialog.close();
+      miniappModal.showModal();
+    });
+  $('#planLoop').onclick=()=>{
+    $('#modal').close();
+    openTripModal({city:loop.area,summary:`${loop.title}（${loop.mode}）\n${itinerary}`});
+  };
+});
+
+async function renderExplore(keyword='') {
+  const filter=state.destinationFilter;
+  const search=keyword||filter?.name;
+  const title=keyword?`“${keyword}”的路线`:filter?`${filter.name}旅行路线`:'精选旅行路线';
+  const matches=keyword?classicLoops.filter(loop=>['经典环线',loop.title,loop.area,loop.mode,...loop.stops].some(text=>text.includes(keyword))):[];
+  content.replaceChildren();
+  if(!search)content.append(exploreIntro);
+  content.insertAdjacentHTML('beforeend',`
+    <div class="section-head">
+      <div id="routeHeading"><h2>${esc(title)}</h2><p>${keyword?'按城市、景点或路线名称搜索':filter?'包含该目的地下所有地区的公开路线':'从城市漫步到长途自驾，找找下一次出发的灵感。'}</p></div>
+      <div class="route-filter-actions">
+        <button class="ghost" id="destinationFilterBtn"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M4 8h3m4 0h9M4 16h9m4 0h3M11 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm6 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z"/></svg><span>${filter?esc(filter.name):'按目的地筛选'}</span></button>
+        ${search?'<button class="text-button" id="clearDestinationFilter">清除</button>':''}
+      </div>
+    </div>
+    ${matches.length?`<div class="loop-cards search-loops">${matches.map(loopCard).join('')}</div>`:''}
+    <div class="cards" id="routeCards">${search?'<div class="empty">正在加载路线…</div>':guides.map(card).join('')}</div>`);
+  $('#destinationFilterBtn').onclick=openRouteDestinationFilter;
+  $('#clearDestinationFilter')?.addEventListener('click',()=>{state.destinationFilter=null;renderExplore()});
+  const cards=$('#routeCards');
+  const heading=$('#routeHeading p');
+  const query=keyword?'?keyword='+encodeURIComponent(keyword):filter?'?destinationCode='+encodeURIComponent(filter.code):'';
+  let trips=[];
+  try {
+    const data=await api('/api/trips/public'+query);
+    // A more recent search or a page change replaces this set of cards.
+    if(!cards.isConnected)return;
+    trips=arrayOf(data,['trips','publicTrips','routeCollections','list','items']);
+    state.publicTrips=trips;
+  } catch(error) {
+    if(!cards.isConnected)return;
+    if(filter){
+      cards.innerHTML='<div class="empty">目的地路线加载失败，请稍后重试。</div>';
+      return;
+    }
+    heading.textContent='云端路线暂时不可用，当前展示圈圈足迹内置路线。';
+    trips=guides.filter(x=>[x.city,x.title,x.summary,...x.tags].some(text=>text.includes(keyword)));
+  }
+  if(trips.length)cards.innerHTML=trips.map(card).join('');
+  else if(matches.length)cards.remove();
+  else if(keyword){
+    cards.innerHTML='<div class="empty"><h2>未找到相关路线</h2><p>换一个城市、景点或路线关键词试试。</p><button class="primary" id="searchAgain">重新搜索</button></div>';
+    $('#searchAgain').onclick=openSearchModal;
+  }else if(filter){
+    cards.innerHTML=`<div class="empty"><h2>${esc(filter.name)}暂时没有公开路线</h2><p>可以先创建一份旅行计划。</p><button class="primary" id="emptyFilterCreate">创建计划</button></div>`;
+    $('#emptyFilterCreate').onclick=()=>openTripModal({city:filter.name,destinationCode:filter.code});
+  }
+}
+function openSearchModal(){showModal(`<h2>搜索目的地</h2><p>输入城市、景点或路线关键词，查找经典环线和公开旅行路线。</p><div class="field"><label>目的地或关键词</label><input name="keyword" required autofocus placeholder="例如：新疆、杭州、西湖"></div><div class="modal-actions"><button type="button" id="searchCancel">取消</button><button class="primary">搜索路线</button></div>`,(f,m)=>{const q=String(f.get('keyword')||'').trim();if(!q)return;m.close();state.destinationFilter=null;navigate('explore',q)});$('#searchCancel').onclick=()=>$('#modal').close()}
 function renderWorkspace(){const t=active();if(!t){content.innerHTML=`<div class="empty"><h2>从一个目的地开始</h2><p>创建计划后，可在这里生成 AI 路线、管理清单并记录旅程。</p><button class="primary" id="emptyCreate">创建第一个计划</button></div>`;$('#emptyCreate').onclick=openTripModal;return}if(!state.token&&String(t.id).startsWith('trip-')){addLocalDefaultChecklist(t.id);persist()}if(state.token&&checklistLoadedTrip!==String(t.id))loadChecklist(t.id);const recs=state.records.filter(r=>String(r.tripId)===String(t.id)),tripChecks=state.checklist.filter(i=>!i.tripId||String(i.tripId)===String(t.id)),done=tripChecks.filter(i=>i.done).length;content.innerHTML=`<div class="workspace-head"><div><span class="eyebrow">CURRENT JOURNEY</span><h1>${esc(t.title||t.destination+'之旅')}</h1><p>${esc(t.startDate)} — ${esc(t.endDate)} · ${esc(t.companionLabel||'自在出发')} · ${esc(t.rhythmLabel||'经典平衡')}</p></div><div class="metrics"><div><b>${recs.length}</b><small>旅行记录</small></div><div><b>${done}/${tripChecks.length}</b><small>清单进度</small></div><div><b>${state.markers.length}</b><small>足迹点位</small></div></div></div><div class="tabs"><button data-tab="plan">规划</button><button data-tab="checklist">出发清单</button><button data-tab="records">单日记录</button><button data-tab="collection">路线合集</button></div><div id="tabPanel"></div>`;document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===state.tab);b.onclick=()=>{state.tab=b.dataset.tab;renderWorkspace()}});renderTab(t,recs)}
 function renderPlanRecord(record,saveState=''){
   const out=$('#aiResult');if(!out||!record)return;
@@ -106,19 +207,69 @@ async function generatePlan(t){
   }catch(e){const message=e?.message||'路线生成失败，请稍后重试';out.innerHTML=`<div class="inline-error" role="alert">${esc(message)}</div>`;toast(message)}finally{btn.disabled=false;btn.textContent='重新生成'}
 }
 function markerCoords(m){const lat=Number(m.latitude||m.lat),lng=Number(m.longitude||m.lng||m.lon);if(lat&&lng)return[lat,lng];const city=String(m.city||m.name||'').replace(/[市区县]$/,'');return cityCoords[city]||null}
-async function loadFootprintSummary(){if(!state.token)return;try{const d=await api('/api/markers/summary');state.footprintSummary=d.data||null;if(state.page==='footprints')renderFootprints()}catch(e){console.info('足迹聚合暂不可用：',e.message)}}
+async function loadFootprintSummary(){if(!state.token)return;try{const d=await api('/api/markers/summary');state.footprintSummary=d.data||null;if(state.footprintSummary&&state.page==='footprints')renderFootprints()}catch(e){console.info('足迹聚合暂不可用：',e.message)}}
 async function loadFootprintDestinationIndex(){if(destinationIndexCache)return;try{const d=await api('/api/destinations?scene=marker&format=list'),items=arrayOf(d);destinationIndexCache=new Map(items.map(x=>[x.code,x]));let changed=false;state.markers.forEach(m=>{const code=m.destinationCode||m.destination_code,item=destinationIndexCache.get(code);if(!item)return;if(!m.destinationName){m.destinationName=item.name;changed=true}if(!m.destinationFullName){m.destinationFullName=item.fullName||item.name;changed=true}if(!m.destinationScope){m.destinationScope=item.scope;changed=true}});if(changed)persist();if(state.page==='footprints')renderFootprints()}catch(e){console.info('目的地中文目录暂不可用：',e.message)}}
-async function syncCloudMarkers(){if(markerSyncAttempted||!state.token)return;markerSyncAttempted=true;try{const d=await api('/api/markers');const cloud=arrayOf(d,['markers','punchedMarkers','punched_markers','list','items']);if(cloud.length){const byId=new Map(state.markers.map(m=>[String(m.id||m.markerId||m.marker_id),m]));cloud.forEach(m=>{const id=String(m.id||m.markerId||m.marker_id||`${m.latitude||m.lat}-${m.longitude||m.lng}-${m.name||m.city}`);byId.set(id,{...byId.get(id),...m,id,city:m.city||m.cityName||m.city_name||m.name,latitude:m.latitude||m.lat,longitude:m.longitude||m.lng||m.lon,punchTime:m.punchTime||m.punch_time||m.createdAt||m.created_at})});state.markers=[...byId.values()];persist();renderFootprints()}}catch(e){toast('云端足迹同步失败：'+e.message)}}
+async function syncCloudMarkers(){if(markerSyncAttempted||!state.token)return;markerSyncAttempted=true;try{const d=await api('/api/markers');const cloud=arrayOf(d,['markers','punchedMarkers','punched_markers','list','items']);if(cloud.length){const byId=new Map(state.markers.map(m=>[String(m.id||m.markerId||m.marker_id),m]));cloud.forEach(m=>{const id=String(m.id||m.markerId||m.marker_id||`${m.latitude||m.lat}-${m.longitude||m.lng}-${m.name||m.city}`);byId.set(id,{...byId.get(id),...m,id,city:m.city||m.cityName||m.city_name||m.name,latitude:m.latitude||m.lat,longitude:m.longitude||m.lng||m.lon,punchTime:m.punchTime||m.punch_time||m.createdAt||m.created_at})});state.markers=[...byId.values()];persist();if(state.page==='footprints')renderFootprints()}}catch(e){toast('云端足迹同步失败：'+e.message)}}
 async function syncAccountData(){if(!state.token)return;const merge=(local,cloud)=>{const rows=new Map(local.map(x=>[String(x.id||x.tripId||x.trip_id),x]));cloud.forEach(x=>{const id=String(x.id||x.tripId||x.trip_id);rows.set(id,{...rows.get(id),...x,id,startDate:x.startDate||x.start_date,endDate:x.endDate||x.end_date,tripId:x.tripId||x.trip_id})});return[...rows.values()]};try{const [td,rd,md]=await Promise.all([api('/api/trips'),api('/api/records'),api('/api/markers')]);state.trips=merge(state.trips,arrayOf(td,['trips','list','items']));state.records=merge(state.records,arrayOf(rd,['records','list','items']));state.markers=merge(state.markers,arrayOf(md,['markers','punchedMarkers','punched_markers','list','items']));if(!state.activeId&&state.trips[0])state.activeId=state.trips[0].id;persist();markerSyncAttempted=true;checklistLoadedTrip='';const t=active();if(t)await loadChecklist(t.id,{refresh:true});toast('微信账户中的旅行数据与出发清单已同步')}catch(e){toast('登录成功，部分云端数据同步失败：'+e.message)}}
 function notificationText(item){if(item.type==='trip_reply')return`${item.actorName||'一位旅行者'} 回复了你在「${item.tripTitle||'旅行路线'}」的评论`;if(item.type==='trip_comment')return`${item.actorName||'一位旅行者'} 评论了「${item.tripTitle||'你的路线'}」`;if(item.type==='trip_favorite')return`${item.actorName||'一位旅行者'} 收藏了「${item.tripTitle||'你的路线'}」`;return`${item.actorName||'一位旅行者'} 点赞了「${item.tripTitle||'你的路线'}」`}
 async function refreshNotificationBadge(){const button=$('#notificationBtn'),badge=$('#notificationBadge');if(!state.token){button.hidden=true;badge.hidden=true;return}button.hidden=false;try{const data=await api('/api/notifications/unread-count'),count=Number(data.data?.unreadCount||0);badge.textContent=count>99?'99+':count;badge.hidden=count===0}catch(e){badge.hidden=true}}
 async function openNotifications(){if(!state.token){openLoginModal();return}try{const response=await api('/api/notifications'),data=response.data||{},rows=data.list||[];showModal(`<div class="notification-modal"><div class="notification-modal-head"><div><span class="eyebrow">INBOX</span><h2>旅行消息</h2></div>${data.unreadCount?'<button type="button" id="readAllNotifications">全部已读</button>':''}</div><div class="notification-list">${rows.length?rows.map(item=>`<button type="button" class="notification-item${item.isRead?'':' unread'}" data-notification-id="${esc(item.id)}" data-trip-id="${esc(item.tripId||'')}"><span class="notification-icon">${item.type==='trip_reply'?'回':item.type==='trip_comment'?'评':item.type==='trip_favorite'?'藏':'赞'}</span><span><b>${esc(notificationText(item))}</b>${item.summary&&(item.type==='trip_comment'||item.type==='trip_reply')?`<small>“${esc(item.summary)}”</small>`:''}<time>${esc(new Date(item.createdAt).toLocaleString('zh-CN'))}</time></span></button>`).join(''):'<p class="notification-empty">还没有新消息。分享公开路线后，点赞、收藏和评论会出现在这里。</p>'}</div><div class="modal-actions"><button type="button" id="notificationClose">关闭</button></div></div>`,async()=>{});$('#notificationClose').onclick=()=>$('#modal').close();$('#readAllNotifications')?.addEventListener('click',async()=>{await api('/api/notifications/read-all',{method:'PUT'});$('#modal').close();refreshNotificationBadge();openNotifications()});document.querySelectorAll('.notification-item').forEach(button=>button.onclick=async()=>{await api(`/api/notifications/${encodeURIComponent(button.dataset.notificationId)}/read`,{method:'PUT'});location.href='/travel/'+encodeURIComponent(button.dataset.tripId)})}catch(e){toast('消息加载失败：'+e.message)}}
 function initFootprintMap(){const el=$('#footprintMap');if(!el||!window.L)return;footprintMap?.remove();footprintMap=L.map(el,{zoomControl:true,scrollWheelZoom:true}).setView([35.5,104],4);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; OpenStreetMap contributors'}).addTo(footprintMap);const points=[];state.markers.forEach(m=>{const p=markerCoords(m);if(!p)return;points.push(p);const title=esc(m.city||m.name||'城市足迹'),note=esc(m.address||m.desc||m.note||'旅行中的一个足迹点'),date=m.punchTime?new Date(Number(m.punchTime)||m.punchTime).toLocaleDateString('zh-CN'):'';L.marker(p).addTo(footprintMap).bindPopup(`<b>${title}</b><br>${note}${date?`<br><small>${esc(date)}</small>`:''}`)});if(points.length)footprintMap.fitBounds(points,{padding:[45,45],maxZoom:11});setTimeout(()=>footprintMap?.invalidateSize(),0)}
-function localFootprintDestinations(markers){const grouped=new Map;markers.forEach(m=>{const code=m.destinationCode||m.destination_code;if(!code)return;const current=grouped.get(code)||{code,name:m.destinationName||m.destination_name||code,fullName:m.destinationFullName||m.destination_full_name||m.destinationName||m.destination_name||code,scope:m.destinationScope||m.destination_scope||'domestic',pointCount:0};current.pointCount+=1;grouped.set(code,current)});return[...grouped.values()]}
-function renderFootprints(){const cities=[...new Set(state.markers.map(x=>x.city||x.name).filter(Boolean))],summary=state.footprintSummary,destinations=summary?.destinations?.length?summary.destinations:localFootprintDestinations(state.markers);content.innerHTML=`<div class="workspace-head"><div><span class="eyebrow">MY FOOTPRINTS</span><h1>我的城市足迹</h1><p>在地图上点亮到过的城市，登录后可与小程序同步。</p></div><button class="primary" id="addMarker">＋ 添加足迹</button></div><div class="footprint-metrics"><div><b>${summary?.destinationCount??destinations.length??cities.length}</b><small>去过的目的地</small></div><div><b>${summary?.domesticCount??destinations.filter(d=>d.scope==='domestic').length}</b><small>国内目的地</small></div><div><b>${summary?.internationalCount??destinations.filter(d=>d.scope==='international').length}</b><small>国外目的地</small></div><div><b>${state.markers.length}</b><small>足迹记录</small></div></div><div class="panel"><div class="section-head" style="margin-top:0"><div><h2>足迹地图</h2><p>${state.markers.length?`已点亮 ${summary?.destinationCount??destinations.length??cities.length} 个目的地 · ${state.markers.length} 个点位`:'添加足迹后，地图会自动定位并点亮城市'}</p></div></div><div id="footprintMap" style="height:460px;border-radius:14px;overflow:hidden;background:#e8f0ec"></div></div><div class="panel"><h2>目的地足迹</h2><div class="footprint-destinations">${destinations.length?destinations.map(d=>`<article><small>${esc(d.scope==='domestic'?'国内':'国外')}</small><b>${esc(d.name)}</b><span>${esc(d.fullName)} · ${d.pointCount} 个点位</span></article>`).join(''):(cities.length?cities.map(c=>`<article><small>待归类</small><b>${esc(c)}</b><span>历史足迹</span></article>`).join(''):'还没有点亮城市')}</div></div>`;$('#addMarker').onclick=openMarkerModal;initFootprintMap();syncCloudMarkers();if(state.token&&!state.footprintSummary)loadFootprintSummary();if(destinations.some(d=>String(d.name||'').startsWith('cn-')))loadFootprintDestinationIndex()}
-function renderProfile(){content.innerHTML=`<section class="profile-overview"><div><span class="eyebrow">MY TIMELENS</span><h1>我的旅行</h1><p>${state.token?'旅行计划、城市足迹和收藏路线都已连接云端账户。':'当前使用本地模式。登录后可同步旅行数据，并查看收藏过的公开路线。'}</p><button class="primary" id="tokenBtn">${state.token?'账户与同步设置':'手机号登录并同步'}</button></div><div class="metrics"><div><b>${state.trips.length}</b><small>旅行计划</small></div><div><b>${state.records.length}</b><small>旅行记录</small></div><div><b>${state.markers.length}</b><small>足迹点位</small></div><div><b id="favoriteMetric">${state.token?'—':'0'}</b><small>收藏路线</small></div></div></section><section class="profile-favorites"><div class="section-head"><div><span class="eyebrow">SAVED ROUTES</span><h2>我收藏的路线</h2><p>把喜欢的路线留在这里，下次出发时继续查看。</p></div>${state.token?'<a href="#" id="refreshFavorites">刷新收藏</a>':''}</div><div class="cards" id="favoriteRouteCards">${state.token?'<div class="favorite-loading">正在读取收藏路线…</div>':'<div class="empty profile-empty"><h2>登录后查看收藏路线</h2><p>在公开路线详情页点击“收藏”，路线会自动出现在这里。</p><button class="primary" id="favoriteLogin">手机号登录</button></div>'}</div></section>`;$('#tokenBtn').onclick=openLoginModal;$('#favoriteLogin')?.addEventListener('click',openLoginModal);$('#refreshFavorites')?.addEventListener('click',e=>{e.preventDefault();loadFavoriteTrips()});if(state.token)loadFavoriteTrips()}
+function localFootprintDestinations(markers) {
+  const grouped=new Map();
+  for(const marker of markers){
+    const code=marker.destinationCode||marker.destination_code;
+    const name=String(marker.destinationName||marker.destination_name||marker.city||marker.name||code||'').trim();
+    if(!name)continue;
+    // Manually entered and older offline markers may only have a city name.
+    const key=code||'city:'+name;
+    const row=grouped.get(key)||{
+      name,fullName:marker.destinationFullName||marker.destination_full_name||name,
+      scope:marker.destinationScope||marker.destination_scope||(code?'domestic':''),pointCount:0
+    };
+    row.pointCount++;
+    grouped.set(key,row);
+  }
+  return [...grouped.values()];
+}
+function renderFootprints() {
+  const summary=state.footprintSummary;
+  const destinations=summary?.destinations?.length?summary.destinations:localFootprintDestinations(state.markers);
+  const count=summary?.destinationCount??destinations.length;
+  const destinationCards=destinations.map(d=>`<article>
+    <small>${d.scope==='domestic'?'国内':d.scope==='international'?'国外':'待归类'}</small>
+    <b>${esc(d.name)}</b><span>${d.fullName&&d.fullName!==d.name?esc(d.fullName)+' · ':''}${esc(d.pointCount)} 个点位</span>
+  </article>`).join('');
+  content.innerHTML=`
+    <div class="workspace-head">
+      <div><span class="eyebrow">MY FOOTPRINTS</span><h1>我的城市足迹</h1>
+        <p>在地图上点亮去过的城市。用<button class="text-button" id="footprintMiniapp" data-event="scan_miniapp" aria-haspopup="dialog">圈圈足迹小程序</button>记录轨迹，生成专属足迹报告。</p>
+      </div>
+      <button class="primary" id="addMarker">＋ 添加足迹</button>
+    </div>
+    <div class="footprint-metrics">
+      <div><b>${esc(count)}</b><small>去过的目的地</small></div>
+      <div><b>${esc(summary?.domesticCount??destinations.filter(d=>d.scope==='domestic').length)}</b><small>国内目的地</small></div>
+      <div><b>${esc(summary?.internationalCount??destinations.filter(d=>d.scope==='international').length)}</b><small>国外目的地</small></div>
+      <div><b>${state.markers.length}</b><small>足迹记录</small></div>
+    </div>
+    <div class="panel">
+      <div class="section-head"><div><h2>足迹地图</h2>
+        <p>${state.markers.length?`已点亮 ${esc(count)} 个目的地 · ${state.markers.length} 个点位`:'添加足迹后，地图会自动定位并点亮城市'}</p>
+      </div></div>
+      <div id="footprintMap" style="height:460px;border-radius:14px;overflow:hidden;background:#e8f0ec"></div>
+    </div>
+    <div class="panel"><h2>目的地足迹</h2><div class="footprint-destinations">${destinationCards||'还没有点亮城市'}</div></div>`;
+  $('#addMarker').onclick=openMarkerModal;
+  $('#footprintMiniapp').onclick=()=>miniappModal.showModal();
+  initFootprintMap();
+  syncCloudMarkers();
+  if(state.token&&!summary)loadFootprintSummary();
+  if(!summary&&state.markers.some(m=>(m.destinationCode||m.destination_code)&&!m.destinationName&&!m.destination_name))loadFootprintDestinationIndex();
+}
+function renderProfile(){content.innerHTML=`<section class="profile-overview"><div><span class="eyebrow">MY TRAVELS</span><h1>我的旅行</h1><p>${state.token?'旅行计划、城市足迹和收藏路线都已连接云端账户。':'当前使用本地模式。登录后可同步旅行数据，并查看收藏过的公开路线。'}</p><button class="primary" id="tokenBtn">${state.token?'账户与同步设置':'手机号登录并同步'}</button></div><div class="metrics"><div><b>${state.trips.length}</b><small>旅行计划</small></div><div><b>${state.records.length}</b><small>旅行记录</small></div><div><b>${state.markers.length}</b><small>足迹点位</small></div><div><b id="favoriteMetric">${state.token?'—':'0'}</b><small>收藏路线</small></div></div></section><section class="profile-favorites"><div class="section-head"><div><span class="eyebrow">SAVED ROUTES</span><h2>我收藏的路线</h2><p>把喜欢的路线留在这里，下次出发时继续查看。</p></div>${state.token?'<a href="#" id="refreshFavorites">刷新收藏</a>':''}</div><div class="cards" id="favoriteRouteCards">${state.token?'<div class="favorite-loading">正在读取收藏路线…</div>':'<div class="empty profile-empty"><h2>登录后查看收藏路线</h2><p>在公开路线详情页点击“收藏”，路线会自动出现在这里。</p><button class="primary" id="favoriteLogin">手机号登录</button></div>'}</div></section>`;$('#tokenBtn').onclick=openLoginModal;$('#favoriteLogin')?.addEventListener('click',openLoginModal);$('#refreshFavorites')?.addEventListener('click',e=>{e.preventDefault();loadFavoriteTrips()});if(state.token)loadFavoriteTrips()}
 async function loadFavoriteTrips(){const grid=$('#favoriteRouteCards'),metric=$('#favoriteMetric');if(!grid||!state.token)return;grid.innerHTML='<div class="favorite-loading">正在读取收藏路线…</div>';try{const response=await api('/api/trips/liked?page=1&pageSize=50'),data=response.data||{},rows=arrayOf(response,['list','items','trips']);state.favoriteTrips=rows;if(state.page!=='profile'||!document.body.contains(grid))return;metric.textContent=String(Number(data.total??rows.length));grid.innerHTML=rows.length?rows.map(card).join(''):'<div class="empty profile-empty"><h2>还没有收藏路线</h2><p>去路线广场发现喜欢的目的地，收藏后会自动保存在这里。</p><button class="primary" id="exploreFavorites">发现路线</button></div>';$('#exploreFavorites')?.addEventListener('click',()=>navigate('explore'))}catch(e){if(state.page!=='profile'||!document.body.contains(grid))return;metric.textContent='—';grid.innerHTML=`<div class="empty profile-empty"><h2>收藏路线加载失败</h2><p>${esc(e.message)}</p><button class="primary" id="retryFavorites">重新加载</button></div>`;$('#retryFavorites').onclick=loadFavoriteTrips}}
-function navigate(page){state.page=page;document.querySelectorAll('[data-page]').forEach(x=>{const current=x.dataset.page===page;x.classList.toggle('active',current);x.setAttribute('aria-pressed',String(current))});const meta={explore:['路线广场','发现值得出发的路线灵感'],workspace:['计划工作台','规划、准备并记录一趟完整旅程'],footprints:['城市足迹','把走过的地方慢慢点亮'],profile:['我的旅行','管理旅行计划、足迹与收藏路线']}[page];$('#pageTitle').textContent=meta[0];$('#pageSub').textContent=meta[1];({explore:renderExplore,workspace:renderWorkspace,footprints:renderFootprints,profile:renderProfile}[page])();updateSide()}
+function navigate(page,keyword){state.page=page;window.scrollTo(0,0);document.querySelectorAll('[data-page]').forEach(x=>{const current=x.dataset.page===page;x.classList.toggle('active',current);x.setAttribute('aria-pressed',String(current))});const meta={explore:['路线广场','探索经典环线与旅行路线'],workspace:['计划工作台','规划、准备并记录一趟完整旅程'],footprints:['足迹地图','点亮去过的城市'],profile:['我的旅行','管理旅行计划、足迹与收藏路线']}[page];$('#pageTitle').textContent=meta[0];$('#pageSub').textContent=meta[1];({explore:renderExplore,workspace:renderWorkspace,footprints:renderFootprints,profile:renderProfile}[page])(keyword);updateSide()}
 function updateSide(){const t=active();$('#sideTrip').innerHTML=t?`<small>当前计划</small><b>${esc(t.title||t.destination+'之旅')}</b><span>${esc(t.startDate)} · ${esc(t.destination)}</span>`:'<small>当前计划</small><b>还没有旅行计划</b><span>点击创建第一份计划</span>'}
 function showModal(html,onSubmit){const m=$('#modal'),f=$('#modalBody');f.innerHTML=html;f.querySelectorAll('button[value="cancel"]').forEach(btn=>{btn.type='button';btn.onclick=()=>m.close()});const error=document.createElement('div');error.className='modal-error';error.setAttribute('role','alert');error.hidden=true;const actions=f.querySelector('.modal-actions');actions?actions.before(error):f.prepend(error);f.onsubmit=async e=>{e.preventDefault();if(f.dataset.submitting)return;const submit=e.submitter||f.querySelector('button.primary'),label=submit?.textContent;error.hidden=true;delete error.dataset.kind;f.dataset.submitting='true';if(submit){submit.disabled=true;submit.textContent='处理中…'}try{await onSubmit(new FormData(f),m)}catch(err){error.textContent=err?.message||'操作失败，请稍后重试';error.dataset.kind=err?.status===409?'notice':'error';error.hidden=false;error.scrollIntoView({block:'nearest',behavior:'smooth'})}finally{delete f.dataset.submitting;if(submit&&m.open){submit.disabled=false;submit.textContent=label}}};m.showModal()}
 function renderGuideDetail(g,records=[],status=''){const tags=g.tags||[g.days||'路线合集',g.budget||'轻松出发'];const stops=g.stops||g.route||g.itinerary||g.summary||g.notes||'这是一条值得慢慢体验的精选旅行路线。';const recordHtml=records.length?`<div style="margin-top:24px"><div class="section-head" style="margin:0 0 12px"><div><h2>逐日行程</h2><p>共 ${records.length} 条路线记录</p></div></div><div style="display:grid;gap:12px">${records.map((r,i)=>`<article class="record" style="display:grid;grid-template-columns:${r.imageUrl||r.image_url?'150px 1fr':'1fr'};gap:16px;align-items:start">${r.imageUrl||r.image_url?`<img src="${esc(r.imageUrl||r.image_url)}" alt="${esc(r.location||'路线记录')}" style="width:150px;height:110px;object-fit:cover;border-radius:10px">`:''}<div><time>DAY ${i+1} · ${esc(r.recordDate||r.record_date||r.date||'日期待定')}</time><h3>${esc(r.location||r.title||'当日行程')}</h3><p style="white-space:pre-wrap">${esc(r.essay||r.notes||r.content||'暂无记录说明')}</p>${r.mood?`<div class="tags"><span>${esc(r.mood)}</span></div>`:''}</div></article>`).join('')}</div></div>`:`<div class="empty" style="padding:28px;margin-top:20px">${esc(status||'这个合集暂时没有公开的逐日记录')}</div>`;const f=$('#modalBody');f.innerHTML=`<div class="cover" style="height:240px;border-radius:18px 18px 0 0;${routeCoverStyle(g)}"><span>${esc(g.city||g.destination||'精选路线')}</span></div><div style="padding:4px 2px"><span class="eyebrow">ROUTE GUIDE</span><h2 style="font-size:28px;margin:8px 0">${esc(g.title||g.name||'旅行路线')}</h2><p style="color:var(--muted);font-size:15px">${esc(g.summary||g.notes||'一条值得收藏的旅行路线')}</p><div class="tags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div><div class="panel" style="margin-top:18px"><h3>路线详情</h3><p style="white-space:pre-wrap">${esc(typeof stops==='string'?stops:JSON.stringify(stops,null,2))}</p><div class="stats"><span>${esc(g.days||g.startDate||'随时出发')}</span><span>${esc(g.budget||'预算灵活')}　♡ ${g.likeCount||0}　⌁ ${g.viewCount||0}</span></div></div>${recordHtml}<div class="modal-actions"><button type="button" id="closeGuide">返回广场</button><button type="button" class="primary" id="useGuide">生成同款</button></div></div>`;$('#closeGuide').onclick=()=>$('#modal').close();$('#useGuide').onclick=()=>{$('#modal').close();openTripModal(g)}}
@@ -170,7 +321,7 @@ function openLoginModal(){
       token=d?.data?.token||'';
     }
     if(!token)throw new Error(authMode==='register'?'注册失败，请稍后再试':'登录失败，请稍后再试');
-    state.token=token;store.set('token',token);markerSyncAttempted=false;await syncAccountData();m.close();navigate('profile');refreshNotificationBadge();toast(authMode==='register'?'注册成功，欢迎使用时光智行':'登录并同步成功');
+    state.token=token;store.set('token',token);markerSyncAttempted=false;await syncAccountData();m.close();navigate('profile');refreshNotificationBadge();toast(authMode==='register'?'注册成功，欢迎使用圈圈足迹':'登录并同步成功');
   });
   const setAuthMode=mode=>{
     authMode=mode;
@@ -178,7 +329,7 @@ function openLoginModal(){
     const registering=mode==='register';
     $('#registerFields').hidden=!registering;
     $('#loginOptions').hidden=registering;
-    $('#authHeading').textContent=registering?'创建时光智行账户':'手机号密码登录';
+    $('#authHeading').textContent=registering?'创建圈圈足迹账户':'手机号密码登录';
     $('#authIntro').textContent=registering?'使用手机号和独立密码注册，创建你的旅行计划与城市足迹。':'登录后即可取回原来的旅行计划、记录和城市足迹。';
     $('#authSubmit').textContent=registering?'注册并登录':'登录并同步';
     document.querySelector('[name="password"]').autocomplete=registering?'new-password':'current-password';
@@ -187,4 +338,6 @@ function openLoginModal(){
   $('#loginClose').onclick=()=>$('#modal').close();
   $('#logoutBtn')?.addEventListener('click',()=>{state.token='';store.set('token','');markerSyncAttempted=false;$('#modal').close();refreshNotificationBadge();toast('已退出云端账户');navigate('profile')});
 }
-document.querySelectorAll('[data-page]').forEach(x=>x.onclick=()=>navigate(x.dataset.page));$('#newTrip').onclick=()=>openTripModal();$('#loginBtn').onclick=()=>navigate('profile');$('#searchBtn').onclick=openSearchModal;$('#notificationBtn').onclick=openNotifications;const miniappModal=$('#miniappModal');$('#miniappBtn').onclick=()=>miniappModal.showModal();$('#miniappClose').onclick=()=>miniappModal.close();miniappModal.onclick=e=>{if(e.target===miniappModal)miniappModal.close()};$('#sideTrip').onclick=()=>active()?navigate('workspace'):openTripModal();navigate('explore');refreshNotificationBadge();if(new URLSearchParams(location.search).get('login')==='1'&&!state.token){openLoginModal();history.replaceState(null,'','/timelens')}
+document.querySelectorAll('[data-page]').forEach(x=>x.onclick=()=>navigate(x.dataset.page));$('#newTrip').onclick=()=>openTripModal();$('#loginBtn').onclick=()=>navigate('profile');$('#searchBtn').onclick=openSearchModal;$('#notificationBtn').onclick=openNotifications;const miniappModal=$('#miniappModal');$('#miniappBtn').onclick=$('#heroMiniapp').onclick=()=>miniappModal.showModal();
+$('#heroFootprints').onclick=()=>navigate('footprints');
+$('#miniappClose').onclick=()=>miniappModal.close();miniappModal.onclick=e=>{if(e.target===miniappModal)miniappModal.close()};$('#sideTrip').onclick=()=>active()?navigate('workspace'):openTripModal();navigate('explore');refreshNotificationBadge();if(new URLSearchParams(location.search).get('login')==='1'&&!state.token){openLoginModal();history.replaceState(null,'','/timelens')}

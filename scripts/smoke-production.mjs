@@ -18,7 +18,7 @@ const checks = [
   {
     name: "个人主页",
     path: "/",
-    contains: ["Luckline", 'href="/mingtest"', 'href="/timelens"', "product-nav.js?v=10", "studio.css?v=1", "foundation.css?v=1", "产品与工具", "img/luckline-desk.webp", 'href="/jobs?category=teacher"', "AI QUALITY WORKSPACE", "AI TRAVEL WORKSPACE", "lingtest-workspace-preview.webp", "timelens-workspace-preview.webp", "img/og-cover.png", "家庭方法库"],
+    contains: ["Luckline", 'href="/mingtest"', 'href="/timelens"', "product-nav.js?v=10", "studio.css?v=2", "foundation.css?v=1", "产品与工具", "img/luckline-desk.webp", 'href="/jobs?category=teacher"', "AI QUALITY WORKSPACE", "圈圈足迹", 'data-preview="timelens-qr"', "lingtest-workspace-preview.webp", "timelens-workspace-preview.webp", "img/og-cover.png", "家庭方法库"],
   },
   {
     name: "新版首页交互",
@@ -131,20 +131,22 @@ const checks = [
     contains: ["#apiProjectEmpty[hidden]", "#apiProjectPanel[hidden]", "api-request-builder", "api-rule-row"],
   },
   {
-    name: "时光智行",
+    name: "圈圈足迹",
     path: "/timelens",
     contains: [
-      "时光智行 - TimeLens 官方网站",
+      "圈圈足迹｜足迹地图与环线轨迹记录小程序",
       'name="description"',
-      "TimeLens（时光智行，原时光透卡）是一款 AI 旅行规划与城市足迹工具",
-      "<h1>时光智行",
+      "记录自驾、徒步和旅行轨迹，点亮去过的城市，探索经典环线，生成专属足迹报告，分享走过的每一圈。",
+      "<h1>圈圈足迹",
+      "圈圈足迹微信小程序码",
+      'id="heroFootprints"',
       'src="/timelens-plan.js?v=1',
-      'src="/timelens.js?v=profile-favorites',
+      'src="/timelens.js?v=quanquan-1',
     ],
   },
   {
-    name: "时光智行注册",
-    path: "/timelens.js?v=profile-favorites-studio",
+    name: "圈圈足迹注册",
+    path: "/timelens.js?v=quanquan-1",
     contains: ["注册新账户", "/api/auth/mobile/register", "travel_plan", "ai-plans/latest", "savePlanRecord", "DEFAULT_CHECKLIST", "创口贴", "/api/trips/liked", "我收藏的路线"],
   },
   {
@@ -155,7 +157,7 @@ const checks = [
   {
     name: "公开路线详情",
     path: `/timelens-route?id=${routeId}`,
-    contains: ["时光智行", 'id="routeContent"', "timelens-route.js?v=cover-fallback"],
+    contains: ["圈圈足迹微信小程序码", 'id="routeContent"', "timelens-route.js?v=quanquan-1"],
   },
   {
     name: "产品导航脚本",

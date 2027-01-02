@@ -41,7 +41,7 @@ test('responsive site navigation, filters and previews', async t=>{
         assert.equal(await page.locator('.product:visible').count(),1);
         assert.equal(await page.locator('#careers a').last().getAttribute('href'),'/jobs?category=teacher');
         await click('.filter [data-kind=""]');
-        for(const item of ['mingtest','timelens','sanxing-qr']){
+        for(const item of ['mingtest','timelens','timelens-qr','sanxing-qr']){
           await click(item==='sanxing-qr'?'a[href="#sanxing-qr"]':'[data-preview="'+item+'"]');
           await page.waitForSelector('dialog[open]');
           await page.waitForFunction(()=>document.querySelector('dialog figure:not([hidden]) img')?.naturalWidth>0);
@@ -61,6 +61,42 @@ test('responsive site navigation, filters and previews', async t=>{
           await click('[data-workspace-mode=execution]');
           await page.waitForSelector('#executionWorkspace');
           if(mobile)assert.ok(!await page.isVisible('.unified-nav nav'));
+          await fit();
+        }
+        if(local){
+          await page.route('https://timelens.cc/**',route=>route.fulfill({json:{data:{list:[]}}}));
+          await page.route('https://tile.openstreetmap.org/**',route=>route.abort());
+          await page.goto(new URL('/timelens.html',base).href);
+          await fit();
+          assert.equal(await page.locator('h1').textContent(),'圈圈足迹');
+          await click('#heroMiniapp');
+          const qr=page.locator('#miniappModal[open] img');
+          assert.equal(await qr.getAttribute('alt'),'圈圈足迹微信小程序码');
+          assert.equal(await qr.evaluate(img=>img.naturalWidth),258);
+          await click('#miniappClose');
+          for(const mode of ['自驾','徒步']){
+            await click(`[data-mode="${mode}"]`);
+            assert.deepEqual(await page.locator('.loop-mode').allTextContents(),[mode,mode,mode]);
+          }
+          await click('#loopCards button:first-child');
+          assert.match(await page.textContent('.loop-stops'),/^断桥 .* 断桥$/);
+          await click('#planLoop');
+          assert.match(await page.inputValue('textarea[name=notes]'),/西湖环湖徒步环线/);
+          await click('#modal button[value=cancel]');
+          await click('#heroFootprints');
+          await click('#addMarker');
+          await page.fill('#tripDestination','杭州');
+          await click('#modal .primary');
+          await page.waitForSelector('#footprintMap .leaflet-marker-icon');
+          assert.equal(await page.locator('.footprint-metrics b').first().textContent(),'1');
+          await fit();
+          await click('#searchBtn');
+          await page.fill('[name=keyword]','青甘');
+          await click('#modal .primary');
+          assert.equal(await page.textContent('.search-loops b'),'青甘大环线');
+          await click('#clearDestinationFilter');
+          await click('#heroMiniapp');
+          assert.ok(await qr.isVisible());
           await fit();
         }
         assert.deepEqual(errors,[]);

@@ -9,10 +9,10 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Luckline · 独立产品开发者与 AI 质量工程师">
   <meta property="og:description" content="把复杂需求做成可运行、可追溯、可持续迭代的产品。">
-  <meta property="og:image" content="https://laitest.tech/img/og-cover.png">
+  <meta property="og:image" content="https://laitest.tech/img/og-cover.png?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Luckline 个人产品中心，展示铭测、时光智行与锦食铭味">
+  <meta property="og:image:alt" content="Luckline 个人产品中心，展示铭测与圈圈足迹">
   <meta property="og:url" content="https://laitest.tech/">
   <meta property="og:site_name" content="Luckline">
   <meta name="twitter:card" content="summary_large_image">
@@ -20,7 +20,7 @@
   <link rel="icon" href="/img/favicon.svg?v=2" type="image/svg+xml">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="stylesheet" href="/css/product-nav.css?v=6">
-  <link rel="stylesheet" href="/css/studio.css?v=1">
+  <link rel="stylesheet" href="/css/studio.css?v=2">
   <link rel="stylesheet" href="/css/foundation.css?v=1">
 </head>
 <body class="studio">
@@ -62,12 +62,13 @@
           </div>
         </article>
         <article id="timelens" class="product" data-kind="生活服务">
-          <img class="product-art" src="/img/studio/timelens.svg" alt="" width="88" height="82">
-          <h3>时光智行 <span>TimeLens</span></h3>
-          <p>选好目的地，让 AI 规划每日路线，出发前备好清单，回来后点亮足迹。</p>
+          <img class="product-art" src="/img/timelens/quanquan.webp" alt="" width="72" height="72">
+          <h3>圈圈足迹 <span>微信小程序</span></h3>
+          <p>记录自驾、徒步和旅行轨迹，点亮去过的城市，探索经典环线，分享专属足迹报告。</p>
           <div class="product-actions">
-            <a class="product-entry" href="/timelens" data-event="open_timelens" aria-label="时光智行 · 探索路线">探索路线<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="line-icon"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><span class="corner"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" class="line-icon"><path d="M6 18 18 6H7m11 0v11"/></svg></span></a>
-            <button data-preview="timelens">界面预览</button>
+            <a class="product-entry" href="/timelens" data-event="open_timelens" aria-label="圈圈足迹 · 探索环线">探索环线<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="line-icon"><path d="M5 12h14m-6-6 6 6-6 6"/></svg><span class="corner"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" class="line-icon"><path d="M6 18 18 6H7m11 0v11"/></svg></span></a>
+            <button type="button" data-preview="timelens-qr" data-event="scan_miniapp" aria-haspopup="dialog">小程序码</button>
+            <button type="button" data-preview="timelens" aria-haspopup="dialog">界面预览</button>
           </div>
         </article>
         <article id="jmfood" class="product" data-kind="生活服务">
@@ -112,8 +113,12 @@
     <dialog id="preview" aria-labelledby="preview-title">
       <div class="dialog-head"><strong id="preview-title"></strong><form method="dialog"><button aria-label="关闭预览"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" class="line-icon"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form></div>
       <figure data-screen="mingtest"><img loading="lazy" width="1440" height="900" src="/img/studio/lingtest-workspace-preview.webp" alt="铭测工作台示意图"><figcaption>AI QUALITY WORKSPACE <a href="/mingtest">进入铭测 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="line-icon"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></figcaption></figure>
-      <figure data-screen="timelens"><img loading="lazy" width="1440" height="900" src="/img/studio/timelens-workspace-preview.webp" alt="时光智行路线广场示意图"><figcaption>AI TRAVEL WORKSPACE <a href="/timelens">探索路线 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="line-icon"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></figcaption></figure>
-      <figure data-screen="sanxing-qr" id="sanxing-qr"><img width="258" height="258" loading="lazy" src="/img/mingjin-sanxing-miniprogram.jpg" alt="小芝麻成长微信小程序体验码"><figcaption>用微信扫一扫，或保存后在微信内识别</figcaption></figure>
+      <figure data-screen="timelens"><img loading="lazy" width="1440" height="900" src="/img/studio/timelens-workspace-preview.webp?v=2" alt="圈圈足迹网页版 · 经典环线"><figcaption>足迹地图与环线轨迹记录 <a href="/timelens">探索环线 <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" class="line-icon"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></figcaption></figure>
+      <figure data-screen="timelens-qr" class="miniapp-preview">
+        <img width="258" height="258" loading="lazy" src="/img/timelens-miniapp.jpg?v=2" alt="圈圈足迹微信小程序码">
+        <figcaption>微信扫码或长按识别，记录走过的每一圈</figcaption>
+      </figure>
+      <figure class="miniapp-preview" data-screen="sanxing-qr" id="sanxing-qr"><img width="258" height="258" loading="lazy" src="/img/mingjin-sanxing-miniprogram.jpg" alt="小芝麻成长微信小程序体验码"><figcaption>用微信扫一扫，或保存后在微信内识别</figcaption></figure>
     </dialog>
     <section id="case-study" class="wrap block showcase" aria-labelledby="case-title">
       <div class="case-intro">
@@ -158,7 +163,7 @@
     </section>
   </main>
   <footer class="wrap foot"><b>© 2026 Luckline</b><nav aria-label="页脚"><a href="/privacy.html">隐私政策</a><a href="/terms.html">服务条款</a><a href="/security.html">安全说明</a></nav><a href="#main">回到顶部 <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" class="line-icon"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a></footer>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Luckline","jobTitle":"独立产品开发者与 AI 质量工程师","url":"https://laitest.tech/","email":"mailto:lanceqa@agent.qq.com","knowsAbout":["Quality Engineering","AI Testing","Independent Product Development"],"owns":[{"@type":"SoftwareApplication","name":"铭测 MingTest","alternateName":"laitest","url":"https://laitest.tech/mingtest","applicationCategory":"DeveloperApplication"},{"@type":"SoftwareApplication","name":"时光智行","alternateName":["TimeLens","时光透卡"],"url":"https://laitest.tech/timelens","applicationCategory":"TravelApplication"},{"@type":"SoftwareApplication","name":"锦食铭味","alternateName":"jmfood","url":"https://laitest.tech/jmfood","applicationCategory":"BusinessApplication"},{"@type":"SoftwareApplication","name":"梁点 · 自媒体 AI 工作台","url":"http://timelens.cc:8787/#overview","applicationCategory":"BusinessApplication","description":"集中管理账号、选题、创作、发布与收益的 AI 自媒体工作台。"},{"@type":"SoftwareApplication","name":"小芝麻成长","url":"https://laitest.tech/#sanxing","operatingSystem":"WeChat Mini Program","applicationCategory":"LifestyleApplication","description":"一款由家长使用的即时亲子沟通工具，提供可直接说出口的回应与短时行动，并将确认有效的建议沉淀为家庭沟通方法库。"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Luckline","jobTitle":"独立产品开发者与 AI 质量工程师","url":"https://laitest.tech/","email":"mailto:lanceqa@agent.qq.com","knowsAbout":["Quality Engineering","AI Testing","Independent Product Development"],"owns":[{"@type":"SoftwareApplication","name":"铭测 MingTest","alternateName":"laitest","url":"https://laitest.tech/mingtest","applicationCategory":"DeveloperApplication"},{"@type":"SoftwareApplication","name":"圈圈足迹","operatingSystem":"WeChat Mini Program","description":"圈圈足迹是一款足迹地图与环线轨迹记录小程序。记录自驾、徒步和旅行轨迹，点亮去过的城市，探索经典环线，生成专属足迹报告，分享走过的每一圈。","image":"https://laitest.tech/img/timelens/quanquan.png","url":"https://laitest.tech/timelens","applicationCategory":"TravelApplication"},{"@type":"SoftwareApplication","name":"锦食铭味","alternateName":"jmfood","url":"https://laitest.tech/jmfood","applicationCategory":"BusinessApplication"},{"@type":"SoftwareApplication","name":"梁点 · 自媒体 AI 工作台","url":"http://timelens.cc:8787/#overview","applicationCategory":"BusinessApplication","description":"集中管理账号、选题、创作、发布与收益的 AI 自媒体工作台。"},{"@type":"SoftwareApplication","name":"小芝麻成长","url":"https://laitest.tech/#sanxing","operatingSystem":"WeChat Mini Program","applicationCategory":"LifestyleApplication","description":"一款由家长使用的即时亲子沟通工具，提供可直接说出口的回应与短时行动，并将确认有效的建议沉淀为家庭沟通方法库。"}]}</script>
   <script src="/product-nav.js?v=10"></script><script defer src="/home-content.js?v=3"></script><script>document.getElementById('contactForm')?.addEventListener('submit',event=>{event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;const data=new FormData(form);const body=['称呼：'+data.get('name'),'联系方式：'+data.get('contact'),'','当前场景：',data.get('scene'),'','期望结果：',data.get('outcome')].join('\n');document.getElementById('contactStatus').textContent='正在打开邮件客户端…';location.href='mailto:lanceqa@agent.qq.com?subject='+encodeURIComponent('聊聊我的产品问题｜'+data.get('name'))+'&body='+encodeURIComponent(body)});</script><script defer src="/site-analytics.js"></script><script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

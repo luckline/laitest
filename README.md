@@ -7,7 +7,7 @@
 | 产品 | 定位 | 主要入口 |
 | --- | --- | --- |
 | 铭测 MingTest | AI 测试设计与自动化执行工作台 | `/mingtest`、`/mingtest-tools` |
-| 时光智行 TimeLens | AI 旅行规划、路线分享、出发清单与旅行记录 | `/timelens`、`/travel/<route-id>` |
+| 圈圈足迹 | 足迹地图与环线轨迹记录微信小程序 | `/timelens`、`/travel/<route-id>` |
 | 锦食铭味 jmfood | 餐饮门店扫码点餐与经营管理 | `/jmfood`、`/jmfood-admin` |
 | 梁点 · 自媒体 AI 工作台 | 账号管理、选题策划、AI 创作、发布与收益复盘 | [进入工作台](http://timelens.cc:8787/#overview)（独立部署） |
 | 小芝麻成长 | 即时亲子沟通与家庭有效方法沉淀 | `/#sanxing`（微信小程序体验码） |
@@ -44,7 +44,7 @@ python3 -m laitest serve --host 0.0.0.0 --port 8080
 - 个人主页：<http://127.0.0.1:8080/>
 - 铭测工作台：<http://127.0.0.1:8080/mingtest>
 - 铭测定价：<http://127.0.0.1:8080/mingtest-pricing>
-- 时光智行：<http://127.0.0.1:8080/timelens>
+- 圈圈足迹：<http://127.0.0.1:8080/timelens>
 
 如需在本地执行真实浏览器用例，再安装 Playwright：
 
@@ -77,7 +77,7 @@ python3 -m laitest cli ai-generate --prompt "登录连续失败 5 次后锁定�
 ├── index.html                    # 个人主页
 ├── app.html / app.js            # 铭测工作台
 ├── lingtest-*.html / .js        # 铭测登录、定价、管理与工具页面
-├── timelens.html / .js          # 时光智行 PC 版
+├── timelens.html / .js          # 圈圈足迹 PC 版
 ├── timelens-route.html / .js    # 公开路线详情
 ├── jmfood.html                  # 锦食铭味产品页
 ├── jmfood-admin.html / .js      # 商家与平台管理后台
@@ -103,7 +103,7 @@ python3 -m laitest cli ai-generate --prompt "登录连续失败 5 次后锁定�
 | 线上 API | Vercel Python Functions + Flask |
 | 页面执行 | Vercel Node Function + Playwright Core + Serverless Chromium |
 | 本地数据 | SQLite，默认保存到 `.laitest/laitest.db` |
-| TimeLens 云数据 | `https://timelens.cc` |
+| 圈圈足迹云数据 | `https://timelens.cc` |
 | 部署与统计 | Vercel、Vercel Web Analytics |
 
 本地服务和线上 API 提供相同的核心项目、用例、运行及 AI 能力；静态页面在本地由 Python 服务托管，生产环境由 Vercel 路由分发。
@@ -137,9 +137,11 @@ python3 -m laitest cli ai-generate --prompt "登录连续失败 5 次后锁定�
 
 游客、免费账户和专业版使用不同的生成与执行额度。专业版申请、审核、激活和用量由 `timelens.cc` 的铭测接口管理，管理员令牌通过服务端环境配置。
 
-### 时光智行 TimeLens
+### 圈圈足迹
 
-时光智行支持公开路线广场、目的地搜索、AI 旅行规划、旅行工作台、出发清单、逐日记录、城市足迹、路线评论与分享。PC 端账号可通过已绑定手机号关联原微信小程序数据。
+圈圈足迹是一款足迹地图与环线轨迹记录小程序。记录自驾、徒步和旅行轨迹，点亮去过的城市，探索经典环线，生成专属足迹报告，分享走过的每一圈。
+
+网站保留 `/timelens` 入口和 `/travel/<route-id>` 分享链接。网页版可浏览经典环线、查看足迹地图、规划行程、管理清单和逐日记录。轨迹录制和足迹报告请在微信小程序内使用。原有接口域名和 `timelens.pc.*` 本地数据键保持不变。
 
 业务数据和目的地数据由 `https://timelens.cc` 提供；目的地服务不可用时，创建计划仍可手动输入目的地。
 
@@ -157,7 +159,7 @@ python3 -m laitest cli ai-generate --prompt "登录连续失败 5 次后锁定�
 | `/mingtest-login` | 铭测登录与注册 |
 | `/mingtest-admin` | 申请审核与激活码管理 |
 | `/mingtest-tools` | JSON、Diff、正则、时间戳和 Base64 等前端工具 |
-| `/timelens` | 时光智行 PC 版 |
+| `/timelens` | 圈圈足迹 PC 版 |
 | `/travel/<route-id>` | SEO 友好的公开路线详情 |
 | `/content`、`/articles/<slug>` | 内容中心与文章详情 |
 | `/jmfood`、`/jmfood-admin` | 锦食铭味产品页与管理后台 |
@@ -214,7 +216,7 @@ Node.js 调用示例见 `examples/shiguang_touka_travel_plan_client.js`。
 
 ### 外部业务接口
 
-铭测账户、历史、商业化与用量，以及时光智行数据由 `https://timelens.cc/api` 提供。主要包括：
+铭测账户、历史、商业化与用量，以及圈圈足迹数据由 `https://timelens.cc/api` 提供。主要包括：
 
 - `/api/lingtest/generations`：铭测生成历史
 - `/api/lingtest/leads`：专业版或服务申请
@@ -297,7 +299,7 @@ npm run smoke:prod
 | 首页内容 | `index.html`、`home-content.js` |
 | 铭测工作台 | `app.html`、`app.js` |
 | 铭测账户与版本 | `lingtest-account.js`、`css/lingtest-account.css` |
-| 时光智行 | `timelens.html`、`timelens.js`、`timelens-plan.js` |
+| 圈圈足迹 | `timelens.html`、`timelens.js`、`timelens-plan.js` |
 | 跨产品导航 | `product-nav.js`、`css/product-nav.css` |
 | SEO 页面清单 | `sitemap.xml` |
 | Vercel 路由与响应头 | `vercel.json` |
@@ -328,7 +330,7 @@ git push origin main
 - `DEEPSEEK_TRAVEL_RETRIES`：默认 1 次重试，上限 1 次；余额不足、鉴权和参数错误不重试。
 - `DEEPSEEK_TRAVEL_TOTAL_DEADLINE_S`：所有尝试合计预算，默认且上限 65 秒。读取保活数据时同样检查预算。
 
-TimeLens 调用方当前等待 75 秒，内层预算需更短。接口失败返回安全的 `errorCode`（余额、鉴权、限流、超时、连接、响应格式等），不返回原始模型报文。运行状态新增 `travel_timeout_s`、`travel_retries`、`travel_total_deadline_s`，用于验证部署是否生效。失败日志事件为 `travel_plan_failed`。
+圈圈足迹调用方当前等待 75 秒，内层预算需更短。接口失败返回安全的 `errorCode`（余额、鉴权、限流、超时、连接、响应格式等），不返回原始模型报文。运行状态新增 `travel_timeout_s`、`travel_retries`、`travel_total_deadline_s`，用于验证部署是否生效。失败日志事件为 `travel_plan_failed`。
 
 运行无网络测试：`PYTHONDONTWRITEBYTECODE=1 python3 scripts/test-travel-transport.py`。
 

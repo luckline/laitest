@@ -280,7 +280,7 @@ def article_index() -> Response:
         f'<section class="journal-list">{archive_html}</section>{pagination}'
         '<section class="journal-products"><div><span>FROM IDEAS TO PRODUCTS</span><h2>阅读之后，继续动手。</h2></div>'
         '<a href="/mingtest"><small>QUALITY</small><b>铭测 MingTest</b><p>AI 测试设计与自动化执行</p><i>→</i></a>'
-        '<a href="/timelens"><small>TRAVEL</small><b>时光智行</b><p>路线规划与城市足迹</p><i>→</i></a></section></main>'
+        '<a href="/timelens"><small>TRAVEL</small><b>圈圈足迹</b><p>足迹地图与环线轨迹记录</p><i>→</i></a></section></main>'
         '<footer class="content-footer"><div><b>Luckline Journal</b><span>产品、技术与生活的长期记录。</span></div><nav><a href="/">个人站</a><a href="/#content">首页文章</a></nav></footer>'
     )
     return Response(
@@ -333,9 +333,9 @@ def article_detail(slug: str) -> Response:
         if related else ""
     )
     is_travel = str(post.get("contentType")) == "travel-note"
-    product_name = "时光智行" if is_travel else "铭测 MingTest"
-    product_title = "把旅行灵感变成真正的路线" if is_travel else "把方法变成可执行的测试资产"
-    product_copy = "规划路线、管理清单，也记录每一次真实出发。" if is_travel else "从需求分析到用例设计，再到自动化执行与证据留存。"
+    product_name = "圈圈足迹" if is_travel else "铭测 MingTest"
+    product_title = "在地图上点亮去过的城市" if is_travel else "把方法变成可执行的测试资产"
+    product_copy = "用圈圈足迹小程序记录自驾、徒步和旅行轨迹，探索经典环线，分享专属足迹报告。" if is_travel else "从需求分析到用例设计，再到自动化执行与证据留存。"
     product_href = "/timelens" if is_travel else "/mingtest"
     body = (
         _header()

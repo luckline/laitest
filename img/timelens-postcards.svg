@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="300" viewBox="0 0 600 300">
-  <title>时光智行 · 旅行明信片</title>
+  <title>圈圈足迹 · 旅行明信片</title>
   <style>.postcard {display:none} .postcard:target {display:inline} .postcard:target ~ .standard {display:none}</style>
   <defs>
     <linearGradient id="dusk" x2="0" y2="1"><stop stop-color="#668acf"/><stop offset=".45" stop-color="#ffba9b"/><stop offset=".74" stop-color="#ffdc98"/><stop offset="1" stop-color="#be7185"/></linearGradient>

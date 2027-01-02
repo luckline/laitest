@@ -2,20 +2,22 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>时光智行 - TimeLens 官方网站｜AI 旅行规划与城市足迹</title>
-  <meta name="description" content="TimeLens（时光智行，原时光透卡）是一款 AI 旅行规划与城市足迹工具，提供目的地路线搜索、智能行程、出发清单、旅行记录和公开路线分享。">
-  <meta name="keywords" content="时光智行,时光透卡,TimeLens,AI旅行规划,旅游路线,城市足迹,AI行程规划">
+  <title>圈圈足迹｜足迹地图与环线轨迹记录小程序</title>
+  <meta name="description" content="圈圈足迹是一款足迹地图与环线轨迹记录小程序。记录自驾、徒步和旅行轨迹，点亮去过的城市，探索经典环线，生成专属足迹报告，分享走过的每一圈。">
+  <meta name="keywords" content="圈圈足迹,足迹地图,环线轨迹记录,自驾轨迹,徒步轨迹,城市足迹,经典环线,足迹报告,微信小程序">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://laitest.tech/timelens">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://laitest.tech/timelens">
-  <meta property="og:site_name" content="时光智行 TimeLens">
-  <meta property="og:title" content="时光智行 - TimeLens AI 旅行规划与城市足迹工具">
-  <meta property="og:description" content="使用时光智行搜索目的地路线、规划旅行、管理出发清单，并记录走过的城市足迹。">
-  <meta property="og:image" content="https://laitest.tech/img/timelens-miniapp.jpg">
-  <meta property="og:image:alt" content="时光智行 TimeLens 微信小程序码">
+  <meta property="og:site_name" content="圈圈足迹">
+  <meta property="og:title" content="圈圈足迹｜足迹地图与环线轨迹记录小程序">
+  <meta property="og:description" content="圈圈足迹是一款足迹地图与环线轨迹记录小程序。记录自驾、徒步和旅行轨迹，点亮去过的城市，探索经典环线，生成专属足迹报告，分享走过的每一圈。">
+  <meta property="og:image" content="https://laitest.tech/img/timelens/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="圈圈足迹微信小程序，记录自驾、徒步和旅行轨迹">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#315cf4"><link rel="icon" href="/img/favicon.svg?v=2" type="image/svg+xml">
+  <meta name="theme-color" content="#005442"><link rel="icon" href="/img/timelens/quanquan.webp" type="image/webp">
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="/css/timelens.css?v=3">
   <link rel="stylesheet" href="/css/timelens-qr.css?v=1">
@@ -23,33 +25,68 @@
   <link rel="stylesheet" href="/css/timelens-fixes.css?v=profile-favorites">
   <link rel="stylesheet" href="/css/timelens-search.css?v=1">
   <link rel="stylesheet" href="/css/destination-picker.css?v=2">
-  <link rel="stylesheet" href="/css/travel-studio.css?v=1">
+  <link rel="stylesheet" href="/css/travel-studio.css?v=2">
   <link rel="stylesheet" href="/css/foundation.css?v=1">
 </head>
 <body class="travel-page">
   <div class="layout">
     <aside class="sidebar">
-      <a class="logo" href="/timelens" aria-label="时光智行 TimeLens 官方网站首页"><span aria-hidden="true"><svg viewBox="0 0 32 32" width="29" height="29" fill="currentColor"><path d="M4 12.7 27.5 4a.5.5 0 0 1 .6.6L19.3 28a.6.6 0 0 1-1.1 0l-3.4-9.2 8.3-9.9-9.9 8.3L4 13.8a.6.6 0 0 1 0-1.1Z"/></svg></span><div><b>时光智行</b><small>TIMELENS</small></div></a>
+      <a class="logo" href="/timelens" aria-label="圈圈足迹首页"><img src="/img/timelens/quanquan.webp" width="42" height="42" alt=""><div><b>圈圈足迹</b></div></a>
       <nav id="nav" aria-label="旅程导航">
         <button data-page="explore" class="active"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM16 8l-2.3 5.7L8 16l2.3-5.7L16 8Z"/></svg>路线广场</button>
+        <button data-page="footprints"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>足迹地图</button>
         <button data-page="workspace"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M3 10h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 10 2.5 2.5L16 13"/></svg>计划工作台</button>
-        <button data-page="footprints"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>城市足迹</button>
         <button data-page="profile"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M4 21a8 7 0 0 1 16 0M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/></svg>我的旅行</button>
       </nav>
       <button type="button" class="side-trip" id="sideTrip"><small>当前计划</small><b>还没有旅行计划</b><span>点击创建第一份计划</span></button>
       <a class="back" href="/"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3Z"/></svg>返回 Luckline</a>
     </aside>
     <main>
-      <header><div><b id="pageTitle">路线广场</b><span id="pageSub">发现值得出发的路线灵感</span></div><div class="header-actions"><a class="mobile-home-link" href="/" aria-label="返回 Luckline 主页"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3Z"/></svg></a><button class="notification-trigger" id="notificationBtn" type="button" hidden aria-label="消息"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M5 17c2-3 1-5 1-8a6 6 0 1 1 12 0c0 3-1 5 1 8H5Zm5 3a3 3 0 0 0 4 0"/></svg><span id="notificationBadge" hidden>0</span></button><button class="miniapp-trigger" id="miniappBtn" data-event="scan_miniapp" aria-label="小程序"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h3v3h-3v4m7-7v3m-3 4h3"/></svg><span>小程序</span></button><button class="search" id="searchBtn" aria-label="搜索目的地"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><span>搜索目的地</span></button><button class="primary" id="newTrip" data-event="create_trip" aria-label="创建计划"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><span>创建计划</span></button><button class="avatar" id="loginBtn" data-event="open_login" aria-label="我的旅行"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M4 21a8 7 0 0 1 16 0M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/></svg></button></div></header>
+      <header><div><b id="pageTitle">路线广场</b><span id="pageSub">探索经典环线与旅行路线</span></div><div class="header-actions"><a class="mobile-home-link" href="/" aria-label="返回 Luckline 主页"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v11h-6v-7H9v7H3Z"/></svg></a><button class="notification-trigger" id="notificationBtn" type="button" hidden aria-label="消息"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M5 17c2-3 1-5 1-8a6 6 0 1 1 12 0c0 3-1 5 1 8H5Zm5 3a3 3 0 0 0 4 0"/></svg><span id="notificationBadge" hidden>0</span></button><button class="miniapp-trigger" id="miniappBtn" data-event="scan_miniapp" aria-label="圈圈足迹小程序码" aria-haspopup="dialog"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M3 3h7v7H3Zm11 0h7v7h-7ZM3 14h7v7H3Zm11 0h3v3h-3v4m7-7v3m-3 4h3"/></svg><span>小程序</span></button><button class="search" id="searchBtn" aria-label="搜索目的地"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg><span>搜索目的地</span></button><button class="primary" id="newTrip" data-event="create_trip" aria-label="创建计划"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><span>创建计划</span></button><button class="avatar" id="loginBtn" data-event="open_login" aria-label="我的旅行"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M4 21a8 7 0 0 1 16 0M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/></svg></button></div></header>
       <div id="notice" class="notice" hidden></div>
-      <section id="content"><div class="hero"><div><span class="eyebrow">TIMELENS &nbsp; / &nbsp; EXPLORE</span><h1>时光智行</h1><p>发现旅行路线，让 AI 按你的时间和预算安排行程。</p></div></div><div class="section-head"><h2>精选旅行路线</h2></div></section>
+      <section id="content">
+        <div id="exploreIntro">
+          <div class="footprint-hero">
+            <div class="hero-copy">
+              <span class="hero-label">足迹地图与环线轨迹记录小程序</span>
+              <h1>圈圈足迹<svg aria-hidden="true" viewBox="0 0 110 50" fill="none"><path d="M3 30C62 59 65 4 42 16S57 58 93 24" stroke="#d9783b" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/><path d="M94 27S83 16 83 10a11 11 0 0 1 22 0c0 6-11 17-11 17" fill="#e66928"/><circle cx="94" cy="10" r="4" fill="#fff7db"/></svg></h1>
+              <p><span>记录自驾、徒步和旅行轨迹，</span><span>点亮去过的城市，</span><span>探索经典环线，</span><span>生成专属足迹报告，</span><span>分享走过的每一圈。</span></p>
+              <div class="hero-actions">
+                <button class="primary" type="button" id="heroMiniapp" data-event="scan_miniapp" aria-haspopup="dialog"><svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5M3 12h18"/></svg>微信扫码使用</button>
+                <button class="ghost" type="button" id="heroFootprints">我的足迹地图<svg aria-hidden="true" class="tl-icon" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+              </div>
+            </div>
+            <img class="hiker" src="/img/timelens/red-panda.svg" width="320" height="284" alt="">
+          </div>
+          <noscript><img src="/img/timelens-miniapp.jpg?v=2" alt="圈圈足迹微信小程序码" width="258" height="258"></noscript>
+          <section class="loops" aria-labelledby="loopsTitle">
+            <div class="section-head">
+              <h2 id="loopsTitle">经典环线</h2>
+              <div class="loop-filters" role="group" aria-label="环线推荐">
+                <button type="button" aria-pressed="true" data-mode="精选">精选</button>
+                <button type="button" aria-pressed="false" data-mode="自驾">自驾</button>
+                <button type="button" aria-pressed="false" data-mode="徒步">徒步</button>
+              </div>
+            </div>
+            <div class="loop-cards" id="loopCards"></div>
+          </section>
+        </div>
+      </section>
     </main>
   </div>
   <dialog id="modal"><form method="dialog" id="modalBody"></form></dialog>
-  <dialog id="miniappModal" class="miniapp-modal"><div><button class="miniapp-close" id="miniappClose" aria-label="关闭">×</button><span class="eyebrow">TIMELENS MINI PROGRAM</span><h2>把旅程装进口袋</h2><p>微信扫码进入时光智行小程序，随时规划路线、记录足迹和查看旅程。</p><img src="/img/timelens-miniapp.jpg" alt="时光智行微信小程序码"><small>手机端可长按图片识别小程序码</small></div></dialog>
+  <dialog id="miniappModal" class="miniapp-modal" aria-labelledby="miniappTitle">
+    <div>
+      <button type="button" class="miniapp-close" id="miniappClose" aria-label="关闭">×</button>
+      <h2 id="miniappTitle">圈圈足迹</h2>
+      <p>微信扫码进入小程序，点「出发」记录轨迹。<br>走完一圈，生成专属足迹报告。</p>
+      <img src="/img/timelens-miniapp.jpg?v=2" alt="圈圈足迹微信小程序码" width="258" height="258">
+      <small>可在微信内长按识别，或搜索「圈圈足迹」</small>
+    </div>
+  </dialog>
   <script src="/vendor/leaflet/leaflet.js"></script>
   <script defer src="/site-analytics.js"></script><script defer src="/_vercel/insights/script.js"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"时光智行","alternateName":["TimeLens","时光透卡"],"url":"https://laitest.tech/timelens","applicationCategory":"TravelApplication","operatingSystem":"Web","inLanguage":"zh-CN","description":"时光智行是一款 AI 旅行规划与城市足迹工具，提供路线搜索、智能行程、出发清单、旅行记录和路线分享。","image":"https://laitest.tech/img/timelens-miniapp.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}</script>
-  <script src="/timelens-plan.js?v=1"></script><script src="/timelens.js?v=profile-favorites-studio"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"圈圈足迹","url":"https://laitest.tech/timelens","applicationCategory":"TravelApplication","operatingSystem":"WeChat Mini Program","inLanguage":"zh-CN","description":"圈圈足迹是一款足迹地图与环线轨迹记录小程序。记录自驾、徒步和旅行轨迹，点亮去过的城市，探索经典环线，生成专属足迹报告，分享走过的每一圈。","image":"https://laitest.tech/img/timelens/share.png","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}</script>
+  <script src="/timelens-plan.js?v=1"></script><script src="/timelens.js?v=quanquan-1"></script>
 </body>
 </html>

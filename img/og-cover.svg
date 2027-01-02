@@ -1,5 +1,6 @@
 <svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
+    <clipPath id="avatar"><rect x="956" y="207" width="54" height="54" rx="15"/></clipPath>
     <linearGradient id="bg" x1="80" y1="40" x2="1120" y2="610" gradientUnits="userSpaceOnUse">
       <stop stop-color="#F7F5EE"/>
       <stop offset="1" stop-color="#EAF3EF"/>
@@ -30,13 +31,14 @@
   <text x="728" y="353" fill="#45628A" font-family="Avenir Next, sans-serif" font-size="16" font-weight="700">MingTest</text>
   <text x="728" y="394" fill="#5D738F" font-family="PingFang SC, sans-serif" font-size="16">AI 测试设计</text>
   <text x="728" y="422" fill="#5D738F" font-family="PingFang SC, sans-serif" font-size="16">与质量工作台</text>
-  <rect x="928" y="178" width="206" height="292" rx="24" fill="url(#time)" stroke="#16816D" stroke-opacity=".2"/>
-  <rect x="956" y="207" width="54" height="54" rx="15" fill="#16816D"/>
-  <text x="983" y="243" text-anchor="middle" fill="white" font-family="PingFang SC, sans-serif" font-size="24" font-weight="800">时</text>
-  <text x="956" y="321" fill="#173C35" font-family="PingFang SC, sans-serif" font-size="29" font-weight="800">时光智行</text>
-  <text x="956" y="353" fill="#52796F" font-family="Avenir Next, sans-serif" font-size="16" font-weight="700">TimeLens</text>
-  <text x="956" y="394" fill="#607D75" font-family="PingFang SC, sans-serif" font-size="16">AI 旅行规划</text>
-  <text x="956" y="422" fill="#607D75" font-family="PingFang SC, sans-serif" font-size="16">与城市足迹</text>
+  <rect x="928" y="178" width="206" height="292" rx="24" fill="url(#time)" stroke="#005442" stroke-opacity=".2"/>
+  <rect x="956" y="207" width="54" height="54" rx="15" fill="#005442"/>
+  <text x="983" y="243" text-anchor="middle" fill="white" font-family="PingFang SC, sans-serif" font-size="24" font-weight="800">圈</text>
+  <image href="timelens/quanquan.png" x="956" y="207" width="54" height="54" clip-path="url(#avatar)"/>
+  <text x="956" y="321" fill="#173C35" font-family="PingFang SC, sans-serif" font-size="29" font-weight="800">圈圈足迹</text>
+  <text x="956" y="353" fill="#52796F" font-family="Avenir Next, sans-serif" font-size="16" font-weight="700">微信小程序</text>
+  <text x="956" y="394" fill="#607D75" font-family="PingFang SC, sans-serif" font-size="16">足迹地图</text>
+  <text x="956" y="422" fill="#607D75" font-family="PingFang SC, sans-serif" font-size="16">与环线轨迹记录</text>
   <circle cx="94" cy="530" r="6" fill="#2FC19D"/>
   <text x="112" y="537" fill="#6D817B" font-family="PingFang SC, sans-serif" font-size="17">独立构建 · 持续迭代 · 公开记录</text>
 </svg>

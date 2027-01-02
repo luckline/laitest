@@ -43,6 +43,8 @@ class ContentShareTest(unittest.TestCase):
         self.assertIn('rel="canonical" href="https://laitest.tech/articles/hangzhou-weekend-demo"', page)
         self.assertIn('src="/img/qrcode_laitest.jpg"', page)
         self.assertIn("关注「小梁游记」", page)
+        self.assertIn("圈圈足迹", page)
+        self.assertIn("分享专属足迹报告", page)
         match = re.search(r'<script type="application/ld\+json">(.*?)</script>', page)
         self.assertIsNotNone(match)
         self.assertEqual(json.loads(match.group(1))["@type"], "Article")
@@ -70,6 +72,7 @@ class ContentShareTest(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn('/articles/hangzhou-weekend-demo', response.get_data(as_text=True))
+        self.assertIn('圈圈足迹', response.get_data(as_text=True))
         self.assertIn('rel="canonical" href="https://laitest.tech/content"', response.get_data(as_text=True))
         self.assertNotIn("测试方法", response.get_data(as_text=True))
         self.assertNotIn("资源收藏", response.get_data(as_text=True))
